@@ -1,0 +1,33 @@
+# ROS 2 common ignores
+/build/
+/install/
+/log/
+
+# Third-party source deps (cloned by scripts/setup_yolo_ros.sh; GPL-3.0)
+/src/yolo_ros/
+
+# Rosbag recordings
+/rosbag2*/
+/*.db3
+/rosbags/*
+!/rosbags/.gitkeep
+
+# Python common ignores
+*.pyc
+__pycache__/
+.venv*/
+
+# Arduino local WiFi credentials
+arduino/**/arduino_secrets.h
+
+# VSCode
+.vscode/*
+!.vscode/settings.json
+
+# Local tool / session dirs (regenerated per workspace)
+/.codex/
+/.agents/
+
+# Media (not tracked)
+*.MP4
+*.mp4

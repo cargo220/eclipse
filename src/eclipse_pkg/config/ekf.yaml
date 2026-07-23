@@ -1,0 +1,79 @@
+ekf_filter_node:
+  ros__parameters:
+    # --- 기본 설정 ---
+    frequency: 30.0         # EKF 연산 주기 (30Hz)
+    two_d_mode: true         # 2D 평면 주행 로봇이므로 Z축(높이) 및 Roll, Pitch 무시
+    publish_tf: true         # odom -> base_link로의 TF(Transform) 자동 발행 여부
+
+    # --- 프레임 설정 ---
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_link
+    world_frame: map        # GPS 사용 시 글로벌 프레임인 map 사용
+
+    # --- 1. 휠 오도메트리 설정 ---
+    odom0: /odom
+    odom0_config: [false, false, false,
+                   false, false, false,
+                   true,  true,  false,   # 전진 속도(X)와 lateral vy=0 제약 반영
+                   false, false, true,    # 회전 속도(Yaw) 반영
+                   false, false, false]
+    odom0_differential: false
+    odom0_mahalanobis_threshold: 3.0       # 마할라노비스 거름망 추가
+
+    # --- 2. IMU 설정 ---
+    imu0: /imu/data
+    imu0_config: [false, false, false,
+                  false, false, false,
+                  false, false, false,
+                  false, false, true,     # IMU 회전 속도(Yaw) 반영
+                  false, false, false]    # IMU 가속도는 속도 추정에 사용하지 않음
+    imu0_differential: false
+    imu0_relative: true
+    imu0_remove_gravitational_acceleration: false
+    imu0_mahalanobis_threshold: 3.0        # 마할라노비스 거름망 추가
+
+    # --- 3. GPS (navsat_transform_node 출력) 설정 ---
+    odom1: /odometry/gps
+    odom1_config: [true,  false, false,   # 직진 테스트 기준 GPS 절대 위치 X만 반영하고 lateral Y는 제외
+                   false, false, false,
+                   false, false, false,   # /odometry/gps twist는 현재 0이므로 위치만 반영
+                   false, false, false,
+                   false, false, false]
+    odom1_mahalanobis_threshold: 3.0        # GPS 튐 방지용 거름망
+
+    # --- 4. GPS 속도 설정 ---
+    # GPS_node.py의 /gps/vel을 gps_velocity_odom.py가 base_link 기준 전진 속도로 변환한다.
+    # 위치는 odom1(/odometry/gps)이 담당하고, 여기서는 GPS 기반 실제 전진 속도 vx만 반영한다.
+    odom2: /odometry/gps_velocity
+    odom2_config: [false, false, false,
+                   false, false, false,
+                   true,  false, false,   # GPS 기반 전진 속도 vx만 반영
+                   false, false, false,
+                   false, false, false]
+    odom2_differential: false
+    odom2_relative: false
+    odom2_mahalanobis_threshold: 3.0
+
+    # --- 프로세스 노이즈 공분산 (15x15) ---
+    # covariance_analyzer.py 분석 결과 기반
+    # x/y 위치: 0.000282  (정적 GPS 분산 기반)
+    # vx/vy 속도: 0.002822 (동적 오차 변화율 분산 기반)
+    # 나머지: 0.001 (일반 초기값, 실주행 후 조정 필요)
+    #
+    # 순서: x, y, z, roll, pitch, yaw, vx, vy, vz, vroll, vpitch, vyaw, ax, ay, az
+    process_noise_covariance: [0.000186, 0.0,      0.0,     0.0,     0.0,     0.0,     0.0,      0.0,      0.0,     0.0,     0.0,      0.0,      0.0,     0.0,     0.0,
+                               0.0,      0.000186, 0.0,     0.0,     0.0,     0.0,     0.0,      0.0,      0.0,     0.0,     0.0,      0.0,      0.0,     0.0,     0.0,
+                               0.0,      0.0,      0.001, 0.0,     0.0,     0.0,     0.0,      0.0,      0.0,     0.0,     0.0,      0.0,      0.0,     0.0,     0.0,
+                               0.0,      0.0,      0.0,     0.001, 0.0,     0.0,     0.0,      0.0,      0.0,     0.0,     0.0,      0.0,      0.0,     0.0,     0.0,
+                               0.0,      0.0,      0.0,     0.0,     0.001, 0.0,     0.0,      0.0,      0.0,     0.0,     0.0,      0.0,      0.0,     0.0,     0.0,
+                               0.0,      0.0,      0.0,     0.0,     0.0,     0.001, 0.0,      0.0,      0.0,     0.0,     0.0,      0.0,      0.0,     0.0,     0.0,
+                               0.0,      0.0,      0.0,     0.0,     0.0,     0.0,     0.001860, 0.0,      0.0,     0.0,     0.0,      0.0,      0.0,     0.0,     0.0,
+                               0.0,      0.0,      0.0,     0.0,     0.0,     0.0,     0.0,      0.001860, 0.0,     0.0,     0.0,      0.0,      0.0,     0.0,     0.0,
+                               0.0,      0.0,      0.0,     0.0,     0.0,     0.0,     0.0,      0.0,      0.001, 0.0,     0.0,      0.0,      0.0,     0.0,     0.0,
+                               0.0,      0.0,      0.0,     0.0,     0.0,     0.0,     0.0,      0.0,      0.0,     0.001, 0.0,      0.0,      0.0,     0.0,     0.0,
+                               0.0,      0.0,      0.0,     0.0,     0.0,     0.0,     0.0,      0.0,      0.0,     0.0,     0.001,  0.0,      0.0,     0.0,     0.0,
+                               0.0,      0.0,      0.0,     0.0,     0.0,     0.0,     0.0,      0.0,      0.0,     0.0,     0.0,      0.001,  0.0,     0.0,     0.0,
+                               0.0,      0.0,      0.0,     0.0,     0.0,     0.0,     0.0,      0.0,      0.0,     0.0,     0.0,      0.0,      0.001, 0.0,     0.0,
+                               0.0,      0.0,      0.0,     0.0,     0.0,     0.0,     0.0,      0.0,      0.0,     0.0,     0.0,      0.0,      0.0,     0.001, 0.0,
+                               0.0,      0.0,      0.0,     0.0,     0.0,     0.0,     0.0,      0.0,      0.0,     0.0,     0.0,      0.0,      0.0,     0.0,     0.001]

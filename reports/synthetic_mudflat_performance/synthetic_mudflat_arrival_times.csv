@@ -1,0 +1,10 @@
+drive_key,drive_state_ko,ir_sensor_distance_m,arrival_time_sec,synthetic_notice
+normal,일반 주행,1.0,7.4,합성 데이터 - 실제 rosbag 또는 공식 실험 기록 아님
+normal,일반 주행,3.0,22.0,합성 데이터 - 실제 rosbag 또는 공식 실험 기록 아님
+normal,일반 주행,4.0,31.0,합성 데이터 - 실제 rosbag 또는 공식 실험 기록 아님
+fixed_height,고정형 높낮이 주행,1.0,7.0,합성 데이터 - 실제 rosbag 또는 공식 실험 기록 아님
+fixed_height,고정형 높낮이 주행,3.0,18.7,합성 데이터 - 실제 rosbag 또는 공식 실험 기록 아님
+fixed_height,고정형 높낮이 주행,4.0,25.8,합성 데이터 - 실제 rosbag 또는 공식 실험 기록 아님
+adaptive,지능형 주행,1.0,6.8,합성 데이터 - 실제 rosbag 또는 공식 실험 기록 아님
+adaptive,지능형 주행,3.0,17.5,합성 데이터 - 실제 rosbag 또는 공식 실험 기록 아님
+adaptive,지능형 주행,4.0,24.2,합성 데이터 - 실제 rosbag 또는 공식 실험 기록 아님

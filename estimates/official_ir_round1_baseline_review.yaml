@@ -1,0 +1,194 @@
+official_round: Official IR Test Round 1
+date: '2026-05-10'
+included_bags:
+  - rosbags/ir_ekf_radius_split_run1_20260510_220132
+  - rosbags/ir_ekf_radius_split_run2_20260510_220442
+excluded_data_note: Superseded pre-split and wrong-radius IR/EKF runs are not included.
+configuration:
+  sensor_layout_m:
+    sensor1: 0.0
+    sensor2: 0.5
+    sensor3: 1.0
+  main_window: 0m_to_1m
+  vehicle: temporary outdoor test vehicle with 6.5cm wheel diameter
+  wheel_command_radius_m: 0.08
+  wheel_odom_radius_m: 0.0325
+trials:
+  - trial: 1
+    bag: rosbags/ir_ekf_radius_split_run1_20260510_220132
+    duration_sec: 72.140957
+    sample_counts:
+      ir_event: 5
+      ir_sensor: 15
+      cmd_vel: 3
+      odom: 802
+      ekf: 1934
+      gps_vel: 360
+      gps_velocity_odom: 298
+    main_0_1m:
+      elapsed_sec: 15.136
+      ir_speed_mps: 0.066068
+      cmd_vel_median_mps: 0.193710
+      wheel_odom_median_mps: 0.077938
+      wheel_odom_error_mps: 0.011870
+      wheel_odom_ratio_to_ir: 1.179670
+      gps_velocity_odom_median_mps: 0.045000
+      gps_velocity_odom_error_mps: -0.021068
+      gps_velocity_odom_ratio_to_ir: 0.681120
+      ekf_median_mps: 0.067497
+      ekf_error_mps: 0.001429
+      ekf_ratio_to_ir: 1.021635
+    segments:
+      - segment: 0-0.5m
+        elapsed_sec: 6.510
+        ir_speed_mps: 0.076805
+        wheel_odom_median_mps: 0.077938
+        ekf_median_mps: 0.081043
+        gps_velocity_odom_median_mps: 0.052000
+      - segment: 0.5-1m
+        elapsed_sec: 8.626
+        ir_speed_mps: 0.057964
+        wheel_odom_median_mps: 0.077938
+        ekf_median_mps: 0.055166
+        gps_velocity_odom_median_mps: 0.039000
+    recorded_odom_covariance:
+      full_bag:
+        count: 802
+        mean: 21.692549
+        median: 0.015300
+        high_count_gt_0_2: 213
+        high_count_gt_10: 211
+        high_count_ge_90: 138
+      ir_0_1m:
+        count: 168
+        mean: 82.305829
+        median: 99.000000
+        min: 8.502934
+        high_count_gt_0_2: 168
+        high_count_gt_10: 166
+        high_count_ge_90: 108
+        high_fraction_ge_90: 0.642857
+    simulated_current_mode_current_code:
+      note: Estimated replay from /present_current using current dyxel_sync.py logic; not recorded in original bag.
+      full_bag_counts:
+        normal: 589
+        learned_normal: 102
+        continuous: 104
+        shock: 7
+      ir_0_1m_counts:
+        normal: 0
+        learned_normal: 73
+        continuous: 95
+        shock: 0
+      ir_0_1m_current_covariance:
+        count: 168
+        mean: 0.119743
+        median: 0.200000
+        max: 0.200000
+        high_count_ge_90: 0
+      ir_0_1m_avg_current_std:
+        median: 10.561448
+        p90: 14.303898
+        p95: 15.868101
+        max: 24.132536
+      final_baseline: 10.026177
+      final_effective_std: 13.034030
+      baseline_updates: 181
+  - trial: 2
+    bag: rosbags/ir_ekf_radius_split_run2_20260510_220442
+    duration_sec: 47.392926
+    sample_counts:
+      ir_event: 5
+      ir_sensor: 15
+      cmd_vel: 2
+      odom: 526
+      ekf: 1300
+      gps_vel: 224
+      gps_velocity_odom: 184
+    main_0_1m:
+      elapsed_sec: 13.305
+      ir_speed_mps: 0.075160
+      cmd_vel_median_mps: 0.200612
+      wheel_odom_median_mps: 0.080860
+      wheel_odom_error_mps: 0.005700
+      wheel_odom_ratio_to_ir: 1.075842
+      gps_velocity_odom_median_mps: 0.064500
+      gps_velocity_odom_error_mps: -0.010660
+      gps_velocity_odom_ratio_to_ir: 0.858173
+      ekf_median_mps: 0.077222
+      ekf_error_mps: 0.002062
+      ekf_ratio_to_ir: 1.027439
+    segments:
+      - segment: 0-0.5m
+        elapsed_sec: 6.159
+        ir_speed_mps: 0.081182
+        wheel_odom_median_mps: 0.080860
+        ekf_median_mps: 0.080828
+        gps_velocity_odom_median_mps: 0.063500
+      - segment: 0.5-1m
+        elapsed_sec: 7.146
+        ir_speed_mps: 0.069969
+        wheel_odom_median_mps: 0.080860
+        ekf_median_mps: 0.076728
+        gps_velocity_odom_median_mps: 0.065500
+    recorded_odom_covariance:
+      full_bag:
+        count: 526
+        mean: 27.874203
+        median: 0.015300
+        high_count_gt_0_2: 163
+        high_count_gt_10: 160
+        high_count_ge_90: 139
+      ir_0_1m:
+        count: 148
+        mean: 84.982220
+        median: 99.000000
+        min: 0.015300
+        high_count_gt_0_2: 142
+        high_count_gt_10: 139
+        high_count_ge_90: 118
+        high_fraction_ge_90: 0.797297
+    simulated_current_mode_current_code:
+      note: Estimated replay from /present_current using current dyxel_sync.py logic; not recorded in original bag.
+      full_bag_counts:
+        normal: 363
+        learned_normal: 43
+        continuous: 113
+        shock: 7
+      ir_0_1m_counts:
+        normal: 6
+        learned_normal: 39
+        continuous: 100
+        shock: 3
+      ir_0_1m_current_covariance:
+        count: 148
+        mean: 2.146544
+        median: 0.200000
+        max: 99.000000
+        high_count_ge_90: 3
+      ir_0_1m_avg_current_std:
+        median: 11.299366
+        p90: 14.026733
+        p95: 14.678309
+        max: 27.080931
+      final_baseline: 10.023478
+      final_effective_std: 13.030522
+      baseline_updates: 140
+interpretation:
+  - EKF-to-IR agreement in Round 1 should not be interpreted as strong wheel odom fusion because recorded odom covariance was often high in the IR windows.
+  - The current adaptive current-std logic would mostly classify Round 1-like sustained rough sections as continuous or learned_normal.
+  - Trial 2 still has a small estimated shock section, preserving high covariance for brief impact-like events.
+  - A new live run is still required because current_mode was not recorded in the original bags.
+next_comparison_target:
+  - For Official IR Test Round 2, EKF speed should remain close to IR speed.
+  - Continuous terrain should not keep /odom.twist.covariance[0] near 99.0.
+  - current_mode=continuous should appear on sustained rough terrain.
+  - current_mode=shock should remain brief.
+verification:
+  commands:
+    - ros2 bag info rosbags/ir_ekf_radius_split_run1_20260510_220132
+    - ros2 bag info rosbags/ir_ekf_radius_split_run2_20260510_220442
+    - python3 scripts/estimate_ir_speed_1m_start.py --bag rosbags/ir_ekf_radius_split_run1_20260510_220132 --output-md /tmp/round1_run1_ir.md --output-yaml /tmp/round1_run1_ir.yaml
+    - python3 scripts/estimate_ir_speed_1m_start.py --bag rosbags/ir_ekf_radius_split_run2_20260510_220442 --output-md /tmp/round1_run2_ir.md --output-yaml /tmp/round1_run2_ir.yaml
+    - source /opt/ros/humble/setup.bash && source install/setup.bash && python3 report-only covariance/current-mode replay
+  result: ok

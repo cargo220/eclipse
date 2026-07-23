@@ -1,0 +1,1593 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TARS rosbag Data Calculator</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --page: #eef2f4;
+      --surface: #f8fafb;
+      --surface-strong: #fbfcfd;
+      --surface-muted: #e7edf0;
+      --ink: #18242b;
+      --muted: #586a74;
+      --line: #c7d2d8;
+      --line-strong: #9fb0b9;
+      --accent: #176b87;
+      --accent-strong: #11566d;
+      --accent-soft: #dcecf1;
+      --danger: #a33d3d;
+      --danger-soft: #f7e4e4;
+      --code: #111a1f;
+      --code-ink: #e5edf0;
+      --radius-panel: 14px;
+      --radius-control: 9px;
+      --shadow: 0 18px 45px rgba(32, 58, 69, 0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --page: #11191e;
+        --surface: #172229;
+        --surface-strong: #1d2a31;
+        --surface-muted: #23333b;
+        --ink: #edf3f5;
+        --muted: #a9bbc3;
+        --line: #354750;
+        --line-strong: #536872;
+        --accent: #65aeca;
+        --accent-strong: #23647b;
+        --accent-soft: #203c48;
+        --danger: #ffabab;
+        --danger-soft: #47292b;
+        --code: #0c1216;
+        --code-ink: #dce8ec;
+        --shadow: 0 20px 55px rgba(0, 0, 0, 0.25);
+      }
+    }
+
+    :root[data-theme="light"] {
+      --page: #eef2f4;
+      --surface: #f8fafb;
+      --surface-strong: #fbfcfd;
+      --surface-muted: #e7edf0;
+      --ink: #18242b;
+      --muted: #586a74;
+      --line: #c7d2d8;
+      --line-strong: #9fb0b9;
+      --accent: #176b87;
+      --accent-strong: #11566d;
+      --accent-soft: #dcecf1;
+      --danger: #a33d3d;
+      --danger-soft: #f7e4e4;
+      --code: #111a1f;
+      --code-ink: #e5edf0;
+      --shadow: 0 18px 45px rgba(32, 58, 69, 0.08);
+    }
+
+    :root[data-theme="dark"] {
+      --page: #11191e;
+      --surface: #172229;
+      --surface-strong: #1d2a31;
+      --surface-muted: #23333b;
+      --ink: #edf3f5;
+      --muted: #a9bbc3;
+      --line: #354750;
+      --line-strong: #536872;
+      --accent: #65aeca;
+      --accent-strong: #23647b;
+      --accent-soft: #203c48;
+      --danger: #ffabab;
+      --danger-soft: #47292b;
+      --code: #0c1216;
+      --code-ink: #dce8ec;
+      --shadow: 0 20px 55px rgba(0, 0, 0, 0.25);
+    }
+
+    * { box-sizing: border-box; }
+    html { min-width: 320px; background: var(--page); }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--page);
+      color: var(--ink);
+      font-family: "Noto Sans KR", "Segoe UI", system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    button, input, select { font: inherit; }
+    button { touch-action: manipulation; }
+    button:active { transform: translateY(1px); }
+    button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+      outline-offset: 2px;
+    }
+    [hidden] { display: none !important; }
+
+    .topbar {
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 13px clamp(16px, 3vw, 38px);
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--surface-strong) 92%, transparent);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(14px);
+    }
+    .brand { min-width: 0; }
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(19px, 2vw, 25px);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+    }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .server-state {
+      flex: none;
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-control);
+      color: var(--muted);
+      font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .app-shell {
+      width: min(1800px, 100%);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(330px, 390px) minmax(0, 1fr);
+      gap: 18px;
+      padding: 18px clamp(14px, 2.4vw, 34px) 32px;
+    }
+    .control-rail, .workspace {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-panel);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .control-rail {
+      align-self: start;
+      position: sticky;
+      top: 88px;
+      max-height: calc(100dvh - 106px);
+      overflow: auto;
+    }
+    .workspace { min-height: calc(100dvh - 126px); overflow: hidden; }
+
+    .rail-head, .workspace-head {
+      padding: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .rail-head h2, .workspace-head h2 { margin: 0; font-size: 16px; letter-spacing: -0.01em; }
+    .rail-head p, .workspace-head p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+    .workspace-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      background: var(--surface-strong);
+    }
+    .result-status {
+      flex: none;
+      min-width: 110px;
+      text-align: center;
+      padding: 8px 11px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .result-status[data-state="running"] { color: var(--accent); border-color: var(--accent); }
+    .result-status[data-state="done"] { color: var(--accent); background: var(--accent-soft); border-color: transparent; }
+    .result-status[data-state="error"] { color: var(--danger); background: var(--danger-soft); border-color: transparent; }
+
+    .rail-body { padding: 16px; }
+    .field { display: grid; gap: 6px; margin-bottom: 13px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { color: var(--ink); font-size: 13px; font-weight: 750; }
+    .helper { color: var(--muted); font-size: 12px; line-height: 1.4; }
+    input, select {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-control);
+      background: var(--surface-strong);
+      color: var(--ink);
+      padding: 9px 10px;
+    }
+    input::placeholder { color: color-mix(in srgb, var(--muted) 88%, transparent); opacity: 1; }
+    input:disabled, select:disabled { opacity: 0.56; cursor: not-allowed; }
+
+    .mode-select { margin-bottom: 16px; }
+    .mode-select select { border-color: var(--accent); font-weight: 750; }
+    .form-section {
+      padding: 15px 0 4px;
+      border-top: 1px solid var(--line);
+    }
+    .form-section:first-of-type { padding-top: 0; border-top: 0; }
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 800;
+    }
+    details.form-section { padding-bottom: 12px; }
+    details.form-section summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 0;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 800;
+    }
+    details.form-section summary::-webkit-details-marker { display: none; }
+    details.form-section summary::after { content: "+"; color: var(--muted); font-size: 18px; font-weight: 500; }
+    details.form-section[open] summary::after { content: "-"; }
+    details.form-section[open] summary { margin-bottom: 13px; }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 42px;
+      margin-bottom: 12px;
+    }
+    .toggle-row input { width: 20px; min-height: 20px; accent-color: var(--accent); }
+    .schema-state {
+      margin: 8px 0 12px;
+      padding: 9px 10px;
+      background: var(--surface-muted);
+      border-radius: var(--radius-control);
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .formula-preview {
+      margin: 4px 0 12px;
+      padding: 10px 11px;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius-control);
+      background: var(--surface-muted);
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .formula-preview strong { display: block; margin-bottom: 4px; color: var(--ink); }
+    .formula-preview code {
+      display: block;
+      color: var(--ink);
+      font: 12px/1.5 ui-monospace, "SFMono-Regular", Consolas, monospace;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .field-message { min-height: 18px; margin: -5px 0 8px; color: var(--muted); font-size: 12px; }
+    .field-message[data-state="error"] { color: var(--danger); }
+    [aria-invalid="true"] { border-color: var(--danger); }
+
+    .samples {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      max-height: 210px;
+      overflow: auto;
+    }
+    .sample {
+      min-width: 0;
+      padding: 9px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-control);
+      background: var(--surface-strong);
+      cursor: pointer;
+    }
+    .sample:hover { border-color: var(--accent); }
+    .sample-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px; align-items: start; }
+    .sample strong, .sample span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sample strong { font-size: 12px; }
+    .sample span { margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .bag-check { width: 17px; min-height: 17px; margin: 1px 0 0; accent-color: var(--accent); }
+    .bag-check-wrap { display: none; }
+    body.batch-mode .bag-check-wrap { display: block; }
+
+    .rail-actions {
+      position: sticky;
+      bottom: 0;
+      display: grid;
+      grid-template-columns: 0.72fr 1.28fr;
+      gap: 9px;
+      padding: 14px 16px 16px;
+      border-top: 1px solid var(--line);
+      background: color-mix(in srgb, var(--surface) 94%, transparent);
+      backdrop-filter: blur(12px);
+    }
+    .button {
+      min-height: 44px;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-control);
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .button.primary { background: var(--accent-strong); color: #f4fbfd; }
+    .button.secondary { background: var(--surface-strong); color: var(--accent); }
+    .button:disabled { cursor: wait; opacity: 0.64; }
+
+    .workspace-body { padding: 18px; }
+    .error {
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--line));
+      border-radius: var(--radius-control);
+      background: var(--danger-soft);
+      color: var(--danger);
+      white-space: pre-wrap;
+    }
+    .empty-state {
+      min-height: 420px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 36px;
+      color: var(--muted);
+    }
+    .empty-state-inner { max-width: 430px; }
+    .empty-state strong { display: block; margin-bottom: 8px; color: var(--ink); font-size: 18px; }
+    .empty-state p { margin: 0; }
+
+    .loading-state { display: none; padding: 4px 0 18px; }
+    body.is-loading .loading-state { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); }
+    .skeleton { min-height: 92px; background: var(--surface-muted); }
+    body.is-loading .empty-state, body.is-loading .result-content { display: none; }
+
+    .result-content { display: none; }
+    body.has-result .result-content { display: block; }
+    body.has-result .empty-state { display: none; }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1px;
+      margin-bottom: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-panel);
+      overflow: hidden;
+      background: var(--surface-strong);
+    }
+    .metric {
+      min-height: 104px;
+      padding: 14px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-strong);
+    }
+    .metric .label { min-height: 38px; color: var(--muted); font-size: 12px; }
+    .metric .value {
+      font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+      font-size: clamp(18px, 2vw, 25px);
+      line-height: 1.15;
+      font-weight: 760;
+      overflow-wrap: anywhere;
+    }
+    .metric .unit { margin-top: 7px; color: var(--muted); font-size: 11px; }
+
+    .result-section { margin-top: 18px; }
+    .result-section h3 { margin: 0 0 10px; font-size: 14px; }
+    .result-section p { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+    .data-table { overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-panel); }
+    table { width: 100%; border-collapse: collapse; background: var(--surface-strong); }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+    th { color: var(--muted); background: var(--surface-muted); font-size: 12px; font-weight: 800; }
+    thead th { position: sticky; top: 0; z-index: 1; }
+    td { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; font-size: 12px; }
+    .cell-unit { margin-left: 5px; color: var(--muted); font-family: inherit; font-size: 10px; }
+    .recipe-summary {
+      margin: 0 0 12px;
+      padding: 10px 12px;
+      border-left: 3px solid var(--accent);
+      background: var(--surface-muted);
+      color: var(--ink);
+      font: 12px/1.55 ui-monospace, "SFMono-Regular", Consolas, monospace;
+      overflow-wrap: anywhere;
+    }
+    th:first-child, td:first-child { position: sticky; left: 0; text-align: left; background: var(--surface-strong); }
+    thead th:first-child { z-index: 2; background: var(--surface-muted); }
+    tr:last-child td { border-bottom: 0; }
+
+    .plot {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-panel);
+      background: #f7fafb;
+      padding: 10px;
+      overflow: hidden;
+    }
+    .plot button { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
+    .plot img { display: block; width: 100%; height: auto; border-radius: 8px; }
+
+    .raw-details { margin-top: 18px; border: 1px solid var(--line); border-radius: var(--radius-panel); overflow: hidden; }
+    .raw-details summary { padding: 12px 14px; cursor: pointer; background: var(--surface-muted); font-weight: 750; }
+    pre {
+      margin: 0;
+      max-height: 480px;
+      overflow: auto;
+      padding: 14px;
+      background: var(--code);
+      color: var(--code-ink);
+      font: 12px/1.55 ui-monospace, "SFMono-Regular", Consolas, monospace;
+    }
+
+    .batch-only, .calculator-only { display: none; }
+    body.batch-mode .batch-only { display: block; }
+    body.calculator-mode .calculator-only { display: block; }
+    body.calculator-mode .preset-only { display: none; }
+
+    .plot-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      background: rgba(8, 14, 18, 0.86);
+    }
+    .plot-modal-inner { position: relative; width: min(96vw, 1600px); max-height: 94vh; }
+    .plot-modal img { display: block; width: 100%; max-height: 90vh; object-fit: contain; border-radius: var(--radius-panel); background: #f7fafb; }
+    .plot-modal-close { position: absolute; top: 9px; right: 9px; width: auto; min-height: 38px; padding: 8px 12px; }
+
+    @media (max-width: 1120px) {
+      .app-shell { grid-template-columns: minmax(310px, 350px) minmax(0, 1fr); }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 820px) {
+      .topbar { position: static; align-items: flex-start; }
+      .server-state { display: none; }
+      .app-shell { grid-template-columns: 1fr; padding: 12px; }
+      .control-rail { position: static; max-height: none; }
+      .workspace { min-height: 540px; }
+      .field-row { grid-template-columns: 1fr; gap: 0; }
+      .samples { grid-template-columns: 1fr; }
+      .workspace-head { align-items: flex-start; }
+      .metrics { grid-template-columns: 1fr 1fr; }
+      body.is-loading .loading-state { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 520px) {
+      .brand p { display: none; }
+      .topbar { min-height: 60px; padding: 14px 16px; }
+      .workspace-head { display: grid; }
+      .result-status { width: 100%; }
+      .metrics { grid-template-columns: 1fr; }
+      .rail-actions { grid-template-columns: 1fr; }
+      body.is-loading .loading-state { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      .topbar, .rail-actions { backdrop-filter: none; background: var(--surface-strong); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>TARS rosbag Data Calculator</h1>
+      <p>고정 분석과 원하는 토픽 계산을 한 화면에서 비교합니다.</p>
+    </div>
+    <div class="server-state" id="server_state">LOCAL 127.0.0.1:8765</div>
+  </header>
+
+  <main class="app-shell">
+    <aside class="control-rail" aria-label="분석 설정">
+      <div class="rail-head">
+        <h2>분석 설정</h2>
+        <p>rosbag과 계산 조건을 선택합니다.</p>
+      </div>
+      <div class="rail-body">
+        <div class="field mode-select">
+          <label for="analysis_kind">분석 작업</label>
+          <select id="analysis_kind">
+            <option value="single" selected>기본 분석</option>
+            <option value="batch">여러 rosbag 평균</option>
+            <option value="calculator">데이터 계산기</option>
+          </select>
+        </div>
+
+        <section class="form-section">
+          <h3 class="section-title">데이터 원본</h3>
+          <div class="field">
+            <label for="bag_select">최근 rosbag</label>
+            <select id="bag_select"><option value="">불러오는 중</option></select>
+          </div>
+          <div class="field">
+            <label for="bag_path">rosbag 폴더 또는 .db3 경로</label>
+            <input id="bag_path" value="" placeholder="최근 rosbag을 선택하거나 경로 입력">
+          </div>
+          <p class="schema-state calculator-only" id="schema_status">rosbag을 선택하면 숫자 필드를 읽습니다.</p>
+        </section>
+
+        <section class="form-section preset-only">
+          <h3 class="section-title">기본 분석 방식</h3>
+          <div class="field-row">
+            <div class="field">
+              <label for="mode">분석 모드</label>
+              <select id="mode">
+                <option value="steady_speed" selected>직진 속도 비교</option>
+                <option value="odom_cov">전류와 odom 공분산</option>
+                <option value="gps">GPS 분산</option>
+                <option value="reference_speed">수동 마커 속도</option>
+                <option value="imu">IMU 분산</option>
+                <option value="ekf_process">EKF process 분석</option>
+                <option value="probe">탐침 각도</option>
+                <option value="all">전체 분석</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="scenario">시나리오</label>
+              <select id="scenario">
+                <option value="normal">일반 주행</option>
+                <option value="mud">진흙</option>
+                <option value="slip">슬립</option>
+                <option value="straight">직진</option>
+                <option value="static">정지</option>
+                <option value="hard">단단한 지면</option>
+                <option value="soft">무른 지면</option>
+                <option value="contact">탐침 접촉</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="distance_m">측정 거리(m)</label>
+              <input id="distance_m" type="number" min="0.001" step="0.01" value="0.5">
+            </div>
+            <div class="field">
+              <label for="elapsed_sec">스톱워치 시간(초)</label>
+              <select id="elapsed_select" aria-label="스톱워치 시간 후보"><option value="">직접 입력</option></select>
+              <input id="elapsed_sec" type="number" min="0.001" step="0.01" placeholder="자동 감지 가능">
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section calculator-only">
+          <h3 class="section-title">계산할 데이터</h3>
+          <div class="field">
+            <label for="calc_topic_a">신호 A 토픽</label>
+            <select id="calc_topic_a"></select>
+          </div>
+          <div class="field">
+            <label for="calc_field_a">신호 A 숫자 필드</label>
+            <select id="calc_field_a"></select>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="calc_alias_a">표시 이름</label>
+              <input id="calc_alias_a" value="신호 A">
+            </div>
+            <div class="field">
+              <label for="calc_unit_a">원본 단위</label>
+              <select id="calc_unit_a"><option value="raw">raw / 단위 미지정</option></select>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <label for="calc_signal_b_enabled">두 신호 비교</label>
+            <input id="calc_signal_b_enabled" type="checkbox">
+          </div>
+          <div id="signal_b_fields" hidden>
+            <div class="field">
+              <label for="calc_topic_b">신호 B 토픽</label>
+              <select id="calc_topic_b"></select>
+            </div>
+            <div class="field">
+              <label for="calc_field_b">신호 B 숫자 필드</label>
+              <select id="calc_field_b"></select>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="calc_alias_b">표시 이름</label>
+                <input id="calc_alias_b" value="신호 B">
+              </div>
+              <div class="field">
+                <label for="calc_unit_b">원본 단위</label>
+                <select id="calc_unit_b"><option value="raw">raw / 단위 미지정</option></select>
+              </div>
+            </div>
+          </div>
+          <p class="helper">ROS 필드에서 단위를 추측하지 않습니다. 기록 당시의 실제 단위를 직접 확인해 선택하세요.</p>
+        </section>
+
+        <details class="form-section calculator-only" id="calc_steady_section" open>
+          <summary>정속구간</summary>
+          <div class="field">
+            <label for="calc_steady_mode">구간 선택 방식</label>
+            <select id="calc_steady_mode">
+              <option value="auto" selected>자동 감지</option>
+              <option value="manual">직접 입력</option>
+            </select>
+          </div>
+          <div id="calc_steady_auto_fields">
+            <div class="field">
+              <label for="calc_steady_topic">정속 판단 토픽</label>
+              <select id="calc_steady_topic"></select>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="calc_steady_field">정속 판단 숫자 필드</label>
+                <select id="calc_steady_field"></select>
+              </div>
+              <div class="field">
+                <label for="calc_steady_unit">기준 신호 단위</label>
+                <select id="calc_steady_unit"><option value="m/s">m/s</option></select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="calc_steady_window_sec">안정 판단 시간(초)</label>
+                <input id="calc_steady_window_sec" type="number" min="0.1" step="0.1" value="1.0">
+              </div>
+              <div class="field">
+                <label for="calc_steady_slope">최대 기울기</label>
+                <input id="calc_steady_slope" type="number" min="0" step="any" value="0.02">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="calc_steady_min_abs">정지 제외 최솟값</label>
+                <input id="calc_steady_min_abs" type="number" min="0" step="any" value="0.01">
+              </div>
+              <div class="field">
+                <label for="calc_steady_range">최대 변동폭</label>
+                <input id="calc_steady_range" type="number" min="0" step="any" value="0.05">
+              </div>
+            </div>
+          </div>
+          <div id="calc_steady_manual_fields" hidden>
+            <div class="field-row">
+              <div class="field">
+                <label for="calc_steady_start">정속 시작 시간(초)</label>
+                <input id="calc_steady_start" type="number" min="0" step="0.1" placeholder="필수">
+              </div>
+              <div class="field">
+                <label for="calc_steady_end">정속 끝 시간(초)</label>
+                <input id="calc_steady_end" type="number" min="0" step="0.1" placeholder="필수">
+              </div>
+            </div>
+          </div>
+          <p class="helper" id="calc_steady_help">기본값은 자동입니다. 별도의 속도 기준 신호에서 가장 오래 유지된 비정지 안정 구간을 찾습니다.</p>
+        </details>
+
+        <details class="form-section calculator-only" id="calc_formula_section" open>
+          <summary>변환·물리 공식</summary>
+          <div class="field">
+            <label for="calc_formula_preset">계산 방식</label>
+            <select id="calc_formula_preset">
+              <option value="none">원본 통계만 계산</option>
+            </select>
+          </div>
+          <p class="helper">현재 선택한 A/B 개수와 단위로 실제 계산 가능한 항목만 표시합니다. 힘·토크·동력 추정은 모터 보정식이 확정될 때까지 목록에서 제외합니다.</p>
+          <div id="calc_formula_fields" hidden>
+            <div class="field" id="calc_expression_field" hidden>
+              <label for="calc_formula_expression">사용자 공식</label>
+              <input id="calc_formula_expression" value="A" spellcheck="false" autocomplete="off">
+              <span class="helper">A, B, C1·C2·C3, 사칙연산, 제곱, abs·sqrt·min·max만 사용할 수 있습니다.</span>
+            </div>
+            <div id="calc_constants_fields"></div>
+            <div class="field-row">
+              <div class="field">
+                <label for="calc_result_alias">결과 이름</label>
+                <input id="calc_result_alias" value="계산 결과">
+              </div>
+              <div class="field">
+                <label for="calc_output_unit">결과 단위</label>
+                <select id="calc_output_unit"><option value="raw">raw / 단위 미지정</option></select>
+              </div>
+            </div>
+          </div>
+          <output class="formula-preview" id="calc_formula_preview">
+            <strong>계산 미리보기</strong>
+            <code>선택한 신호의 원본 통계를 계산합니다.</code>
+          </output>
+          <p class="field-message" id="calc_formula_message" aria-live="polite"></p>
+        </details>
+
+        <details class="form-section" open>
+          <summary>분석 구간</summary>
+          <div class="field-row">
+            <div class="field">
+              <label for="start">시작 시간(초)</label>
+              <input id="start" type="number" min="0" step="0.1" placeholder="전체 시작">
+            </div>
+            <div class="field">
+              <label for="end">끝 시간(초)</label>
+              <input id="end" type="number" min="0" step="0.1" placeholder="전체 끝">
+            </div>
+          </div>
+          <p class="helper calculator-only">비워두면 전체 rosbag에서 찾습니다. 값을 넣으면 자동 정속 탐색과 직접 구간 계산보다 먼저 적용되는 검색 범위가 됩니다.</p>
+        </details>
+
+        <details class="form-section preset-only">
+          <summary>정속 구간 설정</summary>
+          <div class="field-row">
+            <div class="field">
+              <label for="steady_accel_mode">가속 제외 방식</label>
+              <select id="steady_accel_mode">
+                <option value="auto" selected>자동 감지</option>
+                <option value="manual">직접 지정</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="steady_skip_sec">가속 제외 시간(초)</label>
+              <input id="steady_skip_sec" type="number" min="0" step="0.1" value="1.0">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="steady_stability_window_sec">안정 판단 시간(초)</label>
+              <input id="steady_stability_window_sec" type="number" min="0.1" step="0.1" value="1.0">
+            </div>
+            <div class="field">
+              <label for="steady_slope_threshold">속도 변화율 기준</label>
+              <input id="steady_slope_threshold" type="number" min="0.001" step="0.001" value="0.02">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="cmd_hold_tolerance">cmd 허용 오차</label>
+              <input id="cmd_hold_tolerance" type="number" min="0.001" step="0.001" value="0.01">
+            </div>
+            <div class="field">
+              <label for="steady_target_cmd_v">목표 cmd_vel(m/s)</label>
+              <input id="steady_target_cmd_v" type="number" step="0.01" placeholder="자동 선택">
+            </div>
+          </div>
+        </details>
+
+        <details class="form-section calculator-only">
+          <summary>조건 필터</summary>
+          <div class="toggle-row">
+            <label for="condition_enabled">조건에 맞는 구간만 계산</label>
+            <input id="condition_enabled" type="checkbox">
+          </div>
+          <div id="condition_fields" hidden>
+            <div class="field">
+              <label for="condition_topic">조건 토픽</label>
+              <select id="condition_topic"></select>
+            </div>
+            <div class="field">
+              <label for="condition_field">조건 숫자 필드</label>
+              <select id="condition_field"></select>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="condition_operator">비교 방식</label>
+                <select id="condition_operator">
+                  <option value="gte">이상</option>
+                  <option value="gt">초과</option>
+                  <option value="lte">이하</option>
+                  <option value="lt">미만</option>
+                  <option value="eq">같음</option>
+                  <option value="neq">다름</option>
+                  <option value="abs_gte">절댓값 이상</option>
+                  <option value="abs_lte">절댓값 이하</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="condition_value">기준값</label>
+                <input id="condition_value" type="number" step="any" value="0">
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="form-section">
+          <summary>최근 rosbag 목록</summary>
+          <p class="helper batch-only" id="batch_status">체크한 rosbag만 평균 분석에 사용합니다.</p>
+          <div class="samples" id="samples"></div>
+        </details>
+      </div>
+
+      <div class="rail-actions">
+        <button id="detect" class="button secondary preset-only" type="button">시간 감지</button>
+        <button id="load_schema" class="button secondary calculator-only" type="button">필드 새로고침</button>
+        <button id="run" class="button primary" type="button">분석 실행</button>
+      </div>
+    </aside>
+
+    <section class="workspace" id="workspace">
+      <div class="workspace-head">
+        <div>
+          <h2 id="result_title" tabindex="-1">분석 결과</h2>
+          <p id="result_context">분석을 실행하면 핵심 통계와 그래프가 여기에 표시됩니다.</p>
+        </div>
+        <div class="result-status" id="status" data-state="idle" role="status" aria-live="polite">대기 중</div>
+      </div>
+      <div class="workspace-body">
+        <div id="error"></div>
+        <div class="loading-state" aria-label="분석 중">
+          <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+        </div>
+        <div class="empty-state" id="empty_state">
+          <div class="empty-state-inner">
+            <strong id="empty_title">분석 결과가 여기에 표시됩니다</strong>
+            <p id="empty_description">rosbag을 선택하고 실행하면 주요 통계, 비교표, 그래프, 상세 JSON 순서로 볼 수 있습니다.</p>
+          </div>
+        </div>
+        <div class="result-content">
+          <div class="metrics" id="cards"></div>
+          <section class="result-section" id="calculator_table_section" hidden>
+            <h3>계산 통계 비교</h3>
+            <p>같은 시간축에서 선택한 숫자 필드를 비교합니다.</p>
+            <div class="recipe-summary" id="calculator_recipe" hidden></div>
+            <div class="data-table" id="calculator_table"></div>
+          </section>
+          <section class="result-section" id="batch_table_section" hidden>
+            <h3>rosbag별 결과</h3>
+            <p>각 bag의 정속 구간 평균과 표본 수입니다.</p>
+            <div class="data-table" id="batch_table"></div>
+          </section>
+          <section class="result-section" id="plot_section" hidden>
+            <h3>시간축 그래프</h3>
+            <p>그래프를 누르면 크게 볼 수 있습니다.</p>
+            <div class="plot" id="plot"></div>
+          </section>
+          <details class="raw-details">
+            <summary>상세 JSON 보기</summary>
+            <pre id="raw">{}</pre>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="plot-modal" id="plot_modal" role="dialog" aria-modal="true" aria-labelledby="plot_dialog_title" hidden>
+    <div class="plot-modal-inner">
+      <span id="plot_dialog_title" hidden>확대된 분석 그래프</span>
+      <button class="button plot-modal-close" id="plot_modal_close" type="button">닫기</button>
+      <img id="plot_modal_img" src="" alt="확대된 분석 그래프">
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const queryParams = new URLSearchParams(window.location.search);
+    const requestedTheme = queryParams.get("theme");
+    if (requestedTheme === "light" || requestedTheme === "dark") {
+      document.documentElement.dataset.theme = requestedTheme;
+    }
+    let sampleBags = [];
+    let bagSchema = { topics: [] };
+    let calculatorMetadata = { units: [], formulas: [] };
+    let plotTrigger = null;
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[char]));
+    }
+
+    function displayValue(value) {
+      if (value === null || value === undefined || value === "") return "값 없음";
+      if (typeof value === "number") {
+        if (!Number.isFinite(value)) return "값 없음";
+        const magnitude = Math.abs(value);
+        return magnitude !== 0 && (magnitude < 0.0001 || magnitude >= 100000)
+          ? value.toExponential(4)
+          : Number(value.toFixed(6)).toString();
+      }
+      return String(value);
+    }
+
+    function selectedBagPaths() {
+      return Array.from(document.querySelectorAll(".bag-check:checked")).map((node) => node.value);
+    }
+
+    function currentAnalysisKind() { return $("analysis_kind").value; }
+
+    function unitDefinition(symbol) {
+      return calculatorMetadata.units.find((unit) => unit.symbol === symbol);
+    }
+
+    function formulaDefinition(preset) {
+      return calculatorMetadata.formulas.find((formula) => formula.id === preset);
+    }
+
+    function formulaMatchesCurrentData(formula) {
+      if (formula.ui_available === false) return false;
+      const hasB = $("calc_signal_b_enabled").checked;
+      if (formula.required_signals > (hasB ? 2 : 1)) return false;
+      const dimensionA = unitDefinition($("calc_unit_a").value)?.dimension || "raw";
+      const dimensionB = unitDefinition($("calc_unit_b").value)?.dimension || "raw";
+      if (formula.id === "convert" && dimensionA === "raw") return false;
+      for (const [variable, expected] of Object.entries(formula.input_dimensions || {})) {
+        const actual = variable === "A" ? dimensionA : dimensionB;
+        const required = expected === "same_as_a" ? dimensionA : expected;
+        if (actual !== required) return false;
+      }
+      return true;
+    }
+
+    function refreshFormulaOptions(showResetMessage = false) {
+      const select = $("calc_formula_preset");
+      const previous = select.value || "none";
+      const previousAlias = $("calc_result_alias").value;
+      const previousOutputUnit = $("calc_output_unit").value;
+      const previousConstants = Object.fromEntries(
+        Array.from(document.querySelectorAll(".calc-constant")).map((input) => [input.dataset.name, input.value])
+      );
+      const available = calculatorMetadata.formulas.filter(formulaMatchesCurrentData);
+      select.innerHTML = [
+        `<option value="none">원본 통계만 계산</option>`,
+        ...available.map((formula) => `<option value="${escapeHtml(formula.id)}">${escapeHtml(formula.label)}</option>`)
+      ].join("");
+      let wasReset = false;
+      if (available.some((formula) => formula.id === previous)) {
+        select.value = previous;
+      } else {
+        select.value = "none";
+        wasReset = previous !== "none" && showResetMessage;
+      }
+      updateFormulaUI();
+      if (!wasReset && previous !== "none") {
+        $("calc_result_alias").value = previousAlias;
+        if (Array.from($("calc_output_unit").options).some((option) => option.value === previousOutputUnit)) {
+          $("calc_output_unit").value = previousOutputUnit;
+        }
+        document.querySelectorAll(".calc-constant").forEach((input) => {
+          if (Object.hasOwn(previousConstants, input.dataset.name)) {
+            input.value = previousConstants[input.dataset.name];
+          }
+        });
+        updateFormulaPreview();
+      }
+      if (wasReset) {
+        $("calc_formula_message").textContent = "선택한 A/B 단위로 계산할 수 없어 기존 공식을 해제했습니다.";
+      }
+    }
+
+    function unitOptions(units) {
+      const groups = new Map();
+      (units || []).forEach((unit) => {
+        if (!groups.has(unit.dimension_label)) groups.set(unit.dimension_label, []);
+        groups.get(unit.dimension_label).push(unit);
+      });
+      return Array.from(groups.entries()).map(([label, items]) => `
+        <optgroup label="${escapeHtml(label)}">
+          ${items.map((unit) => `<option value="${escapeHtml(unit.symbol)}">${escapeHtml(unit.label)}</option>`).join("")}
+        </optgroup>`).join("");
+    }
+
+    function populateUnitSelect(id, units, preferred = "raw") {
+      const select = $(id);
+      const previous = select.value;
+      select.innerHTML = unitOptions(units);
+      const desired = units.some((unit) => unit.symbol === previous) ? previous : preferred;
+      if (units.some((unit) => unit.symbol === desired)) select.value = desired;
+    }
+
+    function formulaOutputDimension(definition) {
+      if (!definition) return null;
+      if (definition.output_dimension === "same_as_a") {
+        return unitDefinition($("calc_unit_a").value)?.dimension || "raw";
+      }
+      if (definition.output_dimension === "user_selected") return null;
+      return definition.output_dimension;
+    }
+
+    function preferredOutputUnit(dimension) {
+      return {
+        raw: "raw", dimensionless: "1", length: "m", time: "s", speed: "m/s",
+        angle: "rad", angular_speed: "rad/s", mass: "kg", force: "N", torque: "N*m",
+        current: "A", voltage: "V", power: "W", energy: "J", acceleration: "m/s^2"
+      }[dimension] || "raw";
+    }
+
+    function updateOutputUnitOptions() {
+      const definition = formulaDefinition($("calc_formula_preset").value);
+      const dimension = formulaOutputDimension(definition);
+      const allowed = dimension
+        ? calculatorMetadata.units.filter((unit) => unit.dimension === dimension)
+        : calculatorMetadata.units;
+      populateUnitSelect("calc_output_unit", allowed, preferredOutputUnit(dimension));
+    }
+
+    function renderFormulaConstants(definition) {
+      const constants = definition?.constants || [];
+      $("calc_constants_fields").innerHTML = constants.length ? `
+        <div class="field-row">
+          ${constants.map((constant) => `<div class="field">
+            <label for="calc_constant_${escapeHtml(constant.name)}">${escapeHtml(constant.label)}${constant.unit ? ` (${escapeHtml(constant.unit)})` : ""}</label>
+            <input id="calc_constant_${escapeHtml(constant.name)}" class="calc-constant" data-name="${escapeHtml(constant.name)}" type="number" step="any" value="${escapeHtml(constant.default)}">
+          </div>`).join("")}
+        </div>` : "";
+      document.querySelectorAll(".calc-constant").forEach((input) => {
+        input.addEventListener("input", () => { markResultStale(); updateFormulaPreview(); });
+      });
+    }
+
+    function updateFormulaPreview() {
+      const preset = $("calc_formula_preset").value;
+      const definition = formulaDefinition(preset);
+      const code = $("calc_formula_preview").querySelector("code");
+      if (!definition || preset === "none") {
+        code.textContent = "선택한 신호의 원본 통계를 계산합니다.";
+        $("calc_formula_message").textContent = "";
+        return;
+      }
+      const expression = preset === "custom"
+        ? ($("calc_formula_expression").value.trim() || "공식을 입력하세요")
+        : definition.display_formula;
+      const alias = $("calc_result_alias").value.trim() || definition.label;
+      const outputUnit = $("calc_output_unit").value || "단위 미지정";
+      const inputA = `${$("calc_alias_a").value.trim() || "신호 A"} [${$("calc_unit_a").value}]`;
+      const inputB = $("calc_signal_b_enabled").checked
+        ? ` / B: ${$("calc_alias_b").value.trim() || "신호 B"} [${$("calc_unit_b").value}]`
+        : "";
+      code.textContent = `${alias} [${outputUnit}] = ${expression}\nA: ${inputA}${inputB}`;
+      if (preset === "custom") {
+        $("calc_formula_message").textContent = "사용자 공식도 A/B를 SI 기준값으로 바꾼 뒤 계산하며 결과 단위의 차원을 실행 전에 검사합니다.";
+      } else {
+        $("calc_formula_message").textContent = "프리셋 공식은 입력과 결과의 단위 차원을 실행 전에 검사합니다.";
+      }
+    }
+
+    function updateFormulaUI() {
+      const preset = $("calc_formula_preset").value;
+      const definition = formulaDefinition(preset);
+      const active = Boolean(definition && preset !== "none");
+      $("calc_formula_fields").hidden = !active;
+      $("calc_expression_field").hidden = preset !== "custom";
+      if (!active) {
+        renderFormulaConstants(null);
+        updateFormulaPreview();
+        return;
+      }
+      if (definition.required_signals === 2 && !$("calc_signal_b_enabled").checked) {
+        $("calc_signal_b_enabled").checked = true;
+        $("signal_b_fields").hidden = false;
+      }
+      renderFormulaConstants(definition);
+      updateOutputUnitOptions();
+      $("calc_result_alias").value = definition.label;
+      updateFormulaPreview();
+    }
+
+    async function loadCalculatorMetadata() {
+      try {
+        const response = await fetch("/api/calculator-metadata");
+        const data = await response.json();
+        if (!data.ok) throw new Error(data.error || "계산기 메타데이터를 불러오지 못했습니다.");
+        calculatorMetadata = { units: data.units || [], formulas: data.formulas || [] };
+        populateUnitSelect("calc_unit_a", calculatorMetadata.units, "raw");
+        populateUnitSelect("calc_unit_b", calculatorMetadata.units, "raw");
+        populateUnitSelect(
+          "calc_steady_unit",
+          calculatorMetadata.units.filter((unit) => unit.dimension === "speed"),
+          "m/s"
+        );
+        refreshFormulaOptions();
+      } catch (error) {
+        $("calc_formula_message").textContent = error.message;
+        $("calc_formula_message").dataset.state = "error";
+      }
+    }
+
+    function calculatorSignals() {
+      const signals = [{
+        topic: $("calc_topic_a").value,
+        field: $("calc_field_a").value,
+        alias: $("calc_alias_a").value.trim() || "신호 A",
+        unit: $("calc_unit_a").value || "raw"
+      }];
+      if ($("calc_signal_b_enabled").checked) {
+        signals.push({
+          topic: $("calc_topic_b").value,
+          field: $("calc_field_b").value,
+          alias: $("calc_alias_b").value.trim() || "신호 B",
+          unit: $("calc_unit_b").value || "raw"
+        });
+      }
+      return signals;
+    }
+
+    function calculatorDerivation() {
+      const preset = $("calc_formula_preset").value;
+      if (!preset || preset === "none") return null;
+      const constants = {};
+      document.querySelectorAll(".calc-constant").forEach((input) => {
+        constants[input.dataset.name] = input.value;
+      });
+      return {
+        preset,
+        expression: preset === "custom" ? $("calc_formula_expression").value.trim() : "",
+        constants,
+        alias: $("calc_result_alias").value.trim() || "계산 결과",
+        output_unit: $("calc_output_unit").value
+      };
+    }
+
+    function updateCalculatorSteadyUI() {
+      const auto = $("calc_steady_mode").value === "auto";
+      $("calc_steady_auto_fields").hidden = !auto;
+      $("calc_steady_manual_fields").hidden = auto;
+      const unit = $("calc_steady_unit").value || "value";
+      const slopeUnit = unit === "m/s" ? "m/s²" : `${unit}/s`;
+      document.querySelector('label[for="calc_steady_slope"]').textContent = `최대 기울기 (${slopeUnit})`;
+      document.querySelector('label[for="calc_steady_min_abs"]').textContent = `정지 제외 최솟값 (${unit})`;
+      document.querySelector('label[for="calc_steady_range"]').textContent = `최대 변동폭 (${unit})`;
+      $("calc_steady_help").textContent = auto
+        ? "별도의 속도 기준 신호에서 가장 오래 유지된 비정지 안정 구간을 찾습니다. 찾지 못하면 전체 구간으로 대체하지 않고 실행을 중단합니다."
+        : "직접 입력한 시작·끝 구간만 계산합니다. 두 값이 모두 필요합니다.";
+    }
+
+    function calculatorSteady() {
+      if ($("calc_steady_mode").value === "manual") {
+        return {
+          mode: "manual",
+          start: $("calc_steady_start").value,
+          end: $("calc_steady_end").value
+        };
+      }
+      return {
+        mode: "auto",
+        reference: {
+          topic: $("calc_steady_topic").value,
+          field: $("calc_steady_field").value,
+          alias: "정속 기준 속도",
+          unit: $("calc_steady_unit").value || "m/s"
+        },
+        window_sec: $("calc_steady_window_sec").value,
+        slope_threshold: $("calc_steady_slope").value,
+        min_abs_value: $("calc_steady_min_abs").value,
+        range_threshold: $("calc_steady_range").value
+      };
+    }
+
+    function calculatorCondition() {
+      if (!$("condition_enabled").checked) return null;
+      return {
+        topic: $("condition_topic").value,
+        field: $("condition_field").value,
+        operator: $("condition_operator").value,
+        value: $("condition_value").value
+      };
+    }
+
+    function payload() {
+      const common = {
+        analysis_kind: currentAnalysisKind(),
+        bag_path: $("bag_path").value.trim(),
+        start: $("start").value,
+        end: $("end").value
+      };
+      if (currentAnalysisKind() === "calculator") {
+        return {
+          ...common,
+          signals: calculatorSignals(),
+          condition: calculatorCondition(),
+          derivation: calculatorDerivation(),
+          steady: calculatorSteady()
+        };
+      }
+      return {
+        ...common,
+        bag_paths: selectedBagPaths(),
+        mode: $("mode").value,
+        scenario: $("scenario").value,
+        distance_m: $("distance_m").value,
+        elapsed_sec: $("elapsed_sec").value,
+        steady_accel_mode: $("steady_accel_mode").value,
+        steady_skip_sec: $("steady_skip_sec").value,
+        steady_stability_window_sec: $("steady_stability_window_sec").value,
+        steady_slope_threshold: $("steady_slope_threshold").value,
+        cmd_hold_tolerance: $("cmd_hold_tolerance").value,
+        steady_target_cmd_v: $("steady_target_cmd_v").value,
+        auto_detect_elapsed: true
+      };
+    }
+
+    function setStatus(text, state = "idle") {
+      $("status").textContent = text;
+      $("status").dataset.state = state;
+    }
+
+    function setLoading(active) {
+      document.body.classList.toggle("is-loading", active);
+      $("workspace").setAttribute("aria-busy", active ? "true" : "false");
+      $("run").disabled = active;
+      $("detect").disabled = active;
+      $("load_schema").disabled = active;
+    }
+
+    function renderError(message) {
+      $("error").innerHTML = message ? `<div class="error" role="alert">${escapeHtml(message)}</div>` : "";
+    }
+
+    function renderCards(cards) {
+      $("cards").innerHTML = (cards || []).map((card) => `
+        <article class="metric">
+          <div class="label">${escapeHtml(card.label)}</div>
+          <div class="value">${escapeHtml(displayValue(card.value))}</div>
+          ${card.unit ? `<div class="unit">${escapeHtml(card.unit)}</div>` : ""}
+        </article>`).join("");
+    }
+
+    function renderBatchTable(result) {
+      const rows = result?.bags || [];
+      $("batch_table_section").hidden = !rows.length;
+      if (!rows.length) { $("batch_table").innerHTML = ""; return; }
+      const cell = (value) => escapeHtml(displayValue(value));
+      $("batch_table").innerHTML = `
+        <table><thead><tr>
+          <th>rosbag</th><th>상태</th><th>실측 속도(m/s)</th><th>cmd(m/s)</th><th>wheel(m/s)</th><th>GPS(m/s)</th><th>EKF(m/s)</th><th>평균 전류(raw)</th><th>전류 표준편차</th><th>표본 수</th>
+        </tr></thead><tbody>
+          ${rows.map((row) => `<tr>
+            <td>${escapeHtml(row.name || row.bag_path)}</td>
+            <td>${escapeHtml(row.ok ? row.status : row.error)}</td>
+            <td>${cell(row.stopwatch_speed)}</td><td>${cell(row.cmd_vel_mean)}</td><td>${cell(row.wheel_odom_mean)}</td>
+            <td>${cell(row.gps_velocity_odom_mean)}</td><td>${cell(row.ekf_mean)}</td><td>${cell(row.current_abs_mean)}</td>
+            <td>${cell(row.current_std_mean)}</td><td>${cell(row.used_samples)}</td>
+          </tr>`).join("")}
+        </tbody></table>`;
+    }
+
+    function renderCalculatorTable(result) {
+      const signals = result?.signals || [];
+      $("calculator_table_section").hidden = !signals.length;
+      if (!signals.length) {
+        $("calculator_table").innerHTML = "";
+        $("calculator_recipe").hidden = true;
+        $("calculator_recipe").textContent = "";
+        return;
+      }
+      const recipe = result?.derivation;
+      const comparisonNote = result?.comparison_note;
+      const steady = result?.steady_window;
+      if (recipe || comparisonNote || steady) {
+        const constants = Object.entries(recipe?.constants || {})
+          .map(([name, value]) => `${name}=${displayValue(value)}`)
+          .join(", ");
+        const formula = recipe
+          ? `${recipe.label}: ${recipe.display_formula || recipe.expression} → ${recipe.output_unit}`
+          : "";
+        const steadyText = steady
+          ? `정속구간(${steady.effective_mode === "auto" ? "자동" : "직접"}): ${displayValue(steady.start_time_sec)} - ${displayValue(steady.end_time_sec)} s, 길이 ${displayValue(steady.duration_sec)} s${steady.slope === null || steady.slope === undefined ? "" : `, 기울기 ${displayValue(steady.slope)}`}`
+          : "";
+        $("calculator_recipe").textContent = [steadyText, formula, constants, comparisonNote].filter(Boolean).join(" / ");
+        $("calculator_recipe").hidden = false;
+      } else {
+        $("calculator_recipe").hidden = true;
+        $("calculator_recipe").textContent = "";
+      }
+      const rows = [
+        ["평균", "mean"], ["중앙값", "median"], ["표준편차", "std"], ["최솟값", "min"],
+        ["최댓값", "max"], ["범위", "range"], ["RMS", "rms"], ["변화량", "delta"],
+        ["시간 적분", "integral"], ["구간 길이(초)", "duration"], ["표본 수", "count"]
+      ];
+      const cell = (signal, key) => {
+        const value = escapeHtml(displayValue(signal.stats?.[key]));
+        const unit = signal.stat_units?.[key];
+        return `${value}${unit ? `<span class="cell-unit">${escapeHtml(unit)}</span>` : ""}`;
+      };
+      $("calculator_table").innerHTML = `
+        <table><thead><tr><th>통계</th>${signals.map((signal) => `<th>${escapeHtml(signal.alias)}${signal.unit ? ` [${escapeHtml(signal.unit)}]` : ""}</th>`).join("")}</tr></thead>
+        <tbody>${rows.map(([label, key]) => `<tr><th scope="row">${label}</th>${signals.map((signal) => `<td>${cell(signal, key)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+    }
+
+    function renderPlot(dataUrl) {
+      $("plot_section").hidden = !dataUrl;
+      if (!dataUrl) { $("plot").innerHTML = ""; return; }
+      $("plot").innerHTML = `
+        <button id="plot_zoom" type="button" aria-label="그래프 확대">
+          <img src="${dataUrl}" alt="rosbag 시간축 분석 그래프">
+        </button>`;
+      $("plot_zoom").addEventListener("click", () => openPlotModal(dataUrl));
+    }
+
+    function openPlotModal(dataUrl) {
+      plotTrigger = document.activeElement;
+      $("plot_modal_img").src = dataUrl;
+      $("plot_modal").hidden = false;
+      $("plot_modal_close").focus();
+    }
+
+    function closePlotModal() {
+      $("plot_modal").hidden = true;
+      $("plot_modal_img").src = "";
+      if (plotTrigger && typeof plotTrigger.focus === "function") plotTrigger.focus();
+    }
+
+    function resultContext(data) {
+      const bag = data?.bag?.normalized_bag_path || data?.bag?.bag_path || data?.result?.bag_path || "rosbag";
+      const name = String(bag).split("/").filter(Boolean).pop() || bag;
+      const kind = currentAnalysisKind() === "calculator" ? "데이터 계산기" : currentAnalysisKind() === "batch" ? "여러 rosbag 평균" : $("mode").selectedOptions[0].textContent;
+      return `${name} / ${kind}`;
+    }
+
+    function resetResultSections() {
+      renderCards([]);
+      renderBatchTable(null);
+      renderCalculatorTable(null);
+      renderPlot(null);
+    }
+
+    function markResultStale() {
+      if (!document.body.classList.contains("has-result")) return;
+      document.body.classList.remove("has-result");
+      resetResultSections();
+      $("raw").textContent = "{}";
+      $("empty_title").textContent = "설정이 변경되었습니다";
+      $("empty_description").textContent = "현재 조건으로 다시 실행하면 새 결과를 표시합니다.";
+      $("result_context").textContent = "이전 결과를 숨겼습니다.";
+      setStatus("재실행 필요", "idle");
+    }
+
+    function renderResult(data) {
+      document.body.classList.add("has-result");
+      renderCards(data.cards);
+      renderBatchTable(currentAnalysisKind() === "batch" ? data.result : null);
+      renderCalculatorTable(currentAnalysisKind() === "calculator" ? data.result : null);
+      renderPlot(data.plot_image_data_url);
+      $("raw").textContent = JSON.stringify(data, null, 2);
+      $("result_context").textContent = resultContext(data);
+      if (window.innerWidth <= 820) {
+        $("result_title").scrollIntoView({ behavior: "smooth", block: "start" });
+        $("result_title").focus({ preventScroll: true });
+      }
+    }
+
+    function setElapsedCandidates(candidates) {
+      const items = candidates || [];
+      $("elapsed_select").innerHTML = [
+        `<option value="">직접 입력 또는 자동 감지</option>`,
+        ...items.map((item) => `<option value="${item.elapsed_sec}">${escapeHtml(item.name)}초</option>`)
+      ].join("");
+      if (items.length === 1) {
+        $("elapsed_select").value = String(items[0].elapsed_sec);
+        $("elapsed_sec").value = items[0].elapsed_sec;
+      }
+    }
+
+    function selectBag(path) {
+      const item = sampleBags.find((entry) => entry.path === path);
+      $("bag_path").value = path;
+      setElapsedCandidates(item ? item.elapsed_candidates : []);
+      if (currentAnalysisKind() === "calculator") loadSchema();
+    }
+
+    function topicItem(topic) { return bagSchema.topics.find((item) => item.topic === topic); }
+
+    function populateFields(topicSelectId, fieldSelectId, preferredField = "") {
+      const item = topicItem($(topicSelectId).value);
+      const fields = item?.fields || [];
+      $(fieldSelectId).innerHTML = fields.length
+        ? fields.map((field) => `<option value="${escapeHtml(field)}">${escapeHtml(field)}</option>`).join("")
+        : `<option value="">숫자 필드 없음</option>`;
+      if (preferredField && fields.includes(preferredField)) $(fieldSelectId).value = preferredField;
+    }
+
+    function populateTopics(selectId, preferredTopic = "") {
+      const topics = bagSchema.topics.filter((item) => (item.fields || []).length);
+      $(selectId).innerHTML = topics.length
+        ? topics.map((item) => `<option value="${escapeHtml(item.topic)}">${escapeHtml(item.topic)}</option>`).join("")
+        : `<option value="">숫자 토픽 없음</option>`;
+      if (preferredTopic && topics.some((item) => item.topic === preferredTopic)) $(selectId).value = preferredTopic;
+    }
+
+    function configureSchemaSelectors() {
+      populateTopics("calc_topic_a", "/odom");
+      populateFields("calc_topic_a", "calc_field_a", "twist.twist.linear.x");
+      populateTopics("calc_topic_b", "/odometry/filtered");
+      populateFields("calc_topic_b", "calc_field_b", "twist.twist.linear.x");
+      populateTopics("condition_topic", "/cmd_vel");
+      populateFields("condition_topic", "condition_field", "linear.x");
+      populateTopics("calc_steady_topic", "/odom");
+      populateFields("calc_steady_topic", "calc_steady_field", "twist.twist.linear.x");
+    }
+
+    async function loadSchema() {
+      const bagPath = $("bag_path").value.trim();
+      if (!bagPath) { $("schema_status").textContent = "rosbag 경로를 먼저 입력하세요."; return; }
+      $("schema_status").textContent = "토픽과 숫자 필드를 읽는 중입니다.";
+      const query = new URLSearchParams({ bag_path: bagPath });
+      try {
+        const response = await fetch(`/api/bag-schema?${query}`);
+        const data = await response.json();
+        if (!data.ok) throw new Error(data.error || "필드 탐색 실패");
+        bagSchema = data.schema || { topics: [] };
+        configureSchemaSelectors();
+        const numericTopics = bagSchema.topics.filter((item) => (item.fields || []).length).length;
+        $("schema_status").textContent = `${bagSchema.topic_count}개 토픽 중 숫자 토픽 ${numericTopics}개를 찾았습니다.`;
+      } catch (error) {
+        bagSchema = { topics: [] };
+        configureSchemaSelectors();
+        $("schema_status").textContent = error.message;
+      }
+    }
+
+    function updateAnalysisKind() {
+      const kind = currentAnalysisKind();
+      document.body.classList.toggle("batch-mode", kind === "batch");
+      document.body.classList.toggle("calculator-mode", kind === "calculator");
+      $("mode").disabled = kind === "batch";
+      if (kind === "batch") $("mode").value = "steady_speed";
+      $("run").textContent = kind === "calculator" ? "계산 실행" : kind === "batch" ? "평균 실행" : "분석 실행";
+      $("result_title").textContent = kind === "calculator" ? "계산 결과" : "분석 결과";
+      if (kind === "calculator" && !bagSchema.topics.length) loadSchema();
+    }
+
+    async function loadSamples() {
+      try {
+        const response = await fetch("/api/sample-bags");
+        const data = await response.json();
+        if (!data.ok) throw new Error(data.error || "최근 rosbag을 불러오지 못했습니다.");
+        sampleBags = data.items || [];
+      $("bag_select").innerHTML = [
+        `<option value="">최근 rosbag에서 선택</option>`,
+        ...sampleBags.map((item) => `<option value="${escapeHtml(item.path)}">${escapeHtml(item.name)}</option>`)
+      ].join("");
+      $("samples").innerHTML = sampleBags.map((item) => {
+        const elapsed = item.elapsed_candidates.map((candidate) => candidate.name).join(", ") || "시간 정보 없음";
+        return `<div class="sample" data-path="${escapeHtml(item.path)}">
+          <div class="sample-head">
+            <span class="bag-check-wrap"><input class="bag-check" type="checkbox" value="${escapeHtml(item.path)}" aria-label="${escapeHtml(item.name)} 평균 포함"></span>
+            <div><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(elapsed)}</span></div>
+          </div>
+        </div>`;
+      }).join("");
+      document.querySelectorAll(".bag-check").forEach((node) => node.addEventListener("click", (event) => event.stopPropagation()));
+        document.querySelectorAll(".sample").forEach((node) => {
+          node.setAttribute("role", "button");
+          node.setAttribute("tabindex", "0");
+          const choose = () => {
+            markResultStale();
+            $("bag_select").value = node.dataset.path;
+            selectBag(node.dataset.path);
+          };
+          node.addEventListener("click", choose);
+          node.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              choose();
+            }
+          });
+        });
+      const currentPath = $("bag_path").value.trim();
+      const matched = sampleBags.find((item) => item.path === currentPath);
+        if (matched) {
+        $("bag_select").value = matched.path;
+        setElapsedCandidates(matched.elapsed_candidates);
+        } else if (sampleBags.length) {
+        const latest = sampleBags[sampleBags.length - 1];
+        $("bag_select").value = latest.path;
+        selectBag(latest.path);
+        }
+      } catch (error) {
+        sampleBags = [];
+        $("bag_select").innerHTML = `<option value="">최근 rosbag 없음</option>`;
+        $("samples").innerHTML = `<p class="helper">${escapeHtml(error.message)}</p>`;
+      }
+    }
+
+    async function detectElapsed() {
+      setStatus("시간 감지 중", "running");
+      try {
+        const query = new URLSearchParams({ bag_path: $("bag_path").value.trim() });
+        const response = await fetch(`/api/detect-elapsed?${query}`);
+        const data = await response.json();
+        if (!data.ok) throw new Error(data.error || "시간 감지 실패");
+        renderError("");
+        setElapsedCandidates(data.candidates);
+        if (data.auto_elapsed_sec) $("elapsed_sec").value = data.auto_elapsed_sec;
+        setStatus("감지 완료", "done");
+      } catch (error) {
+        renderError(error.message);
+        setStatus("감지 실패", "error");
+      }
+    }
+
+    async function runAnalysis() {
+      renderError("");
+      resetResultSections();
+      setLoading(true);
+      setStatus(currentAnalysisKind() === "calculator" ? "계산 중" : "분석 중", "running");
+      const requestPayload = payload();
+      const endpoint = currentAnalysisKind() === "calculator"
+        ? "/api/calculate"
+        : currentAnalysisKind() === "batch" ? "/api/analyze-batch" : "/api/analyze";
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(requestPayload)
+        });
+        const data = await response.json();
+        if (!data.ok) throw new Error(data.error || "실행 실패");
+        if (JSON.stringify(payload()) !== JSON.stringify(requestPayload)) {
+          document.body.classList.remove("has-result");
+          $("empty_title").textContent = "계산 중 설정이 변경되었습니다";
+          $("empty_description").textContent = "현재 설정으로 다시 실행하면 새 결과를 표시합니다.";
+          setStatus("재실행 필요", "idle");
+          return;
+        }
+        renderResult(data);
+        if (currentAnalysisKind() === "batch") {
+          setStatus(`${data.result.summary.ok_bags}/${data.result.summary.total_bags} 완료`, "done");
+        } else {
+          setStatus("완료", "done");
+        }
+      } catch (error) {
+        document.body.classList.remove("has-result");
+        renderError(error.message);
+        setStatus("실행 실패", "error");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    $("detect").addEventListener("click", detectElapsed);
+    $("load_schema").addEventListener("click", loadSchema);
+    $("run").addEventListener("click", runAnalysis);
+    $("analysis_kind").addEventListener("change", () => { markResultStale(); updateAnalysisKind(); });
+    $("bag_select").addEventListener("change", () => { markResultStale(); if ($("bag_select").value) selectBag($("bag_select").value); });
+    $("elapsed_select").addEventListener("change", () => { if ($("elapsed_select").value) $("elapsed_sec").value = $("elapsed_select").value; });
+    $("calc_topic_a").addEventListener("change", () => populateFields("calc_topic_a", "calc_field_a"));
+    $("calc_topic_b").addEventListener("change", () => populateFields("calc_topic_b", "calc_field_b"));
+    $("condition_topic").addEventListener("change", () => populateFields("condition_topic", "condition_field"));
+    $("calc_steady_topic").addEventListener("change", () => populateFields("calc_steady_topic", "calc_steady_field"));
+    $("calc_signal_b_enabled").addEventListener("change", () => {
+      $("signal_b_fields").hidden = !$("calc_signal_b_enabled").checked;
+      refreshFormulaOptions(true);
+    });
+    $("calc_formula_preset").addEventListener("change", () => { markResultStale(); updateFormulaUI(); });
+    $("calc_unit_a").addEventListener("change", () => refreshFormulaOptions(true));
+    $("calc_unit_b").addEventListener("change", () => refreshFormulaOptions(true));
+    $("calc_steady_mode").addEventListener("change", updateCalculatorSteadyUI);
+    $("calc_steady_unit").addEventListener("change", updateCalculatorSteadyUI);
+    $("calc_formula_expression").addEventListener("input", updateFormulaPreview);
+    $("calc_result_alias").addEventListener("input", updateFormulaPreview);
+    $("calc_output_unit").addEventListener("change", updateFormulaPreview);
+    $("calc_alias_a").addEventListener("input", updateFormulaPreview);
+    $("calc_alias_b").addEventListener("input", updateFormulaPreview);
+    $("condition_enabled").addEventListener("change", () => { $("condition_fields").hidden = !$("condition_enabled").checked; });
+    $("plot_modal_close").addEventListener("click", closePlotModal);
+    $("plot_modal").addEventListener("click", (event) => { if (event.target === $("plot_modal")) closePlotModal(); });
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !$("plot_modal").hidden) closePlotModal(); });
+
+    [
+      "bag_path", "mode", "scenario", "distance_m", "elapsed_sec", "start", "end",
+      "steady_accel_mode", "steady_skip_sec", "steady_stability_window_sec",
+      "steady_slope_threshold", "cmd_hold_tolerance", "steady_target_cmd_v",
+      "calc_topic_a", "calc_field_a", "calc_alias_a", "calc_signal_b_enabled",
+      "calc_unit_a", "calc_topic_b", "calc_field_b", "calc_alias_b", "calc_unit_b",
+      "calc_formula_preset", "calc_formula_expression", "calc_result_alias", "calc_output_unit",
+      "calc_steady_mode", "calc_steady_topic", "calc_steady_field", "calc_steady_unit",
+      "calc_steady_window_sec", "calc_steady_slope", "calc_steady_min_abs", "calc_steady_range",
+      "calc_steady_start", "calc_steady_end",
+      "condition_enabled",
+      "condition_topic", "condition_field", "condition_operator", "condition_value"
+    ].forEach((id) => {
+      $(id).addEventListener("change", markResultStale);
+      if ($(id).tagName !== "SELECT") $(id).addEventListener("input", markResultStale);
+    });
+
+    const requestedAnalysis = queryParams.get("analysis");
+    if (["single", "batch", "calculator"].includes(requestedAnalysis)) {
+      $("analysis_kind").value = requestedAnalysis;
+    }
+    updateAnalysisKind();
+    updateCalculatorSteadyUI();
+    loadCalculatorMetadata();
+    loadSamples();
+  </script>
+</body>
+</html>

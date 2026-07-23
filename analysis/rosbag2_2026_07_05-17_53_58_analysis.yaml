@@ -1,0 +1,905 @@
+metadata:
+  generated_at: '2026-07-05T08:56:49.121949+00:00'
+  mode: all
+  bag: /home/lee/eclipse-test-2/rosbag2_2026_07_05-17_53_58
+  scenario: straight
+  start_time_sec: null
+  end_time_sec: null
+  missing_topics:
+  - /probe/angle
+modes:
+  odom_cov:
+    metadata:
+      generated_at: '2026-07-05T08:56:49.129253+00:00'
+      mode: odom_cov
+      bag: /home/lee/eclipse-test-2/rosbag2_2026_07_05-17_53_58
+      scenario: straight
+      start_time_sec: null
+      end_time_sec: null
+      duration_sec: 28.344611
+      total_odom_samples: 294
+      used_drive_samples: 118
+      missing_topics:
+      - /probe/angle
+    filters:
+      drive_source: cmd_hold
+      cmd_vel_interpolation: zero_order_hold
+      min_cmd_v: 0.05
+      max_abs_cmd_w: 0.03
+      min_wheel_speed: 0.02
+      current_window: 10
+      min_slip_for_scale: 0.05
+      base_cov: 0.0153
+      normal_std: 5.5
+      rough_quantile: 0.9
+    statistics:
+      current_std:
+        count: 118
+        mean: 44.06889
+        std: 27.728635
+        min: 18.791388
+        p05: 19.940283
+        p10: 23.14585
+        median: 37.101129
+        p90: 70.444374
+        p95: 108.576763
+        max: 157.733098
+      current_excess_std:
+        count: 118
+        mean: 38.56889
+        std: 27.728635
+        min: 13.291388
+        p05: 14.440283
+        p10: 17.64585
+        median: 31.601129
+        p90: 64.944374
+        p95: 103.076763
+        max: 152.233098
+      traction_efficiency:
+        count: 118
+        mean: 0.733677
+        std: 0.174253
+        min: 0.001902
+        p05: 0.253424
+        p10: 0.604801
+        median: 0.774691
+        p90: 0.848923
+        p95: 0.865881
+        max: 1.006039
+      slip_ratio:
+        count: 118
+        mean: 0.266374
+        std: 0.174173
+        min: 0.0
+        p05: 0.134119
+        p10: 0.151077
+        median: 0.225309
+        p90: 0.395199
+        p95: 0.746576
+        max: 0.998098
+      speed_residual_sq:
+        count: 118
+        mean: 0.000923
+        std: 0.000872
+        min: 0.0
+        p05: 0.000252
+        p10: 0.000319
+        median: 0.000701
+        p90: 0.001846
+        p95: 0.002756
+        max: 0.00554
+      probe_angle_deg:
+        count: 0
+        mean: null
+        std: 0.0
+        min: null
+        p05: null
+        p10: null
+        median: null
+        p90: null
+        p95: null
+        max: null
+      slip_cov_scale_candidates:
+        count: 116
+        mean: 0.003168
+        std: 0.001011
+        min: 0.000854
+        p05: 0.001905
+        p10: 0.002115
+        median: 0.003103
+        p90: 0.004435
+        p95: 0.005115
+        max: 0.00739
+      cov_gain_candidates:
+        count: 0
+        mean: null
+        std: 0.0
+        min: null
+        p05: null
+        p10: null
+        median: null
+        p90: null
+        p95: null
+        max: null
+    recommendations:
+      odom_covariance:
+        base_cov_candidate: 0.001846
+        base_cov_candidate_unit: (m/s)^2
+        base_cov_candidate_source: speed_residual_sq_p90
+        normal_current_std: 108.576763
+        normal_traction_efficiency_p10: 0.604801
+        continuous_max_cov_candidate: 0.0153
+        continuous_max_cov_candidate_unit: (m/s)^2
+        continuous_max_cov_candidate_source: speed_residual_sq_p90
+        cov_gain_candidate_low_confidence: null
+        cov_gain_candidate_unit: (m/s)^2/current_std^2
+        cov_gain_candidate_source: median((speed_residual_sq - base_cov) / (current_std
+          - normal_std)^2)
+        cov_gain_fit_warning: Current covariance uses +1.0 raw_delta bias and continuous
+          mode clamps at continuous_max_cov; treat this as a sweep seed.
+        slip_cov_scale_candidate: 0.004435
+      probe: {}
+    current_covariance_replay:
+      config:
+        normal_std: 5.5
+        cov_gain: 5.0
+        terrain_samples: 8
+        continuous_max_cov: 0.5
+        baseline_alpha: 0.01
+        baseline_margin: 1.5
+        baseline_max_std: 25.0
+        baseline_std_step_limit: 2.0
+        shock_std_step: 3.0
+        shock_ratio: 1.8
+        base_cov: 0.0153
+        max_cov: 99.0
+        samples_ready_rule: sample_index + 1 >= current_window(10)
+      summary:
+        replay_samples: 118
+        mode_counts:
+          continuous: 110
+          learned_normal: 1
+          shock: 7
+        mode_durations_sec:
+          continuous: 9.776506
+          learned_normal: 0.095737
+          shock: 0.659264
+        baseline_update_reasons:
+          samples_not_ready: 2
+          shock: 7
+          std_step_high: 51
+          updated: 58
+        final_state:
+          baseline: 18.371877
+          exceed_count: 23
+          rough_count: 118
+          shock_active: false
+          baseline_sample_count: 58
+      statistics:
+        dynamic_cov:
+          count: 118
+          mean: 6.339113
+          std: 23.368608
+          min: 0.0153
+          p05: 0.5
+          p10: 0.5
+          median: 0.5
+          p90: 0.5
+          p95: 99.0
+          max: 99.0
+        current_delta:
+          count: 118
+          mean: 4341.92629
+          std: 19904.09218
+          min: 0.0
+          p05: 0.4847
+          p10: 0.4847
+          median: 0.4847
+          p90: 0.4847
+          p95: 9488.280936
+          max: 111726.982478
+        current_raw_delta:
+          count: 118
+          mean: 8560.727586
+          std: 20915.885658
+          min: 0.0
+          p05: 91.226203
+          p10: 150.534669
+          median: 1262.716576
+          p90: 19183.706642
+          p95: 48924.370674
+          max: 111726.982478
+        effective_normal_std:
+          count: 118
+          mean: 16.500815
+          std: 5.845432
+          min: 8.25
+          p05: 8.25
+          p10: 8.747225
+          median: 15.622082
+          p90: 24.334724
+          p95: 25.525222
+          max: 27.264238
+      notes:
+      - This is an offline replay of current_covariance.py over filtered drive samples.
+      - Synthetic bags validate the path, but real thresholds still need real driving
+        bags.
+  probe:
+    metadata:
+      generated_at: '2026-07-05T08:56:49.129308+00:00'
+      mode: probe
+      bag: /home/lee/eclipse-test-2/rosbag2_2026_07_05-17_53_58
+      scenario: straight
+      start_time_sec: null
+      end_time_sec: null
+      duration_sec: 0.0
+      total_probe_samples: 0
+      missing_topics:
+      - /probe/angle
+    statistics:
+      probe_angle_deg:
+        count: 0
+        mean: null
+        std: 0.0
+        min: null
+        p05: null
+        p10: null
+        median: null
+        p90: null
+        p95: null
+        max: null
+    recommendations:
+      probe: {}
+  height:
+    metadata:
+      generated_at: '2026-07-05T08:56:49.129320+00:00'
+      mode: height
+      bag: /home/lee/eclipse-test-2/rosbag2_2026_07_05-17_53_58
+      scenario: straight
+      start_time_sec: null
+      end_time_sec: null
+      missing_topics:
+      - /probe/angle
+    status: not_implemented
+    reason: height motor position/state is not published as a topic yet.
+    sample_counts:
+      cmd_vel: 546
+      current: 294
+      ekf: 731
+      gps_fix: 135
+      gps_vel: 135
+      gps_velocity_odom: 129
+      imu: 270
+      odom: 294
+      odom_gps: 126
+      reference_marker: 2
+    planned_estimates:
+    - HEIGHT_INITIAL_POS
+    - CONTACT_STEP
+    - STEP_INIT
+    - STEP_MIN
+    - MEASURE_TIME
+    - TRACK_STEP
+    required_next_topics:
+    - /height/target_position
+    - /height/present_position
+    - /height/state
+    - /traction_efficiency or /odom + /odometry/filtered
+  heading:
+    metadata:
+      generated_at: '2026-07-05T08:56:49.129328+00:00'
+      mode: heading
+      bag: /home/lee/eclipse-test-2/rosbag2_2026_07_05-17_53_58
+      scenario: straight
+      start_time_sec: null
+      end_time_sec: null
+      missing_topics: []
+    status: not_implemented
+    reason: heading hold needs logged target yaw/correction or a controlled yaw disturbance
+      segment.
+    sample_counts:
+      cmd_vel: 546
+      current: 294
+      ekf: 731
+      gps_fix: 135
+      gps_vel: 135
+      gps_velocity_odom: 129
+      imu: 270
+      odom: 294
+      odom_gps: 126
+      reference_marker: 2
+    planned_estimates:
+    - HEADING_HOLD_KP
+    - HEADING_HOLD_MAX_W
+    - HEADING_HOLD_CMD_W_THRESHOLD
+    required_next_topics:
+    - /cmd_vel
+    - /imu/data
+    - /odom
+    - /heading_hold/error
+    - /heading_hold/correction
+  imu:
+    metadata:
+      generated_at: '2026-07-05T08:56:49.130677+00:00'
+      mode: imu
+      bag: /home/lee/eclipse-test-2/rosbag2_2026_07_05-17_53_58
+      scenario: straight
+      start_time_sec: null
+      end_time_sec: null
+      duration_sec: 28.64937
+      total_imu_samples: 270
+      missing_topics: []
+    status: ok
+    statistics:
+      angular_velocity_radps:
+        av_x:
+          count: 270
+          mean: -0.001203
+          std: 0.010941
+          min: -0.039828
+          p05: -0.021767
+          p10: -0.015877
+          median: 0.000131
+          p90: 0.00976
+          p95: 0.014816
+          max: 0.030107
+        av_y:
+          count: 270
+          mean: -0.000594
+          std: 0.014363
+          min: -0.059236
+          p05: -0.027044
+          p10: -0.016996
+          median: 0.000969
+          p90: 0.014488
+          p95: 0.022861
+          max: 0.048869
+        av_z:
+          count: 270
+          mean: 0.000451
+          std: 0.005712
+          min: -0.017925
+          p05: -0.00801
+          p10: -0.006716
+          median: 0.000314
+          p90: 0.007679
+          p95: 0.010579
+          max: 0.016057
+      linear_acceleration_mps2:
+        la_x:
+          count: 270
+          mean: 0.010094
+          std: 0.026189
+          min: -0.076166
+          p05: -0.023555
+          p10: -0.012611
+          median: 0.009242
+          p90: 0.037299
+          p95: 0.044316
+          max: 0.227511
+        la_y:
+          count: 270
+          mean: 0.008766
+          std: 0.01732
+          min: -0.027249
+          p05: -0.01533
+          p10: -0.012114
+          median: 0.005334
+          p90: 0.0342
+          p95: 0.038782
+          max: 0.057871
+        la_z:
+          count: 270
+          mean: -0.00838
+          std: 0.016549
+          min: -0.056095
+          p05: -0.038913
+          p10: -0.031561
+          median: -0.007222
+          p90: 0.011519
+          p95: 0.01868
+          max: 0.037024
+      orientation_quaternion_norm:
+        count: 270
+        mean: 1.0
+        std: 0.0
+        min: 1.0
+        p05: 1.0
+        p10: 1.0
+        median: 1.0
+        p90: 1.0
+        p95: 1.0
+        max: 1.0
+    recommendations:
+      imu_measurement_covariance:
+        angular_velocity_covariance:
+          candidate:
+          - 0.000119713
+          - 0.000206284
+          - 3.2624e-05
+          source: sample_variance_of_imu_angular_velocity
+          samples: 270
+          unit: rad^2/s^2
+          confidence: low
+          note: Use static bags for noise and rotation-labeled bags for yaw-rate validation.
+        ekf_used_yaw_rate_covariance_z:
+          candidate: 3.2624e-05
+          source: sample_variance_of_imu_angular_velocity_z
+          samples: 270
+          unit: rad^2/s^2
+          confidence: low
+        linear_acceleration_covariance:
+          candidate:
+          - 0.000685853
+          - 0.000299989
+          - 0.000273872
+          source: sample_variance_of_imu_linear_acceleration
+          samples: 270
+          unit: m^2/s^4
+          confidence: low
+          note: Current ekf.yaml does not fuse linear acceleration.
+    notes:
+    - The current EKF config fuses only IMU yaw angular velocity.
+    - Do not replace orientation covariance from this mode unless EKF orientation
+      fusion is enabled.
+  gps:
+    metadata:
+      generated_at: '2026-07-05T08:56:49.130898+00:00'
+      mode: gps
+      bag: /home/lee/eclipse-test-2/rosbag2_2026_07_05-17_53_58
+      scenario: straight
+      start_time_sec: null
+      end_time_sec: null
+      duration_sec: 29.007282
+      missing_topics: []
+    status: ok
+    sample_counts:
+      gps_fix: 135
+      gps_vel: 135
+      gps_velocity_odom: 129
+      odom_gps: 126
+    statistics:
+      navsatfix_position_covariance:
+        x:
+          count: 135
+          mean: 0.000198
+          std: 7.0e-06
+          min: 0.000196
+          p05: 0.000196
+          p10: 0.000196
+          median: 0.000196
+          p90: 0.000196
+          p95: 0.000225
+          max: 0.000225
+        y:
+          count: 135
+          mean: 0.000198
+          std: 7.0e-06
+          min: 0.000196
+          p05: 0.000196
+          p10: 0.000196
+          median: 0.000196
+          p90: 0.000196
+          p95: 0.000225
+          max: 0.000225
+        z:
+          count: 135
+          mean: 0.000264
+          std: 5.3e-05
+          min: 0.000169
+          p05: 0.000196
+          p10: 0.000196
+          median: 0.000256
+          p90: 0.000324
+          p95: 0.000361
+          max: 0.0004
+      gps_fix_local_position_m:
+        x:
+          count: 135
+          mean: 0.351644
+          std: 0.272482
+          min: 0.0
+          p05: 0.0
+          p10: 0.0
+          median: 0.41024
+          p90: 0.633197
+          p95: 0.633197
+          max: 0.642115
+        y:
+          count: 135
+          mean: -0.420625
+          std: 0.321117
+          min: -0.756976
+          p05: -0.756976
+          p10: -0.756976
+          median: -0.489808
+          p90: 0.0
+          p95: 0.0
+          max: 0.0
+      odometry_gps_position_m:
+        x:
+          count: 126
+          mean: 0.096072
+          std: 0.283928
+          min: -0.212225
+          p05: -0.201702
+          p10: -0.201567
+          median: 0.04316
+          p90: 0.465658
+          p95: 0.465875
+          max: 0.466263
+        y:
+          count: 126
+          mean: 0.644312
+          std: 0.29706
+          min: 0.250505
+          p05: 0.25077
+          p10: 0.25096
+          median: 0.704415
+          p90: 0.959971
+          p95: 0.960092
+          max: 0.960283
+      gps_speed_mps:
+        count: 135
+        mean: 0.039726
+        std: 0.036266
+        min: 0.001
+        p05: 0.0047
+        p10: 0.007
+        median: 0.016
+        p90: 0.089
+        p95: 0.099
+        max: 0.138
+      gps_velocity_odom_vx_mps:
+        count: 129
+        mean: 0.034047
+        std: 0.041806
+        min: 0.0
+        p05: 0.0
+        p10: 0.0
+        median: 0.0
+        p90: 0.0894
+        p95: 0.099
+        max: 0.138
+      gps_velocity_odom_twist_cov_x:
+        count: 129
+        mean: 0.0025
+        std: 0.0
+        min: 0.0025
+        p05: 0.0025
+        p10: 0.0025
+        median: 0.0025
+        p90: 0.0025
+        p95: 0.0025
+        max: 0.0025
+    recommendations:
+      gps_measurement_covariance:
+        navsatfix_observed_static_position_covariance_xy:
+          candidate:
+          - 0.074246323
+          - 0.103116284
+          source: sample_variance_of_gps_fix_localized_lat_lon
+          samples: 135
+          unit: m^2
+          confidence: low
+          note: Best interpreted from static bags with stable fix status.
+        navsatfix_receiver_covariance_xy_median:
+          candidate:
+          - 0.000196
+          - 0.000196
+          source: median_of_navsatfix_position_covariance
+          samples: 135
+          unit: m^2
+          confidence: high
+        gps_velocity_speed_variance:
+          candidate: 0.001747748
+          source: sample_variance_of_gps_velocity_odom_vx
+          samples: 129
+          unit: m^2/s^2
+          confidence: high
+          note: Use a static or steady selected window before changing speed_variance.
+    notes:
+    - For moving bags, raw variation mixes sensor noise with real acceleration.
+    - Use --start/--end to isolate static or steady-speed windows.
+  ekf_process:
+    metadata:
+      generated_at: '2026-07-05T08:56:49.133185+00:00'
+      mode: ekf_process
+      bag: /home/lee/eclipse-test-2/rosbag2_2026_07_05-17_53_58
+      scenario: straight
+      start_time_sec: null
+      end_time_sec: null
+      duration_sec: 28.344611
+      missing_topics: []
+    status: ok
+    sample_counts:
+      odom: 294
+      ekf: 731
+      imu: 270
+      odom_gps: 126
+      gps_velocity_odom: 129
+    statistics:
+      vx_residual_mps:
+        count: 294
+        mean: 0.013611
+        std: 0.018467
+        min: -0.040875
+        p05: 0.0
+        p10: 0.0
+        median: 0.0
+        p90: 0.040235
+        p95: 0.045799
+        max: 0.056192
+      vyaw_residual_radps:
+        count: 294
+        mean: -0.002388
+        std: 0.005691
+        min: -0.018297
+        p05: -0.013195
+        p10: -0.01082
+        median: -0.001746
+        p90: 0.004619
+        p95: 0.005881
+        max: 0.013085
+      position_x_residual_m_centered:
+        count: 294
+        mean: -0.201361
+        std: 0.810565
+        min: -1.283573
+        p05: -1.283225
+        p10: -1.283047
+        median: -0.0
+        p90: 0.625833
+        p95: 0.626372
+        max: 0.636462
+      position_y_residual_m_centered:
+        count: 294
+        mean: 0.069364
+        std: 0.294313
+        min: -0.23957
+        p05: -0.239325
+        p10: -0.239169
+        median: -0.0
+        p90: 0.460635
+        p95: 0.460816
+        max: 0.461044
+      yaw_residual_rad_centered:
+        count: 294
+        mean: 0.005843
+        std: 0.014396
+        min: -0.015256
+        p05: -0.005812
+        p10: -0.005272
+        median: 0.0
+        p90: 0.029553
+        p95: 0.038378
+        max: 0.050667
+    recommendations:
+      process_noise_covariance:
+        state_order:
+        - x
+        - y
+        - z
+        - roll
+        - pitch
+        - yaw
+        - vx
+        - vy
+        - vz
+        - vroll
+        - vpitch
+        - vyaw
+        - ax
+        - ay
+        - az
+        diagonal_candidates:
+          x:
+            candidate: 0.657016329
+            source: centered_wheel_odom_x_minus_odometry_gps_x
+            samples: 294
+            unit: m^2
+            confidence: high
+          y:
+            candidate: 0.086620066
+            source: centered_wheel_odom_y_minus_odometry_gps_y
+            samples: 294
+            unit: m^2
+            confidence: high
+          yaw:
+            candidate: 0.000207241
+            source: centered_wheel_odom_yaw_minus_ekf_yaw_low_confidence
+            samples: 294
+            unit: rad^2
+            confidence: low
+          vx:
+            candidate: 0.000341016
+            source: wheel_odom_vx_minus_gps_velocity_odom_vx
+            samples: 294
+            unit: m^2/s^2
+            confidence: medium
+          vyaw:
+            candidate: 3.2391e-05
+            source: wheel_odom_yaw_rate_minus_imu_yaw_rate
+            samples: 294
+            unit: rad^2/s^2
+            confidence: high
+    notes:
+    - These candidates estimate model mismatch; they are not sensor measurement covariance.
+    - GPS velocity gives the primary vx reference when a steady selected window is
+      available.
+    - Centered position residuals remove constant frame offset before variance calculation.
+  reference_speed:
+    metadata:
+      generated_at: '2026-07-05T08:56:49.134989+00:00'
+      mode: reference_speed
+      bag: /home/lee/eclipse-test-2/rosbag2_2026_07_05-17_53_58
+      scenario: straight
+      start_time_sec: null
+      end_time_sec: null
+      duration_sec: 29.041609
+      missing_topics: []
+    reference_configuration:
+      marker_topic: /reference/marker
+      accepted_keys:
+        '1': 0.5m
+        '2': 1.0m
+        '3': 1.5m
+        '4': 2.0m
+        '5': 2.5m
+        '6': 3.0m
+        '7': 3.5m
+        '8': 4.0m
+        u: undo last marker
+        q: quit marker terminal
+      time_alignment: Manual marker events are recorded directly on the rosbag timeline.
+    sample_counts:
+      reference_marker: 2
+      active_reference_marker: 2
+      cmd_vel: 546
+      odom: 294
+      ekf: 731
+      gps_vel: 135
+      gps_velocity_odom: 129
+    windows:
+    - window_index: 1
+      source: manual_marker
+      start_label: 1.5m
+      end_label: 2.0m
+      start_position_m: 1.5
+      end_position_m: 2.0
+      distance_m: 0.5
+      elapsed_sec: 4.409267
+      reference_speed_mps: 0.113398
+      window_start_sec: 12.405974
+      window_end_sec: 16.815241
+      signals:
+        cmd_vel_linear_x:
+          count: 49
+          mean: 0.12
+          std: 0.0
+          min: 0.12
+          p05: 0.12
+          p10: 0.12
+          median: 0.12
+          p90: 0.12
+          p95: 0.12
+          max: 0.12
+          median_error_mps: 0.006602
+          median_ratio_to_reference: 1.05822
+          mean_error_mps: 0.006602
+        wheel_odom_linear_x:
+          count: 49
+          mean: 0.117986
+          std: 0.001121
+          min: 0.115588
+          p05: 0.116067
+          p10: 0.116835
+          median: 0.117986
+          p90: 0.119041
+          p95: 0.119425
+          max: 0.120863
+          median_error_mps: 0.004588
+          median_ratio_to_reference: 1.040459
+          mean_error_mps: 0.004588
+        wheel_odom_speed:
+          count: 49
+          mean: 0.117986
+          std: 0.001121
+          min: 0.115588
+          p05: 0.116067
+          p10: 0.116835
+          median: 0.117986
+          p90: 0.119041
+          p95: 0.119425
+          max: 0.120863
+          median_error_mps: 0.004588
+          median_ratio_to_reference: 1.040459
+          mean_error_mps: 0.004588
+        ekf_speed:
+          count: 118
+          mean: 0.093746
+          std: 0.006546
+          min: 0.085276
+          p05: 0.087529
+          p10: 0.088334
+          median: 0.091929
+          p90: 0.1003
+          p95: 0.110037
+          max: 0.11808
+          median_error_mps: -0.021469
+          median_ratio_to_reference: 0.810676
+          mean_error_mps: -0.019652
+        gps_vel_speed:
+          count: 22
+          mean: 0.083545
+          std: 0.008879
+          min: 0.065
+          p05: 0.07005
+          p10: 0.0713
+          median: 0.0825
+          p90: 0.0947
+          p95: 0.09975
+          max: 0.1
+          median_error_mps: -0.030898
+          median_ratio_to_reference: 0.727526
+          mean_error_mps: -0.029853
+        gps_velocity_odom_speed:
+          count: 22
+          mean: 0.083545
+          std: 0.008879
+          min: 0.065
+          p05: 0.07005
+          p10: 0.0713
+          median: 0.0825
+          p90: 0.0947
+          p95: 0.09975
+          max: 0.1
+          median_error_mps: -0.030898
+          median_ratio_to_reference: 0.727526
+          mean_error_mps: -0.029853
+    status: ok
+    summary:
+      reference_speed_mps:
+        count: 1
+        mean: 0.113398
+        std: 0.0
+        min: 0.113398
+        p05: 0.113398
+        p10: 0.113398
+        median: 0.113398
+        p90: 0.113398
+        p95: 0.113398
+        max: 0.113398
+      ekf_median_error_mps:
+        count: 1
+        mean: -0.021469
+        std: 0.0
+        min: -0.021469
+        p05: -0.021469
+        p10: -0.021469
+        median: -0.021469
+        p90: -0.021469
+        p95: -0.021469
+        max: -0.021469
+      gps_velocity_odom_median_error_mps:
+        count: 1
+        mean: -0.030898
+        std: 0.0
+        min: -0.030898
+        p05: -0.030898
+        p10: -0.030898
+        median: -0.030898
+        p90: -0.030898
+        p95: -0.030898
+        max: -0.030898
+      wheel_odom_median_error_mps:
+        count: 1
+        mean: 0.004588
+        std: 0.0
+        min: 0.004588
+        p05: 0.004588
+        p10: 0.004588
+        median: 0.004588
+        p90: 0.004588
+        p95: 0.004588
+        max: 0.004588

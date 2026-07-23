@@ -1,0 +1,250 @@
+metadata:
+  generated_at: '2026-05-10T07:29:40.361642+00:00'
+  mode: all
+  bag: rosbags/gps_slip_20260510_162737
+  scenario: slip
+  start_time_sec: null
+  end_time_sec: null
+  missing_topics: []
+modes:
+  odom_cov:
+    metadata:
+      generated_at: '2026-05-10T07:29:40.372837+00:00'
+      mode: odom_cov
+      bag: rosbags/gps_slip_20260510_162737
+      scenario: slip
+      start_time_sec: null
+      end_time_sec: null
+      duration_sec: 88.200428
+      total_odom_samples: 981
+      used_drive_samples: 301
+      missing_topics: []
+    filters:
+      drive_source: cmd_hold
+      cmd_vel_interpolation: zero_order_hold
+      min_cmd_v: 0.05
+      max_abs_cmd_w: 0.03
+      min_wheel_speed: 0.02
+      current_window: 10
+      min_slip_for_scale: 0.05
+    statistics:
+      current_std:
+        count: 301
+        mean: 10.157258
+        std: 3.309595
+        min: 5.177154
+        p05: 5.900874
+        p10: 7.225215
+        median: 9.489214
+        p90: 12.814629
+        p95: 16.624574
+        max: 25.320597
+      traction_efficiency:
+        count: 301
+        mean: 0.366884
+        std: 0.069088
+        min: 0.120644
+        p05: 0.25636
+        p10: 0.284422
+        median: 0.370223
+        p90: 0.445515
+        p95: 0.466895
+        max: 0.553322
+      slip_ratio:
+        count: 301
+        mean: 0.633116
+        std: 0.069088
+        min: 0.446678
+        p05: 0.533105
+        p10: 0.554485
+        median: 0.629777
+        p90: 0.715578
+        p95: 0.74364
+        max: 0.879356
+      speed_residual_sq:
+        count: 301
+        mean: 0.017981
+        std: 0.003915
+        min: 0.005447
+        p05: 0.012152
+        p10: 0.013717
+        median: 0.017677
+        p90: 0.022682
+        p95: 0.024818
+        max: 0.031189
+      probe_angle_deg:
+        count: 301
+        mean: 221.226844
+        std: 0.428713
+        min: 220.693953
+        p05: 220.952181
+        p10: 220.970001
+        median: 221.064605
+        p90: 222.313304
+        p95: 222.330002
+        max: 222.330002
+      slip_cov_scale_candidates:
+        count: 301
+        mean: 0.028111
+        std: 0.003273
+        min: 0.006195
+        p05: 0.023264
+        p10: 0.024693
+        median: 0.028047
+        p90: 0.031831
+        p95: 0.033234
+        max: 0.037439
+    recommendations:
+      odom_covariance:
+        normal_current_std: 16.624574
+        normal_traction_efficiency_p10: 0.284422
+        slip_cov_scale_candidate: 0.031831
+      probe: {}
+  probe:
+    metadata:
+      generated_at: '2026-05-10T07:29:40.376474+00:00'
+      mode: probe
+      bag: rosbags/gps_slip_20260510_162737
+      scenario: slip
+      start_time_sec: null
+      end_time_sec: null
+      duration_sec: 88.405851
+      total_probe_samples: 1767
+      missing_topics: []
+    statistics:
+      probe_angle_deg:
+        count: 1767
+        mean: 221.319894
+        std: 0.445308
+        min: 220.679993
+        p05: 220.919998
+        p10: 220.970001
+        median: 221.100006
+        p90: 222.330002
+        p95: 222.330002
+        max: 222.330002
+    recommendations:
+      probe: {}
+  height:
+    metadata:
+      generated_at: '2026-05-10T07:29:40.376502+00:00'
+      mode: height
+      bag: rosbags/gps_slip_20260510_162737
+      scenario: slip
+      start_time_sec: null
+      end_time_sec: null
+      missing_topics: []
+    status: not_implemented
+    reason: height motor position/state is not published as a topic yet.
+    sample_counts:
+      cmd_vel: 2
+      current: 981
+      ekf: 324
+      gps_fix: 442
+      gps_vel: 442
+      imu: 884
+      odom: 981
+      odom_gps: 453
+      probe: 1767
+    planned_estimates:
+    - HEIGHT_INITIAL_POS
+    - CONTACT_STEP
+    - STEP_INIT
+    - STEP_MIN
+    - MEASURE_TIME
+    - TRACK_STEP
+    required_next_topics:
+    - /height/target_position
+    - /height/present_position
+    - /height/state
+    - /traction_efficiency or /odom + /odometry/filtered
+  heading:
+    metadata:
+      generated_at: '2026-05-10T07:29:40.376514+00:00'
+      mode: heading
+      bag: rosbags/gps_slip_20260510_162737
+      scenario: slip
+      start_time_sec: null
+      end_time_sec: null
+      missing_topics: []
+    status: not_implemented
+    reason: heading hold needs logged target yaw/correction or a controlled yaw disturbance
+      segment.
+    sample_counts:
+      cmd_vel: 2
+      current: 981
+      ekf: 324
+      gps_fix: 442
+      gps_vel: 442
+      imu: 884
+      odom: 981
+      odom_gps: 453
+      probe: 1767
+    planned_estimates:
+    - HEADING_HOLD_KP
+    - HEADING_HOLD_MAX_W
+    - HEADING_HOLD_CMD_W_THRESHOLD
+    required_next_topics:
+    - /cmd_vel
+    - /imu/data
+    - /odom
+    - /heading_hold/error
+    - /heading_hold/correction
+  imu:
+    metadata:
+      generated_at: '2026-05-10T07:29:40.376523+00:00'
+      mode: imu
+      bag: rosbags/gps_slip_20260510_162737
+      scenario: slip
+      start_time_sec: null
+      end_time_sec: null
+      missing_topics: []
+    status: not_implemented
+    reason: IMU covariance estimation should use static and rotation-labeled bags
+      separately.
+    sample_counts:
+      cmd_vel: 2
+      current: 981
+      ekf: 324
+      gps_fix: 442
+      gps_vel: 442
+      imu: 884
+      odom: 981
+      odom_gps: 453
+      probe: 1767
+    planned_estimates:
+    - angular_velocity_covariance
+    - orientation_covariance
+    - yaw stability around motors
+    required_next_topics:
+    - /imu/data
+  gps:
+    metadata:
+      generated_at: '2026-05-10T07:29:40.376531+00:00'
+      mode: gps
+      bag: rosbags/gps_slip_20260510_162737
+      scenario: slip
+      start_time_sec: null
+      end_time_sec: null
+      missing_topics: []
+    status: not_implemented
+    reason: GPS covariance estimation should separate static RTK status, moving speed,
+      and navsat output bags.
+    sample_counts:
+      cmd_vel: 2
+      current: 981
+      ekf: 324
+      gps_fix: 442
+      gps_vel: 442
+      imu: 884
+      odom: 981
+      odom_gps: 453
+      probe: 1767
+    planned_estimates:
+    - NavSatFix position covariance
+    - GPS velocity variance
+    - navsat yaw_offset validation
+    required_next_topics:
+    - /gps/fix
+    - /gps/vel
+    - /odometry/gps

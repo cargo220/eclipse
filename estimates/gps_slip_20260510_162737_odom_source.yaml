@@ -1,0 +1,92 @@
+metadata:
+  generated_at: '2026-05-10T07:29:58.208525+00:00'
+  mode: odom_cov
+  bag: rosbags/gps_slip_20260510_162737
+  scenario: slip
+  start_time_sec: null
+  end_time_sec: null
+  duration_sec: 88.200428
+  total_odom_samples: 981
+  used_drive_samples: 303
+  missing_topics: []
+filters:
+  drive_source: odom
+  cmd_vel_interpolation: zero_order_hold
+  min_cmd_v: 0.05
+  max_abs_cmd_w: 0.03
+  min_wheel_speed: 0.02
+  current_window: 10
+  min_slip_for_scale: 0.05
+statistics:
+  current_std:
+    count: 303
+    mean: 10.160936
+    std: 3.318945
+    min: 5.177154
+    p05: 5.904252
+    p10: 7.18263
+    median: 9.489214
+    p90: 12.831155
+    p95: 16.62088
+    max: 25.320597
+  traction_efficiency:
+    count: 303
+    mean: 0.3679
+    std: 0.071264
+    min: 0.120644
+    p05: 0.25643
+    p10: 0.28448
+    median: 0.370223
+    p90: 0.445957
+    p95: 0.47655
+    max: 0.686179
+  slip_ratio:
+    count: 303
+    mean: 0.6321
+    std: 0.071264
+    min: 0.313821
+    p05: 0.52345
+    p10: 0.554043
+    median: 0.629777
+    p90: 0.71552
+    p95: 0.74357
+    max: 0.879356
+  speed_residual_sq:
+    count: 303
+    mean: 0.017929
+    std: 0.004015
+    min: 0.001531
+    p05: 0.012067
+    p10: 0.0137
+    median: 0.017677
+    p90: 0.022637
+    p95: 0.024808
+    max: 0.031189
+  probe_angle_deg:
+    count: 303
+    mean: 221.226007
+    std: 0.427415
+    min: 220.693953
+    p05: 220.952212
+    p10: 220.970001
+    median: 221.069001
+    p90: 222.292315
+    p95: 222.330002
+    max: 222.330002
+  slip_cov_scale_candidates:
+    count: 303
+    mean: 0.028037
+    std: 0.003525
+    min: 0.00488
+    p05: 0.023254
+    p10: 0.024692
+    median: 0.028047
+    p90: 0.031823
+    p95: 0.033221
+    max: 0.037439
+recommendations:
+  odom_covariance:
+    normal_current_std: 16.62088
+    normal_traction_efficiency_p10: 0.28448
+    slip_cov_scale_candidate: 0.031823
+  probe: {}
