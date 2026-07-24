@@ -12,7 +12,6 @@ from launch_ros.parameter_descriptions import ParameterValue
 def generate_launch_description():
     pkg_name = 'eclipse_pkg'
     enable_front_camera = LaunchConfiguration('enable_front_camera')
-    enable_reference_marker = LaunchConfiguration('enable_reference_marker')
     enable_gamepad_drive = LaunchConfiguration('enable_gamepad_drive')
     enable_joy_node = LaunchConfiguration('enable_joy_node')
     enable_keyboard_teleop = LaunchConfiguration('enable_keyboard_teleop')
@@ -42,12 +41,6 @@ def generate_launch_description():
             'front_camera_device',
             default_value='/dev/video4',
             description='Video device path for the front camera.',
-        ),
-
-        DeclareLaunchArgument(
-            'enable_reference_marker',
-            default_value='true',
-            description='Start the manual reference marker key terminal.',
         ),
 
         DeclareLaunchArgument(
@@ -268,34 +261,7 @@ def generate_launch_description():
                     '/height/front/present_position',
                     '/height/rear/target_position',
                     '/height/rear/present_position',
-                    '/reference/marker',
-                    '/reference/marker_position_m',
-                    '/reference/marker_sequence',
-                    '/reference/marker_event_code',
-                    '/reference/segment_distance_m',
-                    '/reference/segment_elapsed_sec',
-                    '/reference/segment_speed_mps',
-                    '/reference/segment_speed_valid',
                 ],
-            }],
-        ),
-
-        Node(
-            package='eclipse_pkg',
-            executable='reference_marker',
-            name='reference_marker',
-            condition=IfCondition(enable_reference_marker),
-            prefix='xterm -e',
-            output='screen',
-            parameters=[{
-                'marker_topic': '/reference/marker',
-                'marker_position_topic': '/reference/marker_position_m',
-                'marker_sequence_topic': '/reference/marker_sequence',
-                'marker_event_code_topic': '/reference/marker_event_code',
-                'segment_distance_topic': '/reference/segment_distance_m',
-                'segment_elapsed_topic': '/reference/segment_elapsed_sec',
-                'segment_speed_topic': '/reference/segment_speed_mps',
-                'segment_speed_valid_topic': '/reference/segment_speed_valid',
             }],
         ),
 

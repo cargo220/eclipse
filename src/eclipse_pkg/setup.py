@@ -34,7 +34,6 @@ setup(
             'gps_node = eclipse_pkg.GPS_node:main',
             'gps_velocity_odom = eclipse_pkg.gps_velocity_odom:main',
             'gps_pose_covariance_odom = eclipse_pkg.gps_pose_covariance_odom:main',
-            'reference_marker = eclipse_pkg.reference_marker:main',
             'gamepad_drive = eclipse_pkg.gamepad_drive:main',
             'yolo_detect_node = eclipse_pkg.yolo_detect_node:main',
             'yolo_3d_node = eclipse_pkg.yolo_3d_node:main',

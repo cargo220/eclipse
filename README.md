@@ -3,8 +3,7 @@
 Fixed-height wheel-shape and covariance test workspace.
 
 This workspace was copied from `eclipse-test` on 2026-07-04. It keeps the
-fixed-height GPS, IMU, EKF, wheel odometry, current-based covariance, and manual
-reference marker path.
+fixed-height GPS, IMU, EKF, wheel odometry, and current-based covariance.
 
 ## Primary Goal
 
@@ -12,18 +11,11 @@ The first goal of this workspace is to run fixed-height wheel-shape and
 covariance experiments while recording enough rosbag data for the main TARS
 analysis workflow.
 
-The default direct reference workflow is the same manual marker method used in
-`eclipse-v3`: press `1` through `8` at each 0.5 m line from 0.5 m to 4.0 m.
-The recorded `/reference/marker` timestamps are converted to 0.5 m segment speed
-with `distance / elapsed time` by the offline estimator.
-The JSON `/reference/marker` topic is kept for the estimator. PlotJuggler can
-track the same events through numeric helper topics:
-`/reference/marker_position_m`, `/reference/marker_sequence`, and
-`/reference/marker_event_code`, where event code `1` means line crossing and
-`-1` means undo. The marker nodes also publish the latest computed segment as
-`/reference/segment_distance_m`, `/reference/segment_elapsed_sec`,
-`/reference/segment_speed_mps`, and `/reference/segment_speed_valid`; these
-state topics are republished continuously so PlotJuggler shows step-like values.
+The manual reference marker method (pressing `1`–`8` at each 0.5 m line from
+0.5 m to 4.0 m) was retired on 2026-07 and is no longer published at runtime.
+The offline estimator can still process `/reference/marker` data in
+previously-recorded rosbags: it converts marker timestamps to 0.5 m segment
+speed with `distance / elapsed time`.
 
 ## Control Assumption
 
@@ -120,10 +112,7 @@ Dynamixel velocity command (about `29.77 rpm`). The speed-mode button does not
 cycle modes unless multiple caps are configured.
 The actual `/cmd_vel` still passes through the normal
 acceleration/deceleration limit. Direction changes pass through zero before
-reversing. Button `5` publishes the next `/reference/marker` line-cross event
-in `0.5 m` steps from `0.5 m` through `4.0 m`; it also publishes the numeric
-PlotJuggler marker and segment-speed helper topics. D-pad up/down publishes a
-one-shot `-5.0/+5.0 mm` manual height step.
+reversing. D-pad up/down publishes a one-shot `-5.0/+5.0 mm` manual height step.
 
 ## Jetson Docker
 

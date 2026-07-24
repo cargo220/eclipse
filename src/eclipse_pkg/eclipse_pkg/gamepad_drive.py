@@ -40,17 +40,6 @@ def str_param(node: Node, name: str, default: str) -> str:
     return str(node.get_parameter(name).value)
 
 
-def build_reference_marker_payload(position_m: float, sequence: int, button: int) -> dict:
-    return {
-        "event": "line_cross",
-        "key": f"button_{button}",
-        "label": f"{position_m:.1f}m",
-        "position_m": float(position_m),
-        "sequence": int(sequence),
-        "source": "gamepad",
-    }
-
-
 class GamepadDriveNode(Node):
     """Convert a ROS Joy message into a safety-gated Twist command."""
 
@@ -74,46 +63,6 @@ class GamepadDriveNode(Node):
             'height_step_topic',
             '/drive/height_step_mm',
         )  # 수동 높낮이 step 출력 topic
-        self.reference_marker_topic = str_param(
-            self,
-            'reference_marker_topic',
-            '/reference/marker',
-        )  # 기준선 marker 출력 topic
-        self.reference_marker_position_topic = str_param(
-            self,
-            'reference_marker_position_topic',
-            '/reference/marker_position_m',
-        )  # PlotJuggler용 기준선 위치 숫자 topic
-        self.reference_marker_sequence_topic = str_param(
-            self,
-            'reference_marker_sequence_topic',
-            '/reference/marker_sequence',
-        )  # PlotJuggler용 기준선 sequence 숫자 topic
-        self.reference_marker_event_code_topic = str_param(
-            self,
-            'reference_marker_event_code_topic',
-            '/reference/marker_event_code',
-        )  # PlotJuggler용 기준선 event 숫자 topic
-        self.reference_segment_distance_topic = str_param(
-            self,
-            'reference_segment_distance_topic',
-            '/reference/segment_distance_m',
-        )  # PlotJuggler용 마지막 기준선 구간 거리 topic
-        self.reference_segment_elapsed_topic = str_param(
-            self,
-            'reference_segment_elapsed_topic',
-            '/reference/segment_elapsed_sec',
-        )  # PlotJuggler용 마지막 기준선 구간 시간 topic
-        self.reference_segment_speed_topic = str_param(
-            self,
-            'reference_segment_speed_topic',
-            '/reference/segment_speed_mps',
-        )  # PlotJuggler용 마지막 기준선 구간 속도 topic
-        self.reference_segment_speed_valid_topic = str_param(
-            self,
-            'reference_segment_speed_valid_topic',
-            '/reference/segment_speed_valid',
-        )  # PlotJuggler용 기준선 속도 유효 여부 topic
 
         max_linear_speeds = self._float_list_param(
             'max_linear_speeds',
@@ -157,11 +106,6 @@ class GamepadDriveNode(Node):
         self.height_axis_deadband = float_param(self, 'height_axis_deadband', 0.5)  # D-pad 축 입력 판정 기준
         self.height_axis_up_value = float_param(self, 'height_axis_up_value', 1.0)  # D-pad 위쪽 입력 부호
         self.height_step_mm = float_param(self, 'height_step_mm', 5.0)  # 높낮이 버튼 1회당 down 거리 변화량
-        self.button_reference_marker = int_param(self, 'button_reference_marker', 5)  # 다음 기준선 marker 버튼
-        self.reference_marker_start_m = float_param(self, 'reference_marker_start_m', 0.5)  # 첫 기준선 위치
-        self.reference_marker_step_m = float_param(self, 'reference_marker_step_m', 0.5)  # 기준선 간격
-        self.reference_marker_count = int_param(self, 'reference_marker_count', 8)  # 기준선 개수
-
         self.steer_sign = float_param(self, 'steer_sign', 1.0)  # 조향 방향 반전 계수
         self.trigger_idle_value = float_param(self, 'trigger_idle_value', 0.0)  # 트리거 미입력 축 값
         self.trigger_pressed_value = float_param(
@@ -181,17 +125,6 @@ class GamepadDriveNode(Node):
         self.last_joy_time: float | None = None  # 마지막 Joy 메시지 수신 시간
         self.previous_buttons: list[int] = []  # rising edge 검출용 직전 버튼 배열
         self.previous_height_axis_direction = 0  # D-pad 높낮이 rising edge 검출 상태
-        self.reference_marker_sequence = 0  # `/reference/marker` sequence 번호
-        self.reference_marker_index = 0  # 다음에 찍을 기준선 index
-        self.marker_state_position_m = 0.0  # PlotJuggler에 유지할 마지막 기준선 위치
-        self.marker_state_sequence = 0  # PlotJuggler에 유지할 마지막 기준선 sequence
-        self.marker_state_event_code = 0  # PlotJuggler에 유지할 마지막 기준선 event code
-        self.segment_state_distance_m = 0.0  # 마지막 기준선 구간 거리
-        self.segment_state_elapsed_sec = 0.0  # 마지막 기준선 구간 시간
-        self.segment_state_speed_mps = 0.0  # 마지막 기준선 구간 속도
-        self.segment_state_speed_valid = False  # 두 marker 이상 찍힌 뒤 true
-        self.last_marker_position_m: float | None = None  # 직전 기준선 위치
-        self.last_marker_time_sec: float | None = None  # 직전 기준선 ROS 시간
 
         self.cmd_vel_pub = self.create_publisher(Twist, self.cmd_vel_topic, 10)
         self.drive_state_pub = self.create_publisher(String, self.drive_state_topic, 10)
@@ -205,46 +138,6 @@ class GamepadDriveNode(Node):
             self.height_step_topic,
             10,
         )
-        self.reference_marker_pub = self.create_publisher(
-            String,
-            self.reference_marker_topic,
-            10,
-        )
-        self.reference_marker_position_pub = self.create_publisher(
-            Float32,
-            self.reference_marker_position_topic,
-            10,
-        )
-        self.reference_marker_sequence_pub = self.create_publisher(
-            Int32,
-            self.reference_marker_sequence_topic,
-            10,
-        )
-        self.reference_marker_event_code_pub = self.create_publisher(
-            Int32,
-            self.reference_marker_event_code_topic,
-            10,
-        )
-        self.reference_segment_distance_pub = self.create_publisher(
-            Float32,
-            self.reference_segment_distance_topic,
-            10,
-        )
-        self.reference_segment_elapsed_pub = self.create_publisher(
-            Float32,
-            self.reference_segment_elapsed_topic,
-            10,
-        )
-        self.reference_segment_speed_pub = self.create_publisher(
-            Float32,
-            self.reference_segment_speed_topic,
-            10,
-        )
-        self.reference_segment_speed_valid_pub = self.create_publisher(
-            Bool,
-            self.reference_segment_speed_valid_topic,
-            10,
-        )
         self.create_subscription(Joy, self.joy_topic, self.joy_callback, 10)
 
         publish_rate_hz = float_param(self, 'publish_rate_hz', 20.0)
@@ -253,8 +146,7 @@ class GamepadDriveNode(Node):
 
         self.get_logger().info(
             f'gamepad_drive ready: /joy -> {self.cmd_vel_topic}, '
-            f'deadman button={self.button_deadman}, '
-            f'reference marker button={self.button_reference_marker}'
+            f'deadman button={self.button_deadman}'
         )
 
     def _float_list_param(self, name: str, default: list[float]) -> list[float]:
@@ -268,9 +160,6 @@ class GamepadDriveNode(Node):
     def joy_callback(self, msg: Joy) -> None:
         now_sec = self._now_sec()  # 현재 ROS 시간
         self.last_joy_time = now_sec
-
-        if self._rising_edge(msg.buttons, self.button_reference_marker):
-            self._publish_next_reference_marker()
 
         if (
             len(self.controller.config.max_linear_speeds) > 1
@@ -333,99 +222,6 @@ class GamepadDriveNode(Node):
         )
         self.previous_buttons = list(msg.buttons)
 
-    def _publish_next_reference_marker(self) -> None:
-        if self.reference_marker_index >= self.reference_marker_count:
-            self.get_logger().warn("No remaining gamepad reference marker.")
-            return
-
-        position_m = (
-            self.reference_marker_start_m
-            + self.reference_marker_index * self.reference_marker_step_m
-        )
-        self.reference_marker_sequence += 1
-        payload = build_reference_marker_payload(
-            position_m,
-            self.reference_marker_sequence,
-            self.button_reference_marker,
-        )
-        stamp = self.get_clock().now().to_msg()
-        payload["stamp_sec"] = int(stamp.sec)
-        payload["stamp_nanosec"] = int(stamp.nanosec)
-        event_time_sec = float(stamp.sec) + float(stamp.nanosec) / 1_000_000_000.0
-        self._update_reference_segment_state(
-            position_m,
-            self.reference_marker_sequence,
-            1,
-            event_time_sec,
-        )
-
-        msg = String()
-        msg.data = json.dumps(payload, sort_keys=True)
-        self.reference_marker_pub.publish(msg)
-        self._publish_reference_marker_state()
-        self.reference_marker_index += 1
-        self.get_logger().info(msg.data)
-
-    def _update_reference_segment_state(
-        self,
-        position_m: float,
-        sequence: int,
-        event_code: int,
-        event_time_sec: float,
-    ) -> None:
-        if self.last_marker_position_m is None or self.last_marker_time_sec is None:
-            self.segment_state_distance_m = 0.0
-            self.segment_state_elapsed_sec = 0.0
-            self.segment_state_speed_mps = 0.0
-            self.segment_state_speed_valid = False
-        else:
-            elapsed_sec = event_time_sec - self.last_marker_time_sec
-            distance_m = position_m - self.last_marker_position_m
-            self.segment_state_distance_m = float(distance_m)
-            self.segment_state_elapsed_sec = max(0.0, float(elapsed_sec))
-            self.segment_state_speed_valid = self.segment_state_elapsed_sec > 0.0
-            if self.segment_state_speed_valid:
-                self.segment_state_speed_mps = (
-                    self.segment_state_distance_m / self.segment_state_elapsed_sec
-                )
-            else:
-                self.segment_state_speed_mps = 0.0
-
-        self.marker_state_position_m = float(position_m)
-        self.marker_state_sequence = int(sequence)
-        self.marker_state_event_code = int(event_code)
-        self.last_marker_position_m = float(position_m)
-        self.last_marker_time_sec = float(event_time_sec)
-
-    def _publish_reference_marker_state(self) -> None:
-        position_msg = Float32()
-        position_msg.data = float(self.marker_state_position_m)
-        self.reference_marker_position_pub.publish(position_msg)
-
-        sequence_msg = Int32()
-        sequence_msg.data = int(self.marker_state_sequence)
-        self.reference_marker_sequence_pub.publish(sequence_msg)
-
-        event_msg = Int32()
-        event_msg.data = int(self.marker_state_event_code)
-        self.reference_marker_event_code_pub.publish(event_msg)
-
-        distance_msg = Float32()
-        distance_msg.data = float(self.segment_state_distance_m)
-        self.reference_segment_distance_pub.publish(distance_msg)
-
-        elapsed_msg = Float32()
-        elapsed_msg.data = float(self.segment_state_elapsed_sec)
-        self.reference_segment_elapsed_pub.publish(elapsed_msg)
-
-        speed_msg = Float32()
-        speed_msg.data = float(self.segment_state_speed_mps)
-        self.reference_segment_speed_pub.publish(speed_msg)
-
-        valid_msg = Bool()
-        valid_msg.data = bool(self.segment_state_speed_valid)
-        self.reference_segment_speed_valid_pub.publish(valid_msg)
-
     def _update_button_linear_target(self, buttons: list[int]) -> None:
         speed_limit = self._current_speed_limit()
         if self._rising_edge(buttons, self.button_speed_reset):
@@ -487,8 +283,6 @@ class GamepadDriveNode(Node):
         allowed_msg = Bool()
         allowed_msg.data = output.height_allowed
         self.height_allowed_pub.publish(allowed_msg)
-
-        self._publish_reference_marker_state()
 
     def _rising_edge(self, buttons: list[int], index: int) -> bool:
         if index < 0 or index >= len(buttons):

@@ -86,7 +86,6 @@
 - `/odometry/gps_velocity`
 - `/present_current`
 - `/height/down_mm`
-- `/reference/marker`
 
 주요 출력:
 
@@ -215,8 +214,11 @@ wheel_shape_score =
 
 ## 기준 속도 기록
 
-기준 속도는 테스트베드에서 직접 측정한 값이어야 한다. 기본 방식은
-`eclipse-v3`와 같이 수동 기준선 marker를 사용한다. 주행 중 `1~8`을
+> 참고: 수동 기준선 marker 기록은 2026-07부터 사용하지 않는다(runtime 발행 제거).
+> 아래 `reference_speed` mode는 이전에 기록된 rosbag 재분석에만 적용된다.
+
+기준 속도는 테스트베드에서 직접 측정한 값이어야 한다. 과거 방식은
+`eclipse-v3`와 같이 수동 기준선 marker를 사용했다. 주행 중 `1~8`을
 0.5 m 간격 기준선(0.5 m, 1.0 m, 1.5 m, ..., 4.0 m) 통과 순간에 누르고,
 rosbag에 남은 `/reference/marker`의 연속 marker 두 개 사이 거리와 시간을
 이용해 오프라인 추정기에서 0.5 m 구간 기준 속도를 계산한다.

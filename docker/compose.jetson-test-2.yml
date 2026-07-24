@@ -20,4 +20,4 @@ services:
     command:
       - bash
       - -lc
-      - cd /workspaces/eclipse-test-2 && source install/setup.bash && ros2 launch eclipse_pkg description.launch.py enable_reference_marker:=false
+      - cd /workspaces/eclipse-test-2 && source install/setup.bash && ros2 launch eclipse_pkg description.launch.py

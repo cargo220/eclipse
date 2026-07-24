@@ -10,21 +10,21 @@
 
 | 부서 | ROS 노드 | 비고 |
 |---|---|---|
-| 1. 인식·비전 (Perception) | 3 | YOLO, realsense, 표식 인식 |
+| 1. 인식·비전 (Perception) | 2 | YOLO, realsense |
 | 2. 제어·구동 (Control & Drive) | 6 | 구동·조향·휠오도·다이셀심 sync |
 | 3. 내비게이션·측위 (Navigation) | 4 | GPS, EKF, navsat, 웨이포인트 |
 | 4. 센서·하드웨어 (Sensors & Hardware) | 3 | IMU, 프로브, 전류 공분산 |
 | 5. 상태·FSM & 데이터/AI (State, Data & AI) | 5 | 높이회복 FSM, 데이터셋 로깅/분석 |
 | 6. 운영·배포 (Ops & Deploy) | 0 (스크립트/런치 중심) | Jetson 빌드/런, docker, bringup |
 
-ROS 노드 21개(모두 `src/eclipse_pkg/eclipse_pkg/`), 스크립트 31개(`scripts/`).
+ROS 노드 20개(모두 `src/eclipse_pkg/eclipse_pkg/`), 스크립트 31개(`scripts/`).
 
 ---
 
 ## 1. 인식·비전 (Perception & Vision)
 
 ROS 노드 (`src/eclipse_pkg/eclipse_pkg/`):
-- `yolo_3d_node.py`, `yolo_detect_node.py`, `reference_marker.py`
+- `yolo_3d_node.py`, `yolo_detect_node.py`
 
 스크립트 (`scripts/`):
 - YOLO 실행/점검: `run_yolo_check.sh`, `run_yolo_docker_check.sh`, `run_yolo_trt_docker_check.sh`, `run_yolo_trt_live.sh`
@@ -50,7 +50,7 @@ ROS 노드:
 ROS 노드:
 - `GPS_node.py`, `gps_velocity_odom.py`, `gps_pose_covariance_odom.py`, `gps_waypoint_commander.py`
 
-ROS 패키지: `src/ntrip_client/` (RTK 보정)
+RTK 보정(NTRIP)은 `GPS_node.py`에 내장 (별도 `ntrip_client` 패키지 없음)
 설정 (`src/eclipse_pkg/config/`): `navsat_transform_node.yaml`, `ekf.yaml`, `nav2_params_mudflat.yaml`
 문서: `gps-16481.md`, `docs/ekf_dropout_handoff.md`
 

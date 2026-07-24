@@ -198,7 +198,6 @@
 - 추가된 버튼식 속도 입력은 2026-07-05 `/joy` 실측 mapping 기준 `button_speed_up = 1`, `button_speed_down = 2`, `button_speed_reset = 3`, `button_linear_step = 0.02`를 기본값으로 쓴다. 안전 관련 기본값은 `button_stop = 0`, `button_speed_mode = 7`, `button_deadman = 10`이다.
 - D-pad 상하는 `axis_height_step = 7`을 기본값으로 쓰며, 위쪽은 `/drive/height_step_mm = -5.0`, 아래쪽은 `+5.0`을 한 번 발행한다.
 - 버튼식 목표 선속도는 현재 speed mode의 `max_linear_speeds = (0.15, 0.24)` 상한 안에서만 증가한다.
-- 기준선 marker는 `button_reference_marker = 5`를 기본값으로 쓰며, 누를 때마다 `/reference/marker`에 `0.5m`부터 `4.0m`까지 `0.5m` 간격의 `line_cross` event를 한 번씩 발행한다.
 - 실제 `/cmd_vel` 선속도는 목표값을 바로 덮어쓰지 않고 `DriveController`의 선속도 가속/감속 제한을 통과한다.
 - deadman, stop, brake, disable, timeout 조건이 걸리면 버튼식 목표 선속도도 0으로 리셋되고 D-pad 높이 step도 발행되지 않는다.
 - deadman은 `/cmd_vel`을 만드는 앞단 안전장치이고, 네트워크 끊김으로 마지막 `/cmd_vel`이 로봇 controller 안에 남는 문제는 `dyxel_sync.py`의 `/cmd_vel` watchdog이 막는다. 마지막 명령 이후 `CMD_VEL_TIMEOUT_SEC`를 넘으면 `cmd_v`, `cmd_w`, `target_l`, `target_r`를 모두 0으로 지우고 0 속도 명령을 Dynamixel에 계속 쓴다.

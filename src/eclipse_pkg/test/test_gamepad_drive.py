@@ -61,43 +61,10 @@ def test_gamepad_defaults_match_confirmed_tars_mapping():
     assert _param_default("float_param", "button_linear_step") == 0.02
     assert _param_default("_float_list_param", "max_linear_speeds") == [0.2245]
     assert _param_default("str_param", "height_step_topic") == "/drive/height_step_mm"
-    assert _param_default("str_param", "reference_marker_topic") == "/reference/marker"
-    assert (
-        _param_default("str_param", "reference_marker_position_topic")
-        == "/reference/marker_position_m"
-    )
-    assert (
-        _param_default("str_param", "reference_marker_sequence_topic")
-        == "/reference/marker_sequence"
-    )
-    assert (
-        _param_default("str_param", "reference_marker_event_code_topic")
-        == "/reference/marker_event_code"
-    )
-    assert (
-        _param_default("str_param", "reference_segment_distance_topic")
-        == "/reference/segment_distance_m"
-    )
-    assert (
-        _param_default("str_param", "reference_segment_elapsed_topic")
-        == "/reference/segment_elapsed_sec"
-    )
-    assert (
-        _param_default("str_param", "reference_segment_speed_topic")
-        == "/reference/segment_speed_mps"
-    )
-    assert (
-        _param_default("str_param", "reference_segment_speed_valid_topic")
-        == "/reference/segment_speed_valid"
-    )
     assert _param_default("int_param", "axis_height_step") == 7
     assert _param_default("float_param", "height_axis_deadband") == 0.5
     assert _param_default("float_param", "height_axis_up_value") == 1.0
     assert _param_default("float_param", "height_step_mm") == 5.0
-    assert _param_default("int_param", "button_reference_marker") == 5
-    assert _param_default("float_param", "reference_marker_start_m") == 0.5
-    assert _param_default("float_param", "reference_marker_step_m") == 0.5
-    assert _param_default("int_param", "reference_marker_count") == 8
 
 
 def test_gamepad_logger_calls_do_not_use_printf_args():

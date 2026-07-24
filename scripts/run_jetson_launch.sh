@@ -6,7 +6,6 @@ IMAGE="${ECLIPSE_DOCKER_IMAGE:-eclipse-test-2:humble}"
 CONTAINER="${ECLIPSE_CONTAINER_NAME:-eclipse_test2_launch_live}"
 DOMAIN_ID="${ROS_DOMAIN_ID:-27}"
 ENABLE_FRONT_CAMERA="${ENABLE_FRONT_CAMERA:-false}"
-ENABLE_REFERENCE_MARKER="${ENABLE_REFERENCE_MARKER:-false}"
 FRONT_CAMERA_DEVICE="${FRONT_CAMERA_DEVICE:-/dev/video4}"
 LAUNCH_FILE="${ECLIPSE_LAUNCH_FILE:-description.launch.py}"
 
@@ -32,7 +31,6 @@ echo "image: $IMAGE"
 echo "container: $CONTAINER"
 echo "ROS_DOMAIN_ID: $DOMAIN_ID"
 echo "enable_front_camera: $ENABLE_FRONT_CAMERA"
-echo "enable_reference_marker: $ENABLE_REFERENCE_MARKER"
 echo "front_camera_device: $FRONT_CAMERA_DEVICE"
 echo "launch_file: $LAUNCH_FILE"
 
@@ -41,7 +39,6 @@ docker run --rm --name "$CONTAINER" \
   --network host --ipc host --privileged \
   -e ROS_DOMAIN_ID="$DOMAIN_ID" \
   -e ENABLE_FRONT_CAMERA="$ENABLE_FRONT_CAMERA" \
-  -e ENABLE_REFERENCE_MARKER="$ENABLE_REFERENCE_MARKER" \
   -e FRONT_CAMERA_DEVICE="$FRONT_CAMERA_DEVICE" \
   -e ECLIPSE_LAUNCH_FILE="$LAUNCH_FILE" \
   -v /dev:/dev \
@@ -70,7 +67,6 @@ docker run --rm --name "$CONTAINER" \
 
     exec ros2 launch eclipse_pkg "$ECLIPSE_LAUNCH_FILE" \
       enable_front_camera:="$ENABLE_FRONT_CAMERA" \
-      enable_reference_marker:="$ENABLE_REFERENCE_MARKER" \
       front_camera_device:="$FRONT_CAMERA_DEVICE" \
       "$@"
   ' launch "$@"
