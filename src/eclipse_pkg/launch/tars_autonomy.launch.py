@@ -81,7 +81,10 @@ def generate_launch_description():
             'send_buffer_limit': 10000000,
             # Limits to prevent crushing LTE bandwidth
             'min_qos_depth': 1,
-            'max_qos_depth': 10
+            'max_qos_depth': 10,
+            # Allow Foxglove to publish /goal_pose for click-to-navigate
+            'capabilities': ['clientPublish'],
+            'client_topic_whitelist': ['/goal_pose', '/clicked_point', '/initialpose']
         }]
     )
 

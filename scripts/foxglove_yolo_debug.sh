@@ -49,8 +49,8 @@ if ! ros2 pkg prefix foxglove_bridge >/dev/null 2>&1; then
   exit 1
 fi
 
-# Regex whitelist: only debug JPEG — never pull color/raw camera streams.
-WHITELIST="['${COMPRESSED_TOPIC}']"
+# Regex whitelist: only debug JPEG, plus TF and GPS for map navigation.
+WHITELIST="['${COMPRESSED_TOPIC}', '/tf', '/tf_static', '/gps/fix', '/goal_pose']"
 
 echo "ROS_DOMAIN_ID=${ROS_DOMAIN_ID}"
 echo "compressed only: ${COMPRESSED_TOPIC}"
@@ -65,5 +65,5 @@ exec ros2 run foxglove_bridge foxglove_bridge --ros-args \
   -p "topic_whitelist:=${WHITELIST}" \
   -p "service_whitelist:=['']" \
   -p "param_whitelist:=['']" \
-  -p "client_topic_whitelist:=['']" \
+  -p "client_topic_whitelist:=['/goal_pose', '/clicked_point', '/initialpose']" \
   -p "send_buffer_limit:=10000000"

@@ -6,6 +6,11 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         ros-humble-joy \
         ros-humble-usb-cam \
+        ros-humble-navigation2 \
+        ros-humble-nav2-bringup \
+        ros-humble-foxglove-bridge \
+        ros-humble-realsense2-camera \
+        ros-humble-diagnostic-updater \
     && rm -rf /var/lib/apt/lists/*
 
 COPY docker/ros_entrypoint.sh /ros_entrypoint.sh
