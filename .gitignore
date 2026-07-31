@@ -31,3 +31,6 @@ arduino/**/arduino_secrets.h
 # Media (not tracked)
 *.MP4
 *.mp4
+
+# Personal memo (Lee's local notes, not committed)
+/memo/
