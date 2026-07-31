@@ -40,7 +40,7 @@ ROS 노드 (`src/eclipse_pkg/eclipse_pkg/`):
 ## 2. 제어·구동 (Control & Drive)
 
 ROS 노드:
-- `eclipse_test_controller.py`, `eclipse_test_config.py`(canonical 주 컨트롤러, 고정높이 45mm·모터 안전·0.090/0.4788·setup.py/launch/젯슨 실차 배포), `eclipse_ai_controller.py`, `eclipse_ai_config.py`(적응높이 AI 데이터 수집, eclipse_test_controller 상속·모터안전 공유·무작위 높이 탐사 20~50mm·JSONL 로깅, 로컬 검증 완료·Jetson 미배포), `drive_control.py`, `gamepad_drive.py`, `heading_hold.py`, `wheel_odometry.py`
+- `eclipse_test_controller.py`, `eclipse_test_config.py`(canonical 주 컨트롤러, 고정높이 45mm·모터 안전·0.090/0.4788·setup.py/launch/젯슨 실차 배포), `eclipse_ai_controller.py`, `eclipse_ai_config.py`(적응높이 AI 데이터 수집, eclipse_test_controller 상속·모터안전 공유·무작위 높이 탐사 20~50mm·JSONL 로깅, 로컬 검증·Jetson 배포 완료), `drive_control.py`, `gamepad_drive.py`, `heading_hold.py`, `wheel_odometry.py`
 
 퇴역(legacy, 노드 카운트 제외): `dyxel_sync.py`, `dyxel_sync_config.py` → `_archive/` (데이터 수집 로직은 `eclipse_ai_controller`로 재포팅 완료)
 

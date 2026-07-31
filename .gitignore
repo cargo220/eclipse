@@ -34,3 +34,6 @@ arduino/**/arduino_secrets.h
 
 # Personal memo (Lee's local notes, not committed)
 /memo/
+
+# Handoff documents (local, not committed)
+/handoff/
