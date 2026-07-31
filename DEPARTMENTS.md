@@ -11,13 +11,13 @@
 | 부서 | ROS 노드 | 비고 |
 |---|---|---|
 | 1. 인식·비전 (Perception) | 2 | YOLO, realsense |
-| 2. 제어·구동 (Control & Drive) | 10 | canonical 주 컨트롤러 + 적응높이 AI 수집 + 구동·조향·휠오도·legacy sync |
-| 3. 내비게이션·측위 (Navigation) | 4 | GPS, EKF, navsat, 웨이포인트 |
+| 2. 제어·구동 (Control & Drive) | 8 | canonical 주 컨트롤러 + 적응높이 AI 수집 + 구동·조향·휠오도 |
+| 3. 내비게이션·측위 (Navigation) | 5 | GPS, EKF, navsat, 웨이포인트, 자율주행 patrol |
 | 4. 센서·하드웨어 (Sensors & Hardware) | 3 | IMU, 프로브, 전류 공분산 |
 | 5. 상태·FSM & 데이터/AI (State, Data & AI) | 3 | 높이회복 FSM, 데이터셋 로깅/분석 |
 | 6. 운영·배포 (Ops & Deploy) | 0 (스크립트/런치 중심) | Jetson 빌드/런, docker, bringup |
 
-ROS 노드 20개(모두 `src/eclipse_pkg/eclipse_pkg/`), 스크립트 31개(`scripts/`).
+ROS 노드·모듈 21개(모두 `src/eclipse_pkg/eclipse_pkg/`, config helper 2개 포함), 스크립트 31개(`scripts/`).
 
 ---
 
@@ -40,7 +40,9 @@ ROS 노드 (`src/eclipse_pkg/eclipse_pkg/`):
 ## 2. 제어·구동 (Control & Drive)
 
 ROS 노드:
-- `eclipse_test_controller.py`, `eclipse_test_config.py`(canonical 주 컨트롤러, 고정높이 45mm·모터 안전·0.090/0.4788·setup.py/launch/젯슨 실차 배포), `eclipse_ai_controller.py`, `eclipse_ai_config.py`(적응높이 AI 데이터 수집, eclipse_test_controller 상속·모터안전 공유·무작위 높이 탐사 20~50mm·JSONL 로깅, 로컬 검증 완료·Jetson 미배포), `drive_control.py`, `gamepad_drive.py`, `heading_hold.py`, `wheel_odometry.py`, `dyxel_sync.py`, `dyxel_sync_config.py`(legacy, `_archive/`로 퇴역 — `eclipse_ai_controller`로 재포팅 완료)
+- `eclipse_test_controller.py`, `eclipse_test_config.py`(canonical 주 컨트롤러, 고정높이 45mm·모터 안전·0.090/0.4788·setup.py/launch/젯슨 실차 배포), `eclipse_ai_controller.py`, `eclipse_ai_config.py`(적응높이 AI 데이터 수집, eclipse_test_controller 상속·모터안전 공유·무작위 높이 탐사 20~50mm·JSONL 로깅, 로컬 검증 완료·Jetson 미배포), `drive_control.py`, `gamepad_drive.py`, `heading_hold.py`, `wheel_odometry.py`
+
+퇴역(legacy, 노드 카운트 제외): `dyxel_sync.py`, `dyxel_sync_config.py` → `_archive/` (데이터 수집 로직은 `eclipse_ai_controller`로 재포팅 완료)
 
 메시지: `src/eclipse_pkg_msgs/msg/PresentCurrent.msg` (모터 전류)
 문서: `DYXEL_SYNC_STRUCTURE.md`(legacy 참조)
@@ -48,7 +50,7 @@ ROS 노드:
 ## 3. 내비게이션·측위 (Navigation & Localization)
 
 ROS 노드:
-- `GPS_node.py`, `gps_velocity_odom.py`, `gps_pose_covariance_odom.py`, `gps_waypoint_commander.py`
+- `GPS_node.py`, `gps_velocity_odom.py`, `gps_pose_covariance_odom.py`, `gps_waypoint_commander.py`, `gps_patrol_commander.py`(Nav2 단일 목표/웨이포인트 순찰 루프 커맨더, setup.py 등록·런치 미통합)
 
 RTK 보정(NTRIP)은 `GPS_node.py`에 내장 (별도 `ntrip_client` 패키지 없음)
 설정 (`src/eclipse_pkg/config/`): `navsat_transform_node.yaml`, `ekf.yaml`, `nav2_params_mudflat.yaml`
