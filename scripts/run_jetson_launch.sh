@@ -47,11 +47,11 @@ docker run --rm --name "$CONTAINER" \
   bash -lc '
     cd /workspaces/eclipse-test-2
 
-    if [ ! -f install/setup.bash ]; then
-      echo "workspace install/setup.bash not found; run scripts/build_jetson_workspace.sh first" >&2
+    if [ ! -f install_trt/setup.bash ]; then
+      echo "workspace install_trt/setup.bash not found; build the TRT install space first (colcon build --install-base install_trt)" >&2
       exit 1
     fi
-    source install/setup.bash
+    source install_trt/setup.bash
 
     if ! ros2 pkg prefix robot_localization >/dev/null 2>&1; then
       echo "robot_localization package not found in this Docker image." >&2

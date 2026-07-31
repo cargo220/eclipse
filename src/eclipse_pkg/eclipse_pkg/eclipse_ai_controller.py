@@ -70,6 +70,10 @@ class EclipseAiController(EclipseTestController):
     def __init__(self):
         super().__init__()
 
+        # 셧다운 시 높이 복귀(탐사 높이→45mm) 비활성화: 부하 걸린 액추에이터의
+        # 리프트가 모터 fault를 낼 수 있어 현재 높이 고정만 한다.
+        self.height_return_on_shutdown = False
+
         # --- 적응높이 FSM 상태 (부모의 height_state와 분리) ---
         self.ai_height_state = HEIGHT_STATE_IDLE  # 현재 FSM 상태
         self.dataset_target_down_mm = None  # 현재 탐사 목표 높이
@@ -550,10 +554,9 @@ class EclipseAiController(EclipseTestController):
         """
         if not self.has_probe_angle:
             return False
-        return (
-            abs(self.probe_angle - PROBE_CONTACT_ANGLE)
-            <= PROBE_CONTACT_TOLERANCE
-        )
+        diff = abs(self.probe_angle - PROBE_CONTACT_ANGLE)
+        diff = min(diff, 360.0 - diff)
+        return diff <= PROBE_CONTACT_TOLERANCE
 
     # ------------------------------------------------------------------
     # 오버라이드

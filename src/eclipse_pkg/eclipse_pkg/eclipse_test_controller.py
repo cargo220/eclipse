@@ -1720,7 +1720,11 @@ class EclipseTestController(Node):
 
     def shutdown_robot(self):
         self.stop_wheels()
-        if hasattr(self, "groupSyncWriteHeightPosition"):
+        if not getattr(self, "height_return_on_shutdown", True):
+            self.get_logger().info(
+                "shutdown: height return disabled; holding current height"
+            )
+        elif hasattr(self, "groupSyncWriteHeightPosition"):
             self.move_height_to_down_mm_verified(
                 self.fixed_height_down_mm,
                 "fixed height shutdown",
