@@ -1,3 +1,4 @@
+# LEGACY: 과거 적응높이/AI 데이터 수집 실험 컨트롤러. 미배포·미등록·기하 스테일(0.4555/0.08)·모터안전 없음·FSM 디스패치 깨짐. canonical 주 컨트롤러 = eclipse_test_controller. 미래 적응높이는 새 eclipse_ai_controller로 재포팅. 참조용으로만 보존, 실행/배포 금지.
 import rclpy
 from rclpy.node import Node
 from rclpy.qos import HistoryPolicy, QoSProfile, ReliabilityPolicy

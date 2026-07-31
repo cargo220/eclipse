@@ -11,10 +11,10 @@
 | 부서 | ROS 노드 | 비고 |
 |---|---|---|
 | 1. 인식·비전 (Perception) | 2 | YOLO, realsense |
-| 2. 제어·구동 (Control & Drive) | 6 | 구동·조향·휠오도·다이셀심 sync |
+| 2. 제어·구동 (Control & Drive) | 10 | canonical 주 컨트롤러 + 적응높이 AI 수집 + 구동·조향·휠오도·legacy sync |
 | 3. 내비게이션·측위 (Navigation) | 4 | GPS, EKF, navsat, 웨이포인트 |
 | 4. 센서·하드웨어 (Sensors & Hardware) | 3 | IMU, 프로브, 전류 공분산 |
-| 5. 상태·FSM & 데이터/AI (State, Data & AI) | 5 | 높이회복 FSM, 데이터셋 로깅/분석 |
+| 5. 상태·FSM & 데이터/AI (State, Data & AI) | 3 | 높이회복 FSM, 데이터셋 로깅/분석 |
 | 6. 운영·배포 (Ops & Deploy) | 0 (스크립트/런치 중심) | Jetson 빌드/런, docker, bringup |
 
 ROS 노드 20개(모두 `src/eclipse_pkg/eclipse_pkg/`), 스크립트 31개(`scripts/`).
@@ -40,10 +40,10 @@ ROS 노드 (`src/eclipse_pkg/eclipse_pkg/`):
 ## 2. 제어·구동 (Control & Drive)
 
 ROS 노드:
-- `drive_control.py`, `gamepad_drive.py`, `heading_hold.py`, `wheel_odometry.py`, `dyxel_sync.py`, `dyxel_sync_config.py`
+- `eclipse_test_controller.py`, `eclipse_test_config.py`(canonical 주 컨트롤러, 고정높이 45mm·모터 안전·0.090/0.4788·setup.py/launch/젯슨 실차 배포), `eclipse_ai_controller.py`, `eclipse_ai_config.py`(적응높이 AI 데이터 수집, eclipse_test_controller 상속·모터안전 공유·무작위 높이 탐사 20~50mm·JSONL 로깅, 로컬 검증 완료·Jetson 미배포), `drive_control.py`, `gamepad_drive.py`, `heading_hold.py`, `wheel_odometry.py`, `dyxel_sync.py`, `dyxel_sync_config.py`(legacy, `_archive/`로 퇴역 — `eclipse_ai_controller`로 재포팅 완료)
 
 메시지: `src/eclipse_pkg_msgs/msg/PresentCurrent.msg` (모터 전류)
-문서: `DYXEL_SYNC_STRUCTURE.md`
+문서: `DYXEL_SYNC_STRUCTURE.md`(legacy 참조)
 
 ## 3. 내비게이션·측위 (Navigation & Localization)
 
@@ -67,7 +67,7 @@ ROS 노드:
 ## 5. 상태·FSM & 데이터/AI (State, Data & AI)
 
 ROS 노드:
-- `height_recovery_fsm.py`, `height_table.py`, `ai_dataset_logger.py`, `eclipse_test_controller.py`, `eclipse_test_config.py`
+- `height_recovery_fsm.py`, `height_table.py`, `ai_dataset_logger.py`
 
 스크립트 (`scripts/`):
 - height-AI 파이프라인: `audit_height_ai_log_readiness.py`, `check_height_ai_data_acceptance_gate.py`, `convert_height_ai_dataset_to_lerobot.py`, `fit_height_result_baseline.py`, `preflight_height_ai_capture.py`, `report_height_dataset_quality.py`

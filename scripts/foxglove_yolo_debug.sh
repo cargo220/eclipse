@@ -49,8 +49,8 @@ if ! ros2 pkg prefix foxglove_bridge >/dev/null 2>&1; then
   exit 1
 fi
 
-# Regex whitelist: only debug JPEG, plus TF and GPS for map navigation.
-WHITELIST="['${COMPRESSED_TOPIC}', '/tf', '/tf_static', '/gps/fix', '/goal_pose']"
+# Regex whitelist: only debug JPEG, 3D markers/detections, plus TF and GPS for map navigation.
+WHITELIST="['${COMPRESSED_TOPIC}', '/tf', '/tf_static', '/gps/fix', '/goal_pose', '/yolo/detections_3d_markers', '/yolo/detections_3d']"
 
 echo "ROS_DOMAIN_ID=${ROS_DOMAIN_ID}"
 echo "compressed only: ${COMPRESSED_TOPIC}"

@@ -23,7 +23,7 @@ TARS 프로젝트는 갯벌에서 고립된 사람을 구조하기 위한 로봇
 - 조향은 좌우 바퀴 그룹의 속도 차이를 이용하는 차동/스키드 조향으로 본다.
 - 바퀴날은 고정형이다. 코드에서 날 전개/수납 제어는 필요 없다.
 - 이전 단일 축 이동 모터 모델은 기구적으로 4개 바퀴축을 동시에 위아래로 움직이는 장치로 보았다.
-- 현재 `eclipse-v3` active path는 `dyxel_sync.py`의 front/rear 높이 모터 table 제어를 기준으로 한다.
+- 현재 canonical 주 컨트롤러는 `eclipse_test_controller.py`다(고정높이 45mm·모터 안전 풀세트·기하 0.090/0.4788·setup.py·launch·젯슨 실차 배포). 적응높이/AI 데이터 수집은 `eclipse_ai_controller.py`로 재포팅 완료(로컬 검증, Jetson 미배포) — `eclipse_test_controller`를 상속해 모터 안전을 공유하고 무작위 높이 탐사(20~50mm)로 트랙션·EKF 데이터를 JSONL로 수집한다. `dyxel_sync.py`는 과거 적응높이/AI 데이터 수집 실험 컨트롤러(legacy, 미배포·미등록·미검증)로 참조용으로만 보존한다.
 - 현재는 position 값이 커질수록 바퀴축이 아래로 내려간다고 가정한다. 실제 조립 후 방향과 한계값은 반드시 검증해야 한다.
 - 도면 파일: `로봇 설계 도면.png`
 
@@ -89,7 +89,7 @@ ROS2 수신 노드는 `src/eclipse_pkg/eclipse_pkg/probe_sensor.py`에 있다.
 - front 높이 모터: `1`
 - rear 높이 모터: `11`
 
-주의: 이전 v2/초기 설계 메모에는 바퀴 ID `23, 3` / `22, 2`, 바퀴 ID `12~15`, 또는 높이 모터 `16`, `17`이 남아 있을 수 있다. 현재 `eclipse-ai`의 active controller인 `dyxel_sync.py` 기준으로는 위 ID가 우선이다.
+주의: 이전 v2/초기 설계 메모에는 바퀴 ID `23, 3` / `22, 2`, 바퀴 ID `12~15`, 또는 높이 모터 `16`, `17`이 남아 있을 수 있다. 현재 canonical 주 컨트롤러 `eclipse_test_controller.py`(및 legacy `dyxel_sync.py`) 기준으로는 위 ID가 우선이다.
 
 ## Terrain Detection Direction
 
@@ -110,10 +110,11 @@ ROS2 수신 노드는 `src/eclipse_pkg/eclipse_pkg/probe_sensor.py`에 있다.
 
 현재 센서 구성은 대략 다음 흐름이다.
 
-- `dyxel_sync.py`: 바퀴 모터 제어, wheel odometry 발행, 모터 전류 발행
+- `eclipse_test_controller.py`(canonical 주 컨트롤러, 고정높이 45mm·모터 안전 풀세트): 바퀴 모터 제어, wheel odometry 발행, 모터 전류 발행. `dyxel_sync.py`는 과거 적응높이/AI 데이터 수집 실험 산물(legacy, 미배포·미검증)이다.
 - `GPS_node.py`: NGII VRS NTRIP RTCM 수신/주입, UBX NAV-PVT/NAV-STATUS와 NMEA GGA 파싱, `/gps/fix`와 `/gps/vel` 발행
 - `iahrs.py`: IMU yaw rate와 quaternion orientation 데이터 발행
 - `robot_localization`: wheel odometry, GPS, IMU를 융합해 `/odometry/filtered` 발행
+- 적응높이/AI 데이터 수집은 `eclipse_ai_controller.py`로 재포팅 완료(로컬 검증, Jetson 미배포). `eclipse_test_controller` 상속·모터안전 공유·무작위 높이 탐사(20~50mm)·JSONL 로깅(env-gated `TARS_AI_DATASET_LOG=1`). `dyxel_sync.py`는 직접 부활하지 않는다.
 
 일반 지형 측정에서도 IMU 속도 드리프트가 크게 나타났다.
 따라서 IMU 선가속도 기반 속도는 주행 판단 기준으로 강하게 믿지 않는 것이 좋다.
@@ -126,10 +127,10 @@ GPS는 `GPS_node.py`에서 RTK Fixed가 잡히는 것으로 확인되었다.
 
 ## Current Code Map
 
-- `src/eclipse_pkg/eclipse_pkg/dyxel_sync.py`
+- `src/eclipse_pkg/eclipse_pkg/dyxel_sync.py`(legacy, 미배포·미검증)
   - 현재는 4륜 차동/스키드 조향 기준이다.
   - 왼쪽 바퀴 그룹은 ID `2`, `3`, 오른쪽 바퀴 그룹은 ID `12`, `13`을 사용한다.
-  - 목표 속도 변환과 wheel odometry는 지름 160mm 바퀴 기준 `WHEEL_COMMAND_RADIUS = 0.08`, `WHEEL_ODOM_RADIUS = 0.08`을 사용한다. 모터축 24T 기어가 바퀴축 30T 기어를 구동하므로 `MOTOR_TO_WHEEL_SPEED_RATIO = 0.8`을 명령/odom 변환에 반영한다.
+  - canonical 주 컨트롤러 `eclipse_test_controller.py`는 지름 180mm 바퀴 기준 `WHEEL_COMMAND_RADIUS = 0.090`, `WHEEL_ODOM_RADIUS = 0.090`을 사용한다(출처 `eclipse_test_config.py`). 모터축 24T 기어가 바퀴축 30T 기어를 구동하므로 `MOTOR_TO_WHEEL_SPEED_RATIO = 0.8`을 명령/odom 변환에 반영한다. legacy `dyxel_sync.py`는 스테일 기하(0.08/0.4555)를 그대로 둔 채 보존만 한다.
   - `/cmd_vel`을 받아 바퀴 속도를 계산하고 `/odom`, `/present_current`를 발행한다.
   - `PresentCurrent` 메시지는 아직 2필드 구조이므로 좌/우 바퀴 그룹 평균 전류를 발행한다.
   - 높이 모터는 front `ID 1`, rear `ID 11`이며, `20.0~50.0mm` 하강량을 front/rear tick table로 각각 변환해 제어한다.
@@ -177,16 +178,16 @@ GPS는 `GPS_node.py`에서 RTK Fixed가 잡히는 것으로 확인되었다.
 
 ### Dynamixel Wheel Control
 
-출처: `src/eclipse_pkg/eclipse_pkg/dyxel_sync.py`
+출처: `src/eclipse_pkg/eclipse_pkg/eclipse_test_config.py`(canonical). legacy `dyxel_sync.py`/`dyxel_sync_config.py`는 스테일 기하(0.4555/0.08)를 참조용으로 보존한다.
 
 - 바퀴 모터 포트 `DEVICENAME = /dev/wttyOPENCM`: OpenCM udev symlink 기준이다. 현재 확인된 실제 커널 노드는 `/dev/ttyACM0`이지만, 코드에서는 안정적인 symlink를 사용한다.
 - 통신 속도 `BAUDRATE = 1000000`: 연결 안정성, 패킷 손실 여부를 실제 배선 길이와 허브 구성에서 확인해야 한다.
 - 바퀴 모터 ID `DXL_LEFT_IDS = (2, 3)`, `DXL_RIGHT_IDS = (12, 13)`: 실제 좌/우/전/후 배치와 코드의 좌우 그룹이 일치하는지 확인해야 한다.
 - 오른쪽 바퀴 명령/피드백 부호: 코드에서는 오른쪽 그룹 명령을 음수로 보내고, 오른쪽 피드백을 반전해서 읽는다. 실제 전진 명령에서 네 바퀴가 모두 전진 방향으로 도는지 확인해야 한다.
-- 바퀴 명령 반지름 `WHEEL_COMMAND_RADIUS = 0.08`: 지름 160mm 바퀴의 목표 속도 변환값이다.
-- 바퀴 odometry 반지름 `WHEEL_ODOM_RADIUS = 0.08`: 지름 160mm 바퀴에서 present velocity를 실제 wheel odometry 속도로 변환하기 위한 값이다.
+- 바퀴 명령 반지름 `WHEEL_COMMAND_RADIUS = 0.090`: 지름 180mm 바퀴의 목표 속도 변환값이다(canonical 실차 기준).
+- 바퀴 odometry 반지름 `WHEEL_ODOM_RADIUS = 0.090`: 지름 180mm 바퀴에서 present velocity를 실제 wheel odometry 속도로 변환하기 위한 값이다(canonical 실차 기준).
 - 모터-바퀴축 속도비 `MOTOR_TO_WHEEL_SPEED_RATIO = 24 / 30 = 0.8`: goal velocity 명령은 이 값으로 나누어 모터 속도로 변환하고, odometry는 Dynamixel present velocity에 이 값을 곱해 바퀴축 속도로 변환한다.
-- 좌우 바퀴 간격 `WHEEL_SEPARATION = 0.4555`: 실측 좌우 바퀴 중심 간 거리 455.5 mm 기준이다.
+- 좌우 바퀴 간격 `WHEEL_SEPARATION = 0.4788`: 실차 기준 좌우 바퀴 중심 간 거리 478.8 mm 기준이다.
 - Dynamixel 속도 단위 `VELOCITY_UNIT_RPM = 0.229`: 사용 모터 모델이 이 단위를 쓰는지 최종 확인해야 한다.
 - Dynamixel 전류 단위 `CURRENT_UNIT_MA = 2.69`: 사용 모터 모델의 control table 기준과 일치하는지 확인해야 한다.
 
@@ -282,10 +283,10 @@ GPS는 `GPS_node.py`에서 RTK Fixed가 잡히는 것으로 확인되었다.
 
 출처: `src/eclipse_pkg/urdf/robot.urdf`, `src/eclipse_pkg/launch/description.launch.py`
 
-- URDF 바퀴 반지름 `0.08`: 현재 시각 모델, command radius, odometry radius가 모두 지름 160mm 바퀴 기준으로 맞춰져 있다. 실제 모터축과 바퀴축 사이의 24:30 기어비는 `MOTOR_TO_WHEEL_SPEED_RATIO`로 별도 반영한다.
-- URDF 좌/우 바퀴 위치 `y = ±0.22775`: `dyxel_sync.py`의 `WHEEL_SEPARATION = 0.4555`에 맞춘 시각 모델 기준이다.
+- URDF 바퀴 반지름 `0.090`: 현재 시각 모델, command radius, odometry radius가 모두 지름 180mm 바퀴 기준으로 맞춰져 있다(canonical 실차 기준). 실제 모터축과 바퀴축 사이의 24:30 기어비는 `MOTOR_TO_WHEEL_SPEED_RATIO`로 별도 반영한다.
+- URDF 좌/우 바퀴 위치 `y = ±0.2394`: `eclipse_test_config.py`의 `WHEEL_SEPARATION = 0.4788`에 맞춘 시각 모델 기준이다(canonical 실차 기준).
 - `base_link`는 뻘배 중심을 기준으로 잡고, 센서 높이는 모두 같은 높이로 보아 static TF의 z를 0으로 둔다.
-- `base_footprint -> base_link` 높이 `0.08`과 `base_link` visual 크기 `0.2 0.2 0.1`은 URDF 시각 모델에만 남아 있으며, 현재 launch는 `base_footprint` TF를 발행하지 않는다.
+- `base_footprint -> base_link` 높이 `0.090`과 `base_link` visual 크기 `0.2 0.2 0.1`은 URDF 시각 모델에만 남아 있으며, 현재 launch는 `base_footprint` TF를 발행하지 않는다.
 - 카메라 링크 위치 `0.1 0 0.05`: 실제 카메라를 쓰는 경우 장착 위치를 다시 측정해야 한다.
 
 ### Package And Launch Selection

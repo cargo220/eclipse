@@ -1,4 +1,5 @@
 """Runtime constants for the launch-driven Dynamixel controller."""
+# LEGACY: dyxel_sync 전용 스테일 기하 설정(윤거 0.4555 / 휠반경 0.08). canonical 실차 기준은 eclipse_test_config(0.4788/0.090). 사용 금지, 참조용 보존.
 
 import math
 

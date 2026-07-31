@@ -110,6 +110,16 @@ class Yolo3dNode(Node):
             .get_parameter_value()
             .bool_value
         )
+        self._publish_box_markers = (
+            self.get_parameter('publish_box_markers')
+            .get_parameter_value()
+            .bool_value
+        )
+        self._use_optical_frame = (
+            self.get_parameter('use_optical_frame')
+            .get_parameter_value()
+            .bool_value
+        )
         markers_topic = (
             self.get_parameter('markers_topic').get_parameter_value().string_value
         )
@@ -461,13 +471,16 @@ class Yolo3dNode(Node):
         return z, -x, -y
 
     def _to_markers(self, dets: Detection3DArray) -> MarkerArray:
-        """RViz person figure standing on Z-up (camera_link), not optical Y.
+        """RViz / Foxglove 3D markers with Bounding Box CUBE and optional person figures.
 
-        Detections are in color optical frame; markers are converted to
-        marker_frame (default camera_link) so RViz ground plane matches feet→head.
+        Detections are in color optical frame; markers can be output in optical frame
+        or camera_link frame (Z-up) for RViz ground plane alignment.
         """
         arr = MarkerArray()
-        marker_frame = self._marker_frame or dets.header.frame_id
+        if self._use_optical_frame:
+            marker_frame = dets.header.frame_id or self._marker_frame
+        else:
+            marker_frame = self._marker_frame or dets.header.frame_id
 
         clear = Marker()
         clear.header.stamp = dets.header.stamp
@@ -480,6 +493,10 @@ class Yolo3dNode(Node):
         life = self._marker_lifetime_sec
         life_sec, life_nsec = self._marker_lifetime(life)
         q_id = Quaternion(x=0.0, y=0.0, z=0.0, w=1.0)
+        
+        # Colors for visualization
+        box_person_color = ColorRGBA(r=0.15, g=0.75, b=0.95, a=0.45)
+        box_obstacle_color = ColorRGBA(r=0.95, g=0.60, b=0.15, a=0.55)
         body_color = ColorRGBA(r=0.15, g=0.75, b=0.95, a=0.85)
         head_color = ColorRGBA(r=1.0, g=0.85, b=0.55, a=0.95)
         text_color = ColorRGBA(r=1.0, g=1.0, b=1.0, a=0.95)
@@ -494,16 +511,26 @@ class Yolo3dNode(Node):
             xo = float(det.bbox.center.position.x)
             yo = float(det.bbox.center.position.y)
             zo = float(det.bbox.center.position.z)
-            # Image-vertical extent ≈ person height → link +Z
-            height = max(float(det.bbox.size.y), float(det.bbox.size.x), 0.4)
-            width = max(float(det.bbox.size.x), height * 0.28)
-            width = min(width, height * 0.55)
 
-            px, py, pz = self._optical_to_link(xo, yo, zo)
-            # Optical depth for label (distance from camera)
+            sx = float(det.bbox.size.x)
+            sy = float(det.bbox.size.y)
+            sz = float(det.bbox.size.z)
+
+            is_optical = self._use_optical_frame or (marker_frame == dets.header.frame_id)
+            if is_optical:
+                px, py, pz = xo, yo, zo
+                scale_x, scale_y, scale_z = sx, sy, sz
+            else:
+                px, py, pz = self._optical_to_link(xo, yo, zo)
+                # In optical -> link (REP-103):
+                # optical Z (fwd) -> link X (fwd)
+                # optical X (right) -> link Y (left)
+                # optical Y (down) -> link Z (up)
+                scale_x, scale_y, scale_z = sz, sx, sy
+
             depth_m = zo
-
             base_id = i * 10 + 1
+            is_person = (class_id.lower() == 'person')
 
             def _base_marker(mid: int, mtype: int) -> Marker:
                 m = Marker()
@@ -518,52 +545,44 @@ class Yolo3dNode(Node):
                 m.lifetime.nanosec = life_nsec
                 return m
 
-            # Head — +Z up
-            head_r = max(0.04, height * 0.09)
-            head = _base_marker(base_id, Marker.SPHERE)
-            head.pose.position = Point(x=px, y=py, z=pz + 0.42 * height)
-            head.scale = Vector3(x=2.0 * head_r, y=2.0 * head_r, z=2.0 * head_r)
-            head.color = head_color
-            arr.markers.append(head)
-
-            # Torso (cylinder default axis = +Z)
-            torso_h = height * 0.38
-            torso_d = width * 0.55
-            torso = _base_marker(base_id + 1, Marker.CYLINDER)
-            torso.pose.position = Point(x=px, y=py, z=pz + 0.08 * height)
-            torso.scale = Vector3(x=torso_d, y=torso_d, z=torso_h)
-            torso.color = body_color
-            arr.markers.append(torso)
-
-            leg_h = height * 0.36
-            leg_d = width * 0.16
-            leg_z = pz - 0.28 * height
-            leg_y_off = width * 0.14
-            for side, lid in ((-1.0, 2), (1.0, 3)):
-                leg = _base_marker(base_id + lid, Marker.CYLINDER)
-                leg.pose.position = Point(
-                    x=px, y=py + side * leg_y_off, z=leg_z
+            # 1. 3D Bounding Box (CUBE) Marker for Foxglove / RViz
+            if self._publish_box_markers:
+                box = _base_marker(base_id, Marker.CUBE)
+                box.pose.position = Point(x=px, y=py, z=pz)
+                box.scale = Vector3(
+                    x=max(0.05, scale_x),
+                    y=max(0.05, scale_y),
+                    z=max(0.05, scale_z),
                 )
-                leg.scale = Vector3(x=leg_d, y=leg_d, z=leg_h)
-                leg.color = body_color
-                arr.markers.append(leg)
+                box.color = box_person_color if is_person else box_obstacle_color
+                arr.markers.append(box)
 
-            arm_h = height * 0.28
-            arm_d = width * 0.12
-            arm_z = pz + 0.10 * height
-            arm_y_off = width * 0.42
-            for side, lid in ((-1.0, 4), (1.0, 5)):
-                arm = _base_marker(base_id + lid, Marker.CYLINDER)
-                arm.pose.position = Point(
-                    x=px, y=py + side * arm_y_off, z=arm_z
-                )
-                arm.scale = Vector3(x=arm_d, y=arm_d, z=arm_h)
-                arm.color = body_color
-                arr.markers.append(arm)
+            # 2. Additional Human Figure markers if class is person
+            if is_person:
+                height = max(sy, sx, 0.4)
+                width = max(sx, height * 0.28)
+                width = min(width, height * 0.55)
 
+                head_r = max(0.04, height * 0.09)
+                head = _base_marker(base_id + 1, Marker.SPHERE)
+                head.pose.position = Point(x=px, y=py, z=pz + (0.42 * height if not is_optical else -0.42 * height))
+                head.scale = Vector3(x=2.0 * head_r, y=2.0 * head_r, z=2.0 * head_r)
+                head.color = head_color
+                arr.markers.append(head)
+
+                torso_h = height * 0.38
+                torso_d = width * 0.55
+                torso = _base_marker(base_id + 2, Marker.CYLINDER)
+                torso.pose.position = Point(x=px, y=py, z=pz + (0.08 * height if not is_optical else -0.08 * height))
+                torso.scale = Vector3(x=torso_d, y=torso_d, z=torso_h)
+                torso.color = body_color
+                arr.markers.append(torso)
+
+            # 3. Label Text Marker
+            text_z_offset = (0.55 * scale_z) if not is_optical else (-0.55 * scale_z)
             text = _base_marker(base_id + 6, Marker.TEXT_VIEW_FACING)
-            text.pose.position = Point(x=px, y=py, z=pz + 0.55 * height)
-            text.scale = Vector3(x=0.0, y=0.0, z=max(0.06, height * 0.08))
+            text.pose.position = Point(x=px, y=py, z=pz + text_z_offset)
+            text.scale = Vector3(x=0.0, y=0.0, z=max(0.08, scale_z * 0.2))
             text.color = text_color
             text.text = f'{class_id} {score:.2f} z={depth_m:.2f}m'
             arr.markers.append(text)
