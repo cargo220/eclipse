@@ -67,6 +67,8 @@ class Yolo3dNode(Node):
         )
         self.declare_parameter('detections_3d_topic', '/yolo/detections_3d')
         self.declare_parameter('publish_markers', True)
+        self.declare_parameter('publish_box_markers', True)
+        self.declare_parameter('use_optical_frame', False)
         self.declare_parameter('markers_topic', '/yolo/detections_3d_markers')
         self.declare_parameter(
             'marker_frame',

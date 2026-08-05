@@ -24,7 +24,8 @@ ekf_filter_node:
     # --- 2. IMU 설정 ---
     imu0: /imu/data
     imu0_config: [false, false, false,
-                  false, false, false,
+                  false, false, true,     # IMU 절대 orientation(Yaw) 반영. 자이로 적분만으로는
+                                           # 시간에 따라 yaw가 드리프트하므로 절대값으로 보정한다.
                   false, false, false,
                   false, false, true,     # IMU 회전 속도(Yaw) 반영
                   false, false, false]    # IMU 가속도는 속도 추정에 사용하지 않음
@@ -35,12 +36,25 @@ ekf_filter_node:
 
     # --- 3. GPS (navsat_transform_node 출력) 설정 ---
     odom1: /odometry/gps
-    odom1_config: [true,  false, false,   # 직진 테스트 기준 GPS 절대 위치 X만 반영하고 lateral Y는 제외
+    odom1_config: [true,  true,  false,   # GPS 절대 위치 X/Y 모두 반영 (2D 자율주행 대응)
                    false, false, false,
                    false, false, false,   # /odometry/gps twist는 현재 0이므로 위치만 반영
                    false, false, false,
                    false, false, false]
     odom1_mahalanobis_threshold: 3.0        # GPS 튐 방지용 거름망
+
+    # --- 3b. GPS 위성 움직임 기반 절대 heading 설정 ---
+    # GPS_node.py가 PVT_HEADMOT(위성 움직임 기반 heading)을 일정 속도 이상일 때만
+    # 절대 방향으로 변환해 /gps/heading에 발행한다. imu0 yaw만으로는 절대 기준이
+    # IMU 자체 센서퓨전에 갇혀 있으므로, GPS 기반 절대 heading으로 추가 보정한다.
+    pose0: /gps/heading
+    pose0_config: [false, false, false,
+                   false, false, true,    # GPS 위성 움직임 기반 절대 yaw만 반영
+                   false, false, false,
+                   false, false, false,
+                   false, false, false]
+    pose0_differential: false
+    pose0_mahalanobis_threshold: 3.0
 
     # --- 4. GPS 속도 설정 ---
     # GPS_node.py의 /gps/vel을 gps_velocity_odom.py가 base_link 기준 전진 속도로 변환한다.

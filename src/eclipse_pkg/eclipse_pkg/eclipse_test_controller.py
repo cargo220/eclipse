@@ -112,7 +112,14 @@ from eclipse_pkg_msgs.msg import PresentCurrent
 from geometry_msgs.msg import TransformStamped, Twist
 from nav_msgs.msg import Odometry
 from sensor_msgs.msg import Imu, NavSatFix
-from std_msgs.msg import Float32, Float32MultiArray, Int32, Int32MultiArray, String
+from std_msgs.msg import (
+    Bool,
+    Float32,
+    Float32MultiArray,
+    Int32,
+    Int32MultiArray,
+    String,
+)
 from tf2_ros import TransformBroadcaster
 
 
@@ -167,6 +174,13 @@ class EclipseTestController(Node):
 
     def __init__(self):
         super().__init__("eclipse_test_controller")
+
+        # Nav2 자율주행 중에는 heading_hold가 경로 추종용 미세 회전 명령을
+        # "직진 의도"로 오인해 되돌리려 하므로, 자율주행 중엔 꺼야 한다.
+        # /drive/autonomy_active(gps_waypoint_commander -> person_park_node가 실시간
+        # 발행)가 True인 동안 heading_hold를 끈다: Nav2 주행 + 사람 접근/주차
+        # 시퀀스 전체가 여기 해당한다.
+        self.autonomy_active = False
 
         self.velocity_i_gain = DEFAULT_VELOCITY_I_GAIN
         self.velocity_p_gain = DEFAULT_VELOCITY_P_GAIN
@@ -424,6 +438,12 @@ class EclipseTestController(Node):
 
         self.create_subscription(Twist, "/cmd_vel", self.cmd_vel_callback, 10)
         self.create_subscription(
+            Bool,
+            "/drive/autonomy_active",
+            self.autonomy_active_callback,
+            10,
+        )
+        self.create_subscription(
             Odometry,
             "/odometry/filtered",
             self.filtered_odom_callback,
@@ -528,6 +548,9 @@ class EclipseTestController(Node):
 
         self.target_l = v - (w * WHEEL_SEPARATION / 2.0)
         self.target_r = v + (w * WHEEL_SEPARATION / 2.0)
+
+    def autonomy_active_callback(self, msg):
+        self.autonomy_active = bool(msg.data)
 
     def reset_drive_command(self):
         self.cmd_v = 0.0
@@ -707,19 +730,22 @@ class EclipseTestController(Node):
         if self.motor_safety_fault:
             return
 
-        heading_correction_w, self.heading_target_yaw = (
-            calculate_heading_hold_correction(
-                self.cmd_v,
-                self.cmd_w,
-                self.has_imu_yaw,
-                self.imu_yaw,
-                self.heading_target_yaw,
-                MIN_CMD_VEL,
-                HEADING_HOLD_CMD_W_THRESHOLD,
-                HEADING_HOLD_KP,
-                HEADING_HOLD_MAX_W,
+        if self.autonomy_active:
+            heading_correction_w = 0.0
+        else:
+            heading_correction_w, self.heading_target_yaw = (
+                calculate_heading_hold_correction(
+                    self.cmd_v,
+                    self.cmd_w,
+                    self.has_imu_yaw,
+                    self.imu_yaw,
+                    self.heading_target_yaw,
+                    MIN_CMD_VEL,
+                    HEADING_HOLD_CMD_W_THRESHOLD,
+                    HEADING_HOLD_KP,
+                    HEADING_HOLD_MAX_W,
+                )
             )
-        )
         corrected_target_l = (
             self.target_l - (heading_correction_w * WHEEL_SEPARATION / 2.0)
         )

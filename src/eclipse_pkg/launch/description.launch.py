@@ -19,6 +19,7 @@ def generate_launch_description():
     joy_device = LaunchConfiguration('joy_device')
     joy_deadzone = LaunchConfiguration('joy_deadzone')
     joy_autorepeat_rate = LaunchConfiguration('joy_autorepeat_rate')
+    gamepad_cmd_vel_topic = LaunchConfiguration('gamepad_cmd_vel_topic')
 
     ekf_config_path = os.path.join(
         get_package_share_directory(pkg_name),
@@ -31,6 +32,12 @@ def generate_launch_description():
         'navsat_transform_node.yaml',
     )
     return LaunchDescription([
+        DeclareLaunchArgument(
+            'gamepad_cmd_vel_topic',
+            default_value='/cmd_vel',
+            description='Velocity topic published by gamepad_drive.',
+        ),
+
         DeclareLaunchArgument(
             'enable_front_camera',
             default_value='false',
@@ -215,6 +222,7 @@ def generate_launch_description():
             output='screen',
             parameters=[{
                 'button_linear_step': 0.02,
+                'cmd_vel_topic': gamepad_cmd_vel_topic,
             }],
         ),
 

@@ -60,7 +60,8 @@ controller_server:
       use_cost_regulated_linear_velocity_scaling: false
       regulated_linear_scaling_min_radius: 0.9
       regulated_linear_scaling_min_speed: 0.25
-      use_rotate_to_heading: true # Allows in-place rotation if goal is behind
+      # 목표 지정 직후 제자리 선회하지 않고 곡선 경로로 진입한다.
+      use_rotate_to_heading: false
 
 local_costmap:
   local_costmap:
@@ -88,7 +89,7 @@ local_costmap:
         mark_threshold: 0
         observation_sources: pointcloud
         pointcloud:
-          topic: /camera/depth/color/points
+          topic: /camera/camera/depth/color/points
           max_obstacle_height: 2.0
           clearing: true
           marking: true
@@ -123,7 +124,7 @@ global_costmap:
         enabled: true
         observation_sources: pointcloud
         pointcloud:
-          topic: /camera/depth/color/points
+          topic: /camera/camera/depth/color/points
           max_obstacle_height: 2.0
           clearing: true
           marking: true

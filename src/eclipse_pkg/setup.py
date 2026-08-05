@@ -41,6 +41,8 @@ setup(
             'probe_sensor = eclipse_pkg.probe_sensor:main',
             'gps_patrol_commander = eclipse_pkg.gps_patrol_commander:main',
             'eclipse_ai_controller = eclipse_pkg.eclipse_ai_controller:main',
+            'person_park_node = eclipse_pkg.person_park_node:main',
+            'cmd_vel_router = eclipse_pkg.cmd_vel_router:main',
         ],
     },
 )

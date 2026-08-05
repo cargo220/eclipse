@@ -1,6 +1,6 @@
 import math
 
-from eclipse_pkg.dyxel_sync_config import GPS_POSE_COVARIANCE_FLOOR
+from eclipse_pkg.eclipse_test_config import GPS_POSE_COVARIANCE_FLOOR
 
 
 def apply_pose_covariance_floor(covariance, floor):

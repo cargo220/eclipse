@@ -11,6 +11,7 @@ RUN apt-get update \
         ros-humble-foxglove-bridge \
         ros-humble-realsense2-camera \
         ros-humble-diagnostic-updater \
+        ros-humble-vision-msgs \
     && rm -rf /var/lib/apt/lists/*
 
 COPY docker/ros_entrypoint.sh /ros_entrypoint.sh

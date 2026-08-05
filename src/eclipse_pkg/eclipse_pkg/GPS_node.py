@@ -7,7 +7,7 @@ import time
 
 import rclpy
 import serial
-from geometry_msgs.msg import TwistStamped
+from geometry_msgs.msg import PoseWithCovarianceStamped, TwistStamped
 from rclpy.node import Node
 from rclpy.qos import HistoryPolicy, QoSProfile, ReliabilityPolicy
 from sensor_msgs.msg import NavSatFix, NavSatStatus
@@ -229,6 +229,9 @@ class GpsNode(Node):
         self.declare_parameter("frame_id", "gps_link")
         self.declare_parameter("fix_topic", "/gps/fix")
         self.declare_parameter("vel_topic", "/gps/vel")
+        self.declare_parameter("heading_topic", "/gps/heading")
+        self.declare_parameter("heading_min_speed_mps", 0.3)
+        self.declare_parameter("heading_yaw_variance", 0.05)
         self.declare_parameter("ntrip_host", "RTS2.ngii.go.kr")
         self.declare_parameter("ntrip_port", 2101)
         self.declare_parameter("ntrip_user", "tars260223")
@@ -244,6 +247,9 @@ class GpsNode(Node):
         self._frame = self.get_parameter("frame_id").value
         self._fix_topic = self.get_parameter("fix_topic").value
         self._vel_topic = self.get_parameter("vel_topic").value
+        self._heading_topic = self.get_parameter("heading_topic").value
+        self._heading_min_speed = float(self.get_parameter("heading_min_speed_mps").value)
+        self._heading_yaw_variance = float(self.get_parameter("heading_yaw_variance").value)
         self._nhost = self.get_parameter("ntrip_host").value
         self._nport = int(self.get_parameter("ntrip_port").value)
         self._nuser = self.get_parameter("ntrip_user").value
@@ -262,6 +268,9 @@ class GpsNode(Node):
 
         self._pub_fix = self.create_publisher(NavSatFix, self._fix_topic, qos)
         self._pub_vel = self.create_publisher(TwistStamped, self._vel_topic, qos)
+        self._pub_heading = self.create_publisher(
+            PoseWithCovarianceStamped, self._heading_topic, qos
+        )
 
         self._ser = None
         self._stop = threading.Event()
@@ -523,7 +532,32 @@ class GpsNode(Node):
         vel.twist.linear.y = speed_ms * math.sin(heading_rad)
         self._pub_vel.publish(vel)
 
+        if gnss_fix_ok and speed_ms >= self._heading_min_speed:
+            self._publish_heading(now, heading_rad)
+
         self._log_diag_if_due()
+
+    def _publish_heading(self, stamp, heading_true_rad: float) -> None:
+        # PVT_HEADMOT는 진북(true north) 기준 시계방향 각도(compass bearing)이고
+        # ROS/ENU 관례는 동쪽(X축) 기준 반시계방향이므로 변환이 필요하다.
+        # 정지/저속 상태에서는 위성 움직임 기반 heading이 노이즈로 흔들리므로
+        # heading_min_speed_mps 이상일 때만(호출부에서 게이팅) 발행한다.
+        yaw_ros = math.atan2(
+            math.sin((math.pi / 2.0) - heading_true_rad),
+            math.cos((math.pi / 2.0) - heading_true_rad),
+        )
+
+        pose = PoseWithCovarianceStamped()
+        pose.header.stamp = stamp
+        pose.header.frame_id = "map"
+        pose.pose.pose.orientation.z = math.sin(yaw_ros / 2.0)
+        pose.pose.pose.orientation.w = math.cos(yaw_ros / 2.0)
+
+        covariance = [0.0] * 36
+        covariance[35] = self._heading_yaw_variance
+        pose.pose.covariance = covariance
+
+        self._pub_heading.publish(pose)
 
     def _on_nav_status(self, payload: bytes) -> None:
         if len(payload) < 16:

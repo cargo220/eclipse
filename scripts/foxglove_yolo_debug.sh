@@ -19,7 +19,9 @@ set -euo pipefail
 
 export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-27}"
 export RMW_IMPLEMENTATION="${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}"
-export FASTRTPS_DEFAULT_PROFILES_FILE="${FASTRTPS_DEFAULT_PROFILES_FILE:-/home/lee/eclipse-test-2/docker/fastdds_udp_only.xml}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+WORKSPACE="$(cd "$SCRIPT_DIR/.." && pwd)"
+export FASTRTPS_DEFAULT_PROFILES_FILE="${FASTRTPS_DEFAULT_PROFILES_FILE:-$WORKSPACE/docker/fastdds_udp_only.xml}"
 unset RMW_FASTRTPS_USE_QOS_FROM_XML
 
 BASE_TOPIC="${1:-/yolo/debug_image}"
@@ -46,6 +48,12 @@ set -u
 if ! ros2 pkg prefix foxglove_bridge >/dev/null 2>&1; then
   echo "foxglove_bridge not installed. Run:" >&2
   echo "  sudo apt-get install -y ros-humble-foxglove-bridge" >&2
+  exit 1
+fi
+
+if ! ros2 pkg prefix vision_msgs >/dev/null 2>&1; then
+  echo "vision_msgs not installed; Foxglove cannot decode YOLO detections. Run:" >&2
+  echo "  sudo apt-get update && sudo apt-get install -y ros-humble-vision-msgs" >&2
   exit 1
 fi
 

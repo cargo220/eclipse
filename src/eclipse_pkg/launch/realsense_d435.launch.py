@@ -3,6 +3,8 @@
 Default topics (camera_namespace:=camera, camera_name:=camera):
   /camera/camera/color/image_raw
   /camera/camera/aligned_depth_to_color/image_raw
+  /camera/camera/depth/color/points (pointcloud.enable:=true by default;
+  required by nav2_params_mudflat.yaml's local/global costmap obstacle layers)
 """
 
 import os
@@ -19,6 +21,7 @@ def generate_launch_description():
     enable_color = LaunchConfiguration('enable_color')
     enable_depth = LaunchConfiguration('enable_depth')
     enable_sync = LaunchConfiguration('enable_sync')
+    enable_pointcloud = LaunchConfiguration('enable_pointcloud')
     device_type = LaunchConfiguration('device_type')
     camera_namespace = LaunchConfiguration('camera_namespace')
     camera_name = LaunchConfiguration('camera_name')
@@ -38,6 +41,7 @@ def generate_launch_description():
             'enable_color': enable_color,
             'enable_depth': enable_depth,
             'enable_sync': enable_sync,
+            'pointcloud.enable': enable_pointcloud,
             'device_type': device_type,
             'camera_namespace': camera_namespace,
             'camera_name': camera_name,
@@ -66,6 +70,14 @@ def generate_launch_description():
             'enable_sync',
             default_value='true',
             description='Enable inter-stream sync when supported.',
+        ),
+        DeclareLaunchArgument(
+            'enable_pointcloud',
+            default_value='true',
+            description=(
+                'Enable PointCloud2 publishing. Required by '
+                'nav2_params_mudflat.yaml local/global costmap obstacle layers.'
+            ),
         ),
         DeclareLaunchArgument(
             'device_type',

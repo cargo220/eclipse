@@ -69,7 +69,8 @@
   <joint name="camera_joint" type="fixed">
     <parent link="base_link"/>
     <child link="camera_link"/>
-    <origin xyz="0.1 0 0.05" rpy="0 0 0"/>
+    <!-- base_link에서 로봇 전면 카메라까지 0.27 m -->
+    <origin xyz="0.27 0 0.05" rpy="0 0 0"/>
   </joint>
 
 </robot>

@@ -19,6 +19,8 @@ from eclipse_pkg.drive_control import (
     normalize_trigger,
 )
 
+AUTONOMY_ACTIVE_TOPIC = '/drive/autonomy_active'
+
 
 def bool_param(node: Node, name: str, default: bool) -> bool:
     node.declare_parameter(name, default)
@@ -139,6 +141,12 @@ class GamepadDriveNode(Node):
             10,
         )
         self.create_subscription(Joy, self.joy_topic, self.joy_callback, 10)
+        # Nav2 주행 + person_park_node 접근/주차 시퀀스 동안(True) /cmd_vel 발행을
+        # 멈춰서 자율주행 명령과 충돌하지 않게 한다. 평소(False)엔 원격조종이 기본값.
+        self.autonomy_active = False
+        self.create_subscription(
+            Bool, AUTONOMY_ACTIVE_TOPIC, self._autonomy_active_callback, 10
+        )
 
         publish_rate_hz = float_param(self, 'publish_rate_hz', 20.0)
         timer_period = 1.0 / max(1.0, publish_rate_hz)
@@ -258,7 +266,15 @@ class GamepadDriveNode(Node):
             self.controller.speed_mode_index
         ]
 
+    def _autonomy_active_callback(self, msg: Bool) -> None:
+        self.autonomy_active = bool(msg.data)
+
     def publish_drive_command(self) -> None:
+        if self.autonomy_active:
+            # 자율주행(Nav2 / person_park_node)이 /cmd_vel을 담당하는 동안은
+            # 게임패드가 끼어들어 명령을 덮어쓰지 않도록 발행을 멈춘다.
+            return
+
         now_sec = self._now_sec()  # 현재 ROS 시간
         if self.last_joy_time is None:
             input_age_sec = math.inf  # 아직 입력이 없으면 timeout 상태로 취급
