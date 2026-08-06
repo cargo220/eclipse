@@ -4,3 +4,6 @@ source;share/eclipse_pkg/hook/pythonpath.sh
 source;share/eclipse_pkg/hook/ament_prefix_path.ps1
 source;share/eclipse_pkg/hook/ament_prefix_path.dsv
 source;share/eclipse_pkg/hook/ament_prefix_path.sh
+source;../../build_trt/eclipse_pkg/share/eclipse_pkg/hook/pythonpath_develop.ps1
+source;../../build_trt/eclipse_pkg/share/eclipse_pkg/hook/pythonpath_develop.dsv
+source;../../build_trt/eclipse_pkg/share/eclipse_pkg/hook/pythonpath_develop.sh

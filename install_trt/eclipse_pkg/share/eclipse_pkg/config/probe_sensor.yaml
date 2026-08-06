@@ -1,11 +1,1 @@
-probe_sensor:
-  ros__parameters:
-    port: /dev/ttyPROBE
-    baudrate: 115200
-    serial_timeout: 0.02
-    timer_period: 0.05
-    reconnect_period: 2.0
-    publish_prefix: /probe
-    ground_max_deg: 25.0
-    mudflat_max_deg: 70.0
-    water_min_deg: 100.0
+/workspaces/eclipse-test-2/build_trt/eclipse_pkg/config/probe_sensor.yaml
