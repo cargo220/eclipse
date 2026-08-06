@@ -1,0 +1,234 @@
+[0.000000] (-) TimerEvent: {}
+[0.001303] (-) JobUnselected: {'identifier': 'eclipse_pkg_msgs'}
+[0.001612] (eclipse_pkg) JobQueued: {'identifier': 'eclipse_pkg', 'dependencies': OrderedDict([('eclipse_pkg_msgs', '/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs')])}
+[0.002440] (eclipse_pkg) JobStarted: {'identifier': 'eclipse_pkg'}
+[0.095918] (-) TimerEvent: {}
+[0.197545] (-) TimerEvent: {}
+[0.298025] (-) TimerEvent: {}
+[0.398494] (-) TimerEvent: {}
+[0.499065] (-) TimerEvent: {}
+[0.599659] (-) TimerEvent: {}
+[0.700177] (-) TimerEvent: {}
+[0.800678] (-) TimerEvent: {}
+[0.901257] (-) TimerEvent: {}
+[1.002395] (-) TimerEvent: {}
+[1.102909] (-) TimerEvent: {}
+[1.203379] (-) TimerEvent: {}
+[1.303876] (-) TimerEvent: {}
+[1.404360] (-) TimerEvent: {}
+[1.504966] (-) TimerEvent: {}
+[1.605630] (-) TimerEvent: {}
+[1.706217] (-) TimerEvent: {}
+[1.807230] (-) TimerEvent: {}
+[1.908316] (-) TimerEvent: {}
+[2.012282] (-) TimerEvent: {}
+[2.112940] (-) TimerEvent: {}
+[2.213559] (-) TimerEvent: {}
+[2.314025] (-) TimerEvent: {}
+[2.414504] (-) TimerEvent: {}
+[2.515007] (-) TimerEvent: {}
+[2.615556] (-) TimerEvent: {}
+[2.716017] (-) TimerEvent: {}
+[2.816486] (-) TimerEvent: {}
+[2.917048] (-) TimerEvent: {}
+[3.017692] (-) TimerEvent: {}
+[3.118497] (-) TimerEvent: {}
+[3.219318] (-) TimerEvent: {}
+[3.319798] (-) TimerEvent: {}
+[3.420398] (-) TimerEvent: {}
+[3.520879] (-) TimerEvent: {}
+[3.621706] (-) TimerEvent: {}
+[3.722188] (-) TimerEvent: {}
+[3.822732] (-) TimerEvent: {}
+[3.923350] (-) TimerEvent: {}
+[4.024032] (-) TimerEvent: {}
+[4.124732] (-) TimerEvent: {}
+[4.225309] (-) TimerEvent: {}
+[4.315862] (eclipse_pkg) Command: {'cmd': ['/usr/bin/python3', '-W', 'ignore:setup.py install is deprecated', '-W', 'ignore:easy_install command is deprecated', 'setup.py', 'develop', '--uninstall', '--editable', '--build-directory', '/workspaces/eclipse-test-2/build_trt/eclipse_pkg/build'], 'cwd': '/workspaces/eclipse-test-2/build_trt/eclipse_pkg', 'env': {'HOSTNAME': 'XavierNX', 'SHLVL': '0', 'LD_LIBRARY_PATH': '/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs/lib:/opt/ros/humble/opt/rviz_ogre_vendor/lib:/opt/ros/humble/lib/aarch64-linux-gnu:/opt/ros/humble/lib', 'HOME': '/root', 'OLDPWD': '/workspaces/eclipse-v2', 'ROS_PYTHON_VERSION': '3', 'ROS_DISTRO': 'humble', '_': '/usr/bin/colcon', 'ROS_VERSION': '2', 'ENABLE_FOXGLOVE': 'true', 'ROS_LOCALHOST_ONLY': '0', 'PATH': '/opt/ros/humble/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin', 'LANG': 'C.UTF-8', 'ROS_DOMAIN_ID': '27', 'AMENT_PREFIX_PATH': '/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs:/opt/ros/humble', 'DEBIAN_FRONTEND': 'noninteractive', 'PWD': '/workspaces/eclipse-test-2/build_trt/eclipse_pkg', 'LC_ALL': 'C.UTF-8', 'ENABLE_YOLO': 'false', 'PYTHONPATH': '/workspaces/eclipse-test-2/build_trt/eclipse_pkg/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages:/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs/local/lib/python3.10/dist-packages:/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages', 'COLCON': '1', 'CMAKE_PREFIX_PATH': '/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs'}, 'shell': False}
+[4.326165] (-) TimerEvent: {}
+[4.426657] (-) TimerEvent: {}
+[4.527716] (-) TimerEvent: {}
+[4.629030] (-) TimerEvent: {}
+[4.729623] (-) TimerEvent: {}
+[4.831253] (-) TimerEvent: {}
+[4.933045] (-) TimerEvent: {}
+[5.033687] (-) TimerEvent: {}
+[5.134181] (-) TimerEvent: {}
+[5.234667] (-) TimerEvent: {}
+[5.335174] (-) TimerEvent: {}
+[5.435685] (-) TimerEvent: {}
+[5.536215] (-) TimerEvent: {}
+[5.636771] (-) TimerEvent: {}
+[5.737275] (-) TimerEvent: {}
+[5.837913] (-) TimerEvent: {}
+[5.938455] (-) TimerEvent: {}
+[6.038947] (-) TimerEvent: {}
+[6.098691] (eclipse_pkg) StdoutLine: {'line': b'running develop\n'}
+[6.139148] (-) TimerEvent: {}
+[6.239676] (-) TimerEvent: {}
+[6.340239] (-) TimerEvent: {}
+[6.440700] (-) TimerEvent: {}
+[6.541288] (-) TimerEvent: {}
+[6.641825] (-) TimerEvent: {}
+[6.742259] (-) TimerEvent: {}
+[6.842798] (-) TimerEvent: {}
+[6.943353] (-) TimerEvent: {}
+[6.964173] (eclipse_pkg) StdoutLine: {'line': b'Removing /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse-pkg.egg-link (link to .)\n'}
+[7.043607] (-) TimerEvent: {}
+[7.092248] (eclipse_pkg) CommandEnded: {'returncode': 0}
+[7.096498] (eclipse_pkg) Command: {'cmd': ['/usr/bin/python3', '-W', 'ignore:setup.py install is deprecated', '-W', 'ignore:easy_install command is deprecated', 'setup.py', 'egg_info', '--egg-base', '../../build_trt/eclipse_pkg', 'build', '--build-base', '/workspaces/eclipse-test-2/build_trt/eclipse_pkg/build', 'install', '--record', '/workspaces/eclipse-test-2/build_trt/eclipse_pkg/install.log', '--single-version-externally-managed', 'install_data', '--force'], 'cwd': '/workspaces/eclipse-test-2/src/eclipse_pkg', 'env': {'HOSTNAME': 'XavierNX', 'SHLVL': '0', 'LD_LIBRARY_PATH': '/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs/lib:/opt/ros/humble/opt/rviz_ogre_vendor/lib:/opt/ros/humble/lib/aarch64-linux-gnu:/opt/ros/humble/lib', 'HOME': '/root', 'OLDPWD': '/workspaces/eclipse-v2', 'ROS_PYTHON_VERSION': '3', 'ROS_DISTRO': 'humble', '_': '/usr/bin/colcon', 'ROS_VERSION': '2', 'ENABLE_FOXGLOVE': 'true', 'ROS_LOCALHOST_ONLY': '0', 'PATH': '/opt/ros/humble/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin', 'LANG': 'C.UTF-8', 'ROS_DOMAIN_ID': '27', 'AMENT_PREFIX_PATH': '/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs:/opt/ros/humble', 'DEBIAN_FRONTEND': 'noninteractive', 'PWD': '/workspaces/eclipse-test-2/build_trt/eclipse_pkg', 'LC_ALL': 'C.UTF-8', 'ENABLE_YOLO': 'false', 'PYTHONPATH': '/workspaces/eclipse-test-2/build_trt/eclipse_pkg/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages:/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs/local/lib/python3.10/dist-packages:/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages', 'COLCON': '1', 'CMAKE_PREFIX_PATH': '/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs'}, 'shell': False}
+[7.143821] (-) TimerEvent: {}
+[7.244421] (-) TimerEvent: {}
+[7.345172] (-) TimerEvent: {}
+[7.445787] (-) TimerEvent: {}
+[7.546266] (-) TimerEvent: {}
+[7.646784] (-) TimerEvent: {}
+[7.747255] (-) TimerEvent: {}
+[7.847802] (-) TimerEvent: {}
+[7.948360] (-) TimerEvent: {}
+[8.048827] (-) TimerEvent: {}
+[8.149317] (-) TimerEvent: {}
+[8.249838] (-) TimerEvent: {}
+[8.350328] (-) TimerEvent: {}
+[8.450854] (-) TimerEvent: {}
+[8.551354] (-) TimerEvent: {}
+[8.651881] (-) TimerEvent: {}
+[8.752358] (-) TimerEvent: {}
+[8.796002] (eclipse_pkg) StdoutLine: {'line': b'running egg_info\n'}
+[8.801616] (eclipse_pkg) StdoutLine: {'line': b'writing ../../build_trt/eclipse_pkg/eclipse_pkg.egg-info/PKG-INFO\n'}
+[8.803656] (eclipse_pkg) StdoutLine: {'line': b'writing dependency_links to ../../build_trt/eclipse_pkg/eclipse_pkg.egg-info/dependency_links.txt\n'}
+[8.806741] (eclipse_pkg) StdoutLine: {'line': b'writing entry points to ../../build_trt/eclipse_pkg/eclipse_pkg.egg-info/entry_points.txt\n'}
+[8.808294] (eclipse_pkg) StdoutLine: {'line': b'writing requirements to ../../build_trt/eclipse_pkg/eclipse_pkg.egg-info/requires.txt\n'}
+[8.809141] (eclipse_pkg) StdoutLine: {'line': b'writing top-level names to ../../build_trt/eclipse_pkg/eclipse_pkg.egg-info/top_level.txt\n'}
+[8.825706] (eclipse_pkg) StdoutLine: {'line': b"reading manifest file '../../build_trt/eclipse_pkg/eclipse_pkg.egg-info/SOURCES.txt'\n"}
+[8.838313] (eclipse_pkg) StdoutLine: {'line': b"writing manifest file '../../build_trt/eclipse_pkg/eclipse_pkg.egg-info/SOURCES.txt'\n"}
+[8.840630] (eclipse_pkg) StdoutLine: {'line': b'running build\n'}
+[8.846232] (eclipse_pkg) StdoutLine: {'line': b'running build_py\n'}
+[8.847492] (eclipse_pkg) StdoutLine: {'line': b'creating /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build\n'}
+[8.851925] (eclipse_pkg) StdoutLine: {'line': b'creating /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib\n'}
+[8.854279] (-) TimerEvent: {}
+[8.854516] (eclipse_pkg) StdoutLine: {'line': b'creating /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg\n'}
+[8.855175] (eclipse_pkg) StdoutLine: {'line': b'copying eclipse_pkg/iahrs.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg\n'}
+[8.855841] (eclipse_pkg) StdoutLine: {'line': b'copying eclipse_pkg/eclipse_ai_config.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg\n'}
+[8.856406] (eclipse_pkg) StdoutLine: {'line': b'copying eclipse_pkg/drive_control.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg\n'}
+[8.856975] (eclipse_pkg) StdoutLine: {'line': b'copying eclipse_pkg/current_covariance.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg\n'}
+[8.857639] (eclipse_pkg) StdoutLine: {'line': b'copying eclipse_pkg/gps_waypoint_commander.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg\n'}
+[8.860549] (eclipse_pkg) StdoutLine: {'line': b'copying eclipse_pkg/__init__.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg\n'}
+[8.863850] (eclipse_pkg) StdoutLine: {'line': b'copying eclipse_pkg/gps_pose_covariance_odom.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg\n'}
+[8.864624] (eclipse_pkg) StdoutLine: {'line': b'copying eclipse_pkg/person_park_logic.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg\n'}
+[8.865312] (eclipse_pkg) StdoutLine: {'line': b'copying eclipse_pkg/wheel_odometry.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg\n'}
+[8.867864] (eclipse_pkg) StdoutLine: {'line': b'copying eclipse_pkg/gps_patrol_commander.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg\n'}
+[8.869931] (eclipse_pkg) StdoutLine: {'line': b'copying eclipse_pkg/gamepad_drive.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg\n'}
+[8.870645] (eclipse_pkg) StdoutLine: {'line': b'copying eclipse_pkg/GPS_node.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg\n'}
+[8.871569] (eclipse_pkg) StdoutLine: {'line': b'copying eclipse_pkg/cmd_vel_router.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg\n'}
+[8.873594] (eclipse_pkg) StdoutLine: {'line': b'copying eclipse_pkg/height_recovery_fsm.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg\n'}
+[8.876622] (eclipse_pkg) StdoutLine: {'line': b'copying eclipse_pkg/yolo_detect_node.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg\n'}
+[8.885870] (eclipse_pkg) StdoutLine: {'line': b'copying eclipse_pkg/eclipse_test_controller.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg\n'}
+[8.886634] (eclipse_pkg) StdoutLine: {'line': b'copying eclipse_pkg/person_park_node.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg\n'}
+[8.889350] (eclipse_pkg) StdoutLine: {'line': b'copying eclipse_pkg/yolo_3d_node.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg\n'}
+[8.894314] (eclipse_pkg) StdoutLine: {'line': b'copying eclipse_pkg/cmd_vel_logic.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg\n'}
+[8.895338] (eclipse_pkg) StdoutLine: {'line': b'copying eclipse_pkg/ai_dataset_logger.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg\n'}
+[8.896263] (eclipse_pkg) StdoutLine: {'line': b'copying eclipse_pkg/probe_sensor.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg\n'}
+[8.897133] (eclipse_pkg) StdoutLine: {'line': b'copying eclipse_pkg/eclipse_ai_controller.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg\n'}
+[8.898635] (eclipse_pkg) StdoutLine: {'line': b'copying eclipse_pkg/eclipse_test_config.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg\n'}
+[8.900108] (eclipse_pkg) StdoutLine: {'line': b'copying eclipse_pkg/heading_hold.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg\n'}
+[8.903082] (eclipse_pkg) StdoutLine: {'line': b'copying eclipse_pkg/height_table.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg\n'}
+[8.911839] (eclipse_pkg) StdoutLine: {'line': b'copying eclipse_pkg/gps_velocity_odom.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg\n'}
+[8.915122] (eclipse_pkg) StdoutLine: {'line': b'running install\n'}
+[8.916790] (eclipse_pkg) StdoutLine: {'line': b'running install_lib\n'}
+[8.927198] (eclipse_pkg) StdoutLine: {'line': b'creating /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg\n'}
+[8.929863] (eclipse_pkg) StdoutLine: {'line': b'copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/iahrs.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg\n'}
+[8.933199] (eclipse_pkg) StdoutLine: {'line': b'copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/eclipse_ai_config.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg\n'}
+[8.934767] (eclipse_pkg) StdoutLine: {'line': b'copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/drive_control.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg\n'}
+[8.936459] (eclipse_pkg) StdoutLine: {'line': b'copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/current_covariance.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg\n'}
+[8.937812] (eclipse_pkg) StdoutLine: {'line': b'copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/gps_waypoint_commander.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg\n'}
+[8.940341] (eclipse_pkg) StdoutLine: {'line': b'copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/__init__.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg\n'}
+[8.941658] (eclipse_pkg) StdoutLine: {'line': b'copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/gps_pose_covariance_odom.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg\n'}
+[8.946388] (eclipse_pkg) StdoutLine: {'line': b'copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/person_park_logic.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg\n'}
+[8.948216] (eclipse_pkg) StdoutLine: {'line': b'copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/wheel_odometry.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg\n'}
+[8.949678] (eclipse_pkg) StdoutLine: {'line': b'copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/gps_patrol_commander.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg\n'}
+[8.952381] (eclipse_pkg) StdoutLine: {'line': b'copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/gamepad_drive.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg\n'}
+[8.957394] (-) TimerEvent: {}
+[8.958147] (eclipse_pkg) StdoutLine: {'line': b'copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/GPS_node.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg\n'}
+[8.960916] (eclipse_pkg) StdoutLine: {'line': b'copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/cmd_vel_router.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg\n'}
+[8.962452] (eclipse_pkg) StdoutLine: {'line': b'copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/height_recovery_fsm.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg\n'}
+[8.963182] (eclipse_pkg) StdoutLine: {'line': b'copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/yolo_detect_node.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg\n'}
+[8.964321] (eclipse_pkg) StdoutLine: {'line': b'copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/eclipse_test_controller.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg\n'}
+[8.965249] (eclipse_pkg) StdoutLine: {'line': b'copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/person_park_node.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg\n'}
+[8.967015] (eclipse_pkg) StdoutLine: {'line': b'copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/yolo_3d_node.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg\n'}
+[8.967916] (eclipse_pkg) StdoutLine: {'line': b'copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/cmd_vel_logic.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg\n'}
+[8.968726] (eclipse_pkg) StdoutLine: {'line': b'copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/ai_dataset_logger.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg\n'}
+[8.969869] (eclipse_pkg) StdoutLine: {'line': b'copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/probe_sensor.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg\n'}
+[8.970723] (eclipse_pkg) StdoutLine: {'line': b'copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/eclipse_ai_controller.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg\n'}
+[8.972345] (eclipse_pkg) StdoutLine: {'line': b'copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/eclipse_test_config.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg\n'}
+[8.977177] (eclipse_pkg) StdoutLine: {'line': b'copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/heading_hold.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg\n'}
+[8.979439] (eclipse_pkg) StdoutLine: {'line': b'copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/height_table.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg\n'}
+[8.981648] (eclipse_pkg) StdoutLine: {'line': b'copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/gps_velocity_odom.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg\n'}
+[8.983930] (eclipse_pkg) StdoutLine: {'line': b'byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/iahrs.py to iahrs.cpython-310.pyc\n'}
+[8.995285] (eclipse_pkg) StdoutLine: {'line': b'byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/eclipse_ai_config.py to eclipse_ai_config.cpython-310.pyc\n'}
+[8.996119] (eclipse_pkg) StdoutLine: {'line': b'byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/drive_control.py to drive_control.cpython-310.pyc\n'}
+[8.998230] (eclipse_pkg) StdoutLine: {'line': b'byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/current_covariance.py to current_covariance.cpython-310.pyc\n'}
+[8.998881] (eclipse_pkg) StdoutLine: {'line': b'byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/gps_waypoint_commander.py to gps_waypoint_commander.cpython-310.pyc\n'}
+[9.005527] (eclipse_pkg) StdoutLine: {'line': b'byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/__init__.py to __init__.cpython-310.pyc\n'}
+[9.008092] (eclipse_pkg) StdoutLine: {'line': b'byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/gps_pose_covariance_odom.py to gps_pose_covariance_odom.cpython-310.pyc\n'}
+[9.011788] (eclipse_pkg) StdoutLine: {'line': b'byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/person_park_logic.py to person_park_logic.cpython-310.pyc\n'}
+[9.024467] (eclipse_pkg) StdoutLine: {'line': b'byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/wheel_odometry.py to wheel_odometry.cpython-310.pyc\n'}
+[9.027279] (eclipse_pkg) StdoutLine: {'line': b'byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/gps_patrol_commander.py to gps_patrol_commander.cpython-310.pyc\n'}
+[9.043337] (eclipse_pkg) StdoutLine: {'line': b'byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/gamepad_drive.py to gamepad_drive.cpython-310.pyc\n'}
+[9.057600] (-) TimerEvent: {}
+[9.061391] (eclipse_pkg) StdoutLine: {'line': b'byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/GPS_node.py to GPS_node.cpython-310.pyc\n'}
+[9.097964] (eclipse_pkg) StdoutLine: {'line': b'byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/cmd_vel_router.py to cmd_vel_router.cpython-310.pyc\n'}
+[9.108354] (eclipse_pkg) StdoutLine: {'line': b'byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/height_recovery_fsm.py to height_recovery_fsm.cpython-310.pyc\n'}
+[9.116636] (eclipse_pkg) StdoutLine: {'line': b'byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/yolo_detect_node.py to yolo_detect_node.cpython-310.pyc\n'}
+[9.150202] (eclipse_pkg) StdoutLine: {'line': b'byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/eclipse_test_controller.py to eclipse_test_controller.cpython-310.pyc\n'}
+[9.157874] (-) TimerEvent: {}
+[9.225070] (eclipse_pkg) StdoutLine: {'line': b'byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/person_park_node.py to person_park_node.cpython-310.pyc\n'}
+[9.239208] (eclipse_pkg) StdoutLine: {'line': b'byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/yolo_3d_node.py to yolo_3d_node.cpython-310.pyc\n'}
+[9.257545] (eclipse_pkg) StdoutLine: {'line': b'byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/cmd_vel_logic.py to cmd_vel_logic.cpython-310.pyc\n'}
+[9.259556] (-) TimerEvent: {}
+[9.260992] (eclipse_pkg) StdoutLine: {'line': b'byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/ai_dataset_logger.py to ai_dataset_logger.cpython-310.pyc\n'}
+[9.273536] (eclipse_pkg) StdoutLine: {'line': b'byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/probe_sensor.py to probe_sensor.cpython-310.pyc\n'}
+[9.288523] (eclipse_pkg) StdoutLine: {'line': b'byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/eclipse_ai_controller.py to eclipse_ai_controller.cpython-310.pyc\n'}
+[9.300986] (eclipse_pkg) StdoutLine: {'line': b'byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/eclipse_test_config.py to eclipse_test_config.cpython-310.pyc\n'}
+[9.306472] (eclipse_pkg) StdoutLine: {'line': b'byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/heading_hold.py to heading_hold.cpython-310.pyc\n'}
+[9.310608] (eclipse_pkg) StdoutLine: {'line': b'byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/height_table.py to height_table.cpython-310.pyc\n'}
+[9.314129] (eclipse_pkg) StdoutLine: {'line': b'byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/gps_velocity_odom.py to gps_velocity_odom.cpython-310.pyc\n'}
+[9.321895] (eclipse_pkg) StdoutLine: {'line': b'running install_data\n'}
+[9.328628] (eclipse_pkg) StdoutLine: {'line': b'copying resource/eclipse_pkg -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/share/ament_index/resource_index/packages\n'}
+[9.330571] (eclipse_pkg) StdoutLine: {'line': b'copying package.xml -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/share/eclipse_pkg\n'}
+[9.331370] (eclipse_pkg) StdoutLine: {'line': b'copying launch/realsense_d435.launch.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/share/eclipse_pkg/launch\n'}
+[9.332154] (eclipse_pkg) StdoutLine: {'line': b'copying launch/description_ai.launch.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/share/eclipse_pkg/launch\n'}
+[9.334931] (eclipse_pkg) StdoutLine: {'line': b'copying launch/description.launch.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/share/eclipse_pkg/launch\n'}
+[9.338538] (eclipse_pkg) StdoutLine: {'line': b'copying launch/tars_autonomy.launch.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/share/eclipse_pkg/launch\n'}
+[9.340157] (eclipse_pkg) StdoutLine: {'line': b'copying launch/yolo_detect.launch.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/share/eclipse_pkg/launch\n'}
+[9.344787] (eclipse_pkg) StdoutLine: {'line': b'copying urdf/robot.urdf -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/share/eclipse_pkg/urdf\n'}
+[9.346918] (eclipse_pkg) StdoutLine: {'line': b'copying config/nav2_params_mudflat.yaml -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/share/eclipse_pkg/config\n'}
+[9.348953] (eclipse_pkg) StdoutLine: {'line': b'copying config/probe_sensor.yaml -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/share/eclipse_pkg/config\n'}
+[9.351047] (eclipse_pkg) StdoutLine: {'line': b'copying config/ekf.yaml -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/share/eclipse_pkg/config\n'}
+[9.352562] (eclipse_pkg) StdoutLine: {'line': b'copying config/navsat_transform_node.yaml -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/share/eclipse_pkg/config\n'}
+[9.355964] (eclipse_pkg) StdoutLine: {'line': b'running install_egg_info\n'}
+[9.360907] (-) TimerEvent: {}
+[9.369057] (eclipse_pkg) StdoutLine: {'line': b'Copying ../../build_trt/eclipse_pkg/eclipse_pkg.egg-info to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg-0.0.0-py3.10.egg-info\n'}
+[9.380699] (eclipse_pkg) StdoutLine: {'line': b'running install_scripts\n'}
+[9.460200] (-) TimerEvent: {}
+[9.531526] (eclipse_pkg) StdoutLine: {'line': b'Installing cmd_vel_router script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg\n'}
+[9.534165] (eclipse_pkg) StdoutLine: {'line': b'Installing eclipse_ai_controller script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg\n'}
+[9.536337] (eclipse_pkg) StdoutLine: {'line': b'Installing eclipse_test_controller script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg\n'}
+[9.537975] (eclipse_pkg) StdoutLine: {'line': b'Installing gamepad_drive script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg\n'}
+[9.538837] (eclipse_pkg) StdoutLine: {'line': b'Installing gps_node script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg\n'}
+[9.539868] (eclipse_pkg) StdoutLine: {'line': b'Installing gps_patrol_commander script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg\n'}
+[9.541087] (eclipse_pkg) StdoutLine: {'line': b'Installing gps_pose_covariance_odom script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg\n'}
+[9.543332] (eclipse_pkg) StdoutLine: {'line': b'Installing gps_velocity_odom script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg\n'}
+[9.545829] (eclipse_pkg) StdoutLine: {'line': b'Installing gps_waypoint_commander script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg\n'}
+[9.547060] (eclipse_pkg) StdoutLine: {'line': b'Installing iahrs script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg\n'}
+[9.549523] (eclipse_pkg) StdoutLine: {'line': b'Installing person_park_node script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg\n'}
+[9.551396] (eclipse_pkg) StdoutLine: {'line': b'Installing probe_sensor script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg\n'}
+[9.551975] (eclipse_pkg) StdoutLine: {'line': b'Installing yolo_3d_node script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg\n'}
+[9.557525] (eclipse_pkg) StdoutLine: {'line': b'Installing yolo_detect_node script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg\n'}
+[9.560769] (eclipse_pkg) StdoutLine: {'line': b"writing list of installed files to '/workspaces/eclipse-test-2/build_trt/eclipse_pkg/install.log'\n"}
+[9.572331] (-) TimerEvent: {}
+[9.674174] (-) TimerEvent: {}
+[9.684558] (eclipse_pkg) CommandEnded: {'returncode': 0}
+[9.774434] (-) TimerEvent: {}
+[9.788993] (eclipse_pkg) JobEnded: {'identifier': 'eclipse_pkg', 'rc': 0}
+[9.794756] (-) EventReactorShutdown: {}

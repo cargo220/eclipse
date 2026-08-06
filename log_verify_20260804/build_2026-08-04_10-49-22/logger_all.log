@@ -1,0 +1,374 @@
+[0.774s] DEBUG:colcon:Command line arguments: ['/usr/bin/colcon', '--log-base', 'log_verify_20260804', 'build', '--symlink-install', '--build-base', 'build_verify_20260804', '--install-base', 'install_verify_20260804', '--packages-select', 'eclipse_pkg_msgs', 'eclipse_pkg']
+[0.774s] DEBUG:colcon:Parsed command line arguments: Namespace(log_base='log_verify_20260804', log_level=None, verb_name='build', build_base='/workspaces/eclipse-test-2/build_verify_20260804', install_base='/workspaces/eclipse-test-2/install_verify_20260804', merge_install=False, symlink_install=True, test_result_base=None, continue_on_error=False, executor='parallel', parallel_workers=6, event_handlers=None, ignore_user_meta=False, metas=['./colcon.meta'], base_paths=['.'], packages_ignore=None, packages_ignore_regex=None, paths=None, packages_up_to=None, packages_up_to_regex=None, packages_above=None, packages_above_and_dependencies=None, packages_above_depth=None, packages_select_by_dep=None, packages_skip_by_dep=None, packages_skip_up_to=None, packages_select_build_failed=False, packages_skip_build_finished=False, packages_select_test_failures=False, packages_skip_test_passed=False, packages_select=['eclipse_pkg_msgs', 'eclipse_pkg'], packages_skip=None, packages_select_regex=None, packages_skip_regex=None, packages_start=None, packages_end=None, cmake_args=None, cmake_target=None, cmake_target_skip_unavailable=False, cmake_clean_cache=False, cmake_clean_first=False, cmake_force_configure=False, ament_cmake_args=None, catkin_cmake_args=None, catkin_skip_building_tests=False, mixin_files=None, mixin=None, verb_parser=<colcon_mixin.mixin.mixin_argument.MixinArgumentDecorator object at 0xffff89166e00>, verb_extension=<colcon_core.verb.build.BuildVerb object at 0xffff89166890>, main=<bound method BuildVerb.main of <colcon_core.verb.build.BuildVerb object at 0xffff89166890>>, mixin_verb=('build',))
+[1.623s] Level 1:colcon.colcon_core.package_discovery:discover_packages(colcon_meta) check parameters
+[1.627s] INFO:colcon.colcon_metadata.package_discovery.colcon_meta:Using configuration from '/root/.colcon/metadata/default/Gazebo.meta'
+[1.630s] INFO:colcon.colcon_metadata.package_discovery.colcon_meta:Using configuration from '/root/.colcon/metadata/default/fastdds.meta'
+[1.632s] INFO:colcon.colcon_metadata.package_discovery.colcon_meta:Using configuration from '/root/.colcon/metadata/default/fastrtps.meta'
+[1.632s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) check parameters
+[1.633s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) check parameters
+[1.633s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) check parameters
+[1.633s] Level 1:colcon.colcon_core.package_discovery:discover_packages(colcon_meta) discover
+[1.633s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) discover
+[1.634s] INFO:colcon.colcon_core.package_discovery:Crawling recursively for packages in '/workspaces/eclipse-test-2'
+[1.634s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['ignore', 'ignore_ament_install']
+[1.635s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ignore'
+[1.635s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ignore_ament_install'
+[1.636s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['colcon_pkg']
+[1.636s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'colcon_pkg'
+[1.636s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['colcon_meta']
+[1.636s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'colcon_meta'
+[1.637s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['ros']
+[1.637s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ros'
+[1.708s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['cmake', 'python']
+[1.708s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'cmake'
+[1.709s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'python'
+[1.709s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['python_setup_py']
+[1.709s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'python_setup_py'
+[1.710s] Level 1:colcon.colcon_core.package_identification:_identify(analysis) by extensions ['ignore', 'ignore_ament_install']
+[1.711s] Level 1:colcon.colcon_core.package_identification:_identify(analysis) by extension 'ignore'
+[1.711s] Level 1:colcon.colcon_core.package_identification:_identify(analysis) by extension 'ignore_ament_install'
+[1.711s] Level 1:colcon.colcon_core.package_identification:_identify(analysis) by extensions ['colcon_pkg']
+[1.711s] Level 1:colcon.colcon_core.package_identification:_identify(analysis) by extension 'colcon_pkg'
+[1.712s] Level 1:colcon.colcon_core.package_identification:_identify(analysis) by extensions ['colcon_meta']
+[1.712s] Level 1:colcon.colcon_core.package_identification:_identify(analysis) by extension 'colcon_meta'
+[1.712s] Level 1:colcon.colcon_core.package_identification:_identify(analysis) by extensions ['ros']
+[1.713s] Level 1:colcon.colcon_core.package_identification:_identify(analysis) by extension 'ros'
+[1.713s] Level 1:colcon.colcon_core.package_identification:_identify(analysis) by extensions ['cmake', 'python']
+[1.713s] Level 1:colcon.colcon_core.package_identification:_identify(analysis) by extension 'cmake'
+[1.714s] Level 1:colcon.colcon_core.package_identification:_identify(analysis) by extension 'python'
+[1.714s] Level 1:colcon.colcon_core.package_identification:_identify(analysis) by extensions ['python_setup_py']
+[1.714s] Level 1:colcon.colcon_core.package_identification:_identify(analysis) by extension 'python_setup_py'
+[1.715s] Level 1:colcon.colcon_core.package_identification:_identify(build) by extensions ['ignore', 'ignore_ament_install']
+[1.715s] Level 1:colcon.colcon_core.package_identification:_identify(build) by extension 'ignore'
+[1.715s] Level 1:colcon.colcon_core.package_identification:_identify(build) ignored
+[1.716s] Level 1:colcon.colcon_core.package_identification:_identify(build_trt) by extensions ['ignore', 'ignore_ament_install']
+[1.717s] Level 1:colcon.colcon_core.package_identification:_identify(build_trt) by extension 'ignore'
+[1.717s] Level 1:colcon.colcon_core.package_identification:_identify(build_trt) ignored
+[1.718s] Level 1:colcon.colcon_core.package_identification:_identify(build_verify_20260804) by extensions ['ignore', 'ignore_ament_install']
+[1.718s] Level 1:colcon.colcon_core.package_identification:_identify(build_verify_20260804) by extension 'ignore'
+[1.718s] Level 1:colcon.colcon_core.package_identification:_identify(build_verify_20260804) ignored
+[1.719s] Level 1:colcon.colcon_core.package_identification:_identify(datasets) by extensions ['ignore', 'ignore_ament_install']
+[1.719s] Level 1:colcon.colcon_core.package_identification:_identify(datasets) by extension 'ignore'
+[1.720s] Level 1:colcon.colcon_core.package_identification:_identify(datasets) by extension 'ignore_ament_install'
+[1.720s] Level 1:colcon.colcon_core.package_identification:_identify(datasets) by extensions ['colcon_pkg']
+[1.720s] Level 1:colcon.colcon_core.package_identification:_identify(datasets) by extension 'colcon_pkg'
+[1.721s] Level 1:colcon.colcon_core.package_identification:_identify(datasets) by extensions ['colcon_meta']
+[1.721s] Level 1:colcon.colcon_core.package_identification:_identify(datasets) by extension 'colcon_meta'
+[1.721s] Level 1:colcon.colcon_core.package_identification:_identify(datasets) by extensions ['ros']
+[1.722s] Level 1:colcon.colcon_core.package_identification:_identify(datasets) by extension 'ros'
+[1.722s] Level 1:colcon.colcon_core.package_identification:_identify(datasets) by extensions ['cmake', 'python']
+[1.723s] Level 1:colcon.colcon_core.package_identification:_identify(datasets) by extension 'cmake'
+[1.723s] Level 1:colcon.colcon_core.package_identification:_identify(datasets) by extension 'python'
+[1.723s] Level 1:colcon.colcon_core.package_identification:_identify(datasets) by extensions ['python_setup_py']
+[1.723s] Level 1:colcon.colcon_core.package_identification:_identify(datasets) by extension 'python_setup_py'
+[1.724s] Level 1:colcon.colcon_core.package_identification:_identify(datasets/ai_height_policy) by extensions ['ignore', 'ignore_ament_install']
+[1.725s] Level 1:colcon.colcon_core.package_identification:_identify(datasets/ai_height_policy) by extension 'ignore'
+[1.725s] Level 1:colcon.colcon_core.package_identification:_identify(datasets/ai_height_policy) by extension 'ignore_ament_install'
+[1.726s] Level 1:colcon.colcon_core.package_identification:_identify(datasets/ai_height_policy) by extensions ['colcon_pkg']
+[1.726s] Level 1:colcon.colcon_core.package_identification:_identify(datasets/ai_height_policy) by extension 'colcon_pkg'
+[1.726s] Level 1:colcon.colcon_core.package_identification:_identify(datasets/ai_height_policy) by extensions ['colcon_meta']
+[1.726s] Level 1:colcon.colcon_core.package_identification:_identify(datasets/ai_height_policy) by extension 'colcon_meta'
+[1.727s] Level 1:colcon.colcon_core.package_identification:_identify(datasets/ai_height_policy) by extensions ['ros']
+[1.727s] Level 1:colcon.colcon_core.package_identification:_identify(datasets/ai_height_policy) by extension 'ros'
+[1.728s] Level 1:colcon.colcon_core.package_identification:_identify(datasets/ai_height_policy) by extensions ['cmake', 'python']
+[1.728s] Level 1:colcon.colcon_core.package_identification:_identify(datasets/ai_height_policy) by extension 'cmake'
+[1.728s] Level 1:colcon.colcon_core.package_identification:_identify(datasets/ai_height_policy) by extension 'python'
+[1.729s] Level 1:colcon.colcon_core.package_identification:_identify(datasets/ai_height_policy) by extensions ['python_setup_py']
+[1.729s] Level 1:colcon.colcon_core.package_identification:_identify(datasets/ai_height_policy) by extension 'python_setup_py'
+[1.729s] Level 1:colcon.colcon_core.package_identification:_identify(docker) by extensions ['ignore', 'ignore_ament_install']
+[1.730s] Level 1:colcon.colcon_core.package_identification:_identify(docker) by extension 'ignore'
+[1.730s] Level 1:colcon.colcon_core.package_identification:_identify(docker) by extension 'ignore_ament_install'
+[1.731s] Level 1:colcon.colcon_core.package_identification:_identify(docker) by extensions ['colcon_pkg']
+[1.731s] Level 1:colcon.colcon_core.package_identification:_identify(docker) by extension 'colcon_pkg'
+[1.731s] Level 1:colcon.colcon_core.package_identification:_identify(docker) by extensions ['colcon_meta']
+[1.731s] Level 1:colcon.colcon_core.package_identification:_identify(docker) by extension 'colcon_meta'
+[1.732s] Level 1:colcon.colcon_core.package_identification:_identify(docker) by extensions ['ros']
+[1.732s] Level 1:colcon.colcon_core.package_identification:_identify(docker) by extension 'ros'
+[1.733s] Level 1:colcon.colcon_core.package_identification:_identify(docker) by extensions ['cmake', 'python']
+[1.733s] Level 1:colcon.colcon_core.package_identification:_identify(docker) by extension 'cmake'
+[1.733s] Level 1:colcon.colcon_core.package_identification:_identify(docker) by extension 'python'
+[1.733s] Level 1:colcon.colcon_core.package_identification:_identify(docker) by extensions ['python_setup_py']
+[1.734s] Level 1:colcon.colcon_core.package_identification:_identify(docker) by extension 'python_setup_py'
+[1.734s] Level 1:colcon.colcon_core.package_identification:_identify(docs) by extensions ['ignore', 'ignore_ament_install']
+[1.735s] Level 1:colcon.colcon_core.package_identification:_identify(docs) by extension 'ignore'
+[1.735s] Level 1:colcon.colcon_core.package_identification:_identify(docs) by extension 'ignore_ament_install'
+[1.735s] Level 1:colcon.colcon_core.package_identification:_identify(docs) by extensions ['colcon_pkg']
+[1.736s] Level 1:colcon.colcon_core.package_identification:_identify(docs) by extension 'colcon_pkg'
+[1.736s] Level 1:colcon.colcon_core.package_identification:_identify(docs) by extensions ['colcon_meta']
+[1.736s] Level 1:colcon.colcon_core.package_identification:_identify(docs) by extension 'colcon_meta'
+[1.737s] Level 1:colcon.colcon_core.package_identification:_identify(docs) by extensions ['ros']
+[1.737s] Level 1:colcon.colcon_core.package_identification:_identify(docs) by extension 'ros'
+[1.737s] Level 1:colcon.colcon_core.package_identification:_identify(docs) by extensions ['cmake', 'python']
+[1.738s] Level 1:colcon.colcon_core.package_identification:_identify(docs) by extension 'cmake'
+[1.738s] Level 1:colcon.colcon_core.package_identification:_identify(docs) by extension 'python'
+[1.738s] Level 1:colcon.colcon_core.package_identification:_identify(docs) by extensions ['python_setup_py']
+[1.739s] Level 1:colcon.colcon_core.package_identification:_identify(docs) by extension 'python_setup_py'
+[1.739s] Level 1:colcon.colcon_core.package_identification:_identify(install) by extensions ['ignore', 'ignore_ament_install']
+[1.740s] Level 1:colcon.colcon_core.package_identification:_identify(install) by extension 'ignore'
+[1.740s] Level 1:colcon.colcon_core.package_identification:_identify(install) ignored
+[1.741s] Level 1:colcon.colcon_core.package_identification:_identify(install_trt) by extensions ['ignore', 'ignore_ament_install']
+[1.741s] Level 1:colcon.colcon_core.package_identification:_identify(install_trt) by extension 'ignore'
+[1.741s] Level 1:colcon.colcon_core.package_identification:_identify(install_trt) ignored
+[1.742s] Level 1:colcon.colcon_core.package_identification:_identify(install_verify_20260804) by extensions ['ignore', 'ignore_ament_install']
+[1.742s] Level 1:colcon.colcon_core.package_identification:_identify(install_verify_20260804) by extension 'ignore'
+[1.743s] Level 1:colcon.colcon_core.package_identification:_identify(install_verify_20260804) ignored
+[1.744s] Level 1:colcon.colcon_core.package_identification:_identify(log) by extensions ['ignore', 'ignore_ament_install']
+[1.744s] Level 1:colcon.colcon_core.package_identification:_identify(log) by extension 'ignore'
+[1.744s] Level 1:colcon.colcon_core.package_identification:_identify(log) ignored
+[1.745s] Level 1:colcon.colcon_core.package_identification:_identify(log_verify_20260804) by extensions ['ignore', 'ignore_ament_install']
+[1.746s] Level 1:colcon.colcon_core.package_identification:_identify(log_verify_20260804) by extension 'ignore'
+[1.746s] Level 1:colcon.colcon_core.package_identification:_identify(log_verify_20260804) ignored
+[1.747s] Level 1:colcon.colcon_core.package_identification:_identify(progress) by extensions ['ignore', 'ignore_ament_install']
+[1.747s] Level 1:colcon.colcon_core.package_identification:_identify(progress) by extension 'ignore'
+[1.747s] Level 1:colcon.colcon_core.package_identification:_identify(progress) by extension 'ignore_ament_install'
+[1.748s] Level 1:colcon.colcon_core.package_identification:_identify(progress) by extensions ['colcon_pkg']
+[1.748s] Level 1:colcon.colcon_core.package_identification:_identify(progress) by extension 'colcon_pkg'
+[1.748s] Level 1:colcon.colcon_core.package_identification:_identify(progress) by extensions ['colcon_meta']
+[1.749s] Level 1:colcon.colcon_core.package_identification:_identify(progress) by extension 'colcon_meta'
+[1.749s] Level 1:colcon.colcon_core.package_identification:_identify(progress) by extensions ['ros']
+[1.749s] Level 1:colcon.colcon_core.package_identification:_identify(progress) by extension 'ros'
+[1.750s] Level 1:colcon.colcon_core.package_identification:_identify(progress) by extensions ['cmake', 'python']
+[1.750s] Level 1:colcon.colcon_core.package_identification:_identify(progress) by extension 'cmake'
+[1.750s] Level 1:colcon.colcon_core.package_identification:_identify(progress) by extension 'python'
+[1.750s] Level 1:colcon.colcon_core.package_identification:_identify(progress) by extensions ['python_setup_py']
+[1.751s] Level 1:colcon.colcon_core.package_identification:_identify(progress) by extension 'python_setup_py'
+[1.751s] Level 1:colcon.colcon_core.package_identification:_identify(rosbag2_2026_07_05-17_53_58) by extensions ['ignore', 'ignore_ament_install']
+[1.752s] Level 1:colcon.colcon_core.package_identification:_identify(rosbag2_2026_07_05-17_53_58) by extension 'ignore'
+[1.752s] Level 1:colcon.colcon_core.package_identification:_identify(rosbag2_2026_07_05-17_53_58) by extension 'ignore_ament_install'
+[1.753s] Level 1:colcon.colcon_core.package_identification:_identify(rosbag2_2026_07_05-17_53_58) by extensions ['colcon_pkg']
+[1.753s] Level 1:colcon.colcon_core.package_identification:_identify(rosbag2_2026_07_05-17_53_58) by extension 'colcon_pkg'
+[1.753s] Level 1:colcon.colcon_core.package_identification:_identify(rosbag2_2026_07_05-17_53_58) by extensions ['colcon_meta']
+[1.753s] Level 1:colcon.colcon_core.package_identification:_identify(rosbag2_2026_07_05-17_53_58) by extension 'colcon_meta'
+[1.754s] Level 1:colcon.colcon_core.package_identification:_identify(rosbag2_2026_07_05-17_53_58) by extensions ['ros']
+[1.754s] Level 1:colcon.colcon_core.package_identification:_identify(rosbag2_2026_07_05-17_53_58) by extension 'ros'
+[1.754s] Level 1:colcon.colcon_core.package_identification:_identify(rosbag2_2026_07_05-17_53_58) by extensions ['cmake', 'python']
+[1.755s] Level 1:colcon.colcon_core.package_identification:_identify(rosbag2_2026_07_05-17_53_58) by extension 'cmake'
+[1.755s] Level 1:colcon.colcon_core.package_identification:_identify(rosbag2_2026_07_05-17_53_58) by extension 'python'
+[1.755s] Level 1:colcon.colcon_core.package_identification:_identify(rosbag2_2026_07_05-17_53_58) by extensions ['python_setup_py']
+[1.755s] Level 1:colcon.colcon_core.package_identification:_identify(rosbag2_2026_07_05-17_53_58) by extension 'python_setup_py'
+[1.756s] Level 1:colcon.colcon_core.package_identification:_identify(rosbag2_2026_07_05-18_17_47) by extensions ['ignore', 'ignore_ament_install']
+[1.757s] Level 1:colcon.colcon_core.package_identification:_identify(rosbag2_2026_07_05-18_17_47) by extension 'ignore'
+[1.757s] Level 1:colcon.colcon_core.package_identification:_identify(rosbag2_2026_07_05-18_17_47) by extension 'ignore_ament_install'
+[1.757s] Level 1:colcon.colcon_core.package_identification:_identify(rosbag2_2026_07_05-18_17_47) by extensions ['colcon_pkg']
+[1.757s] Level 1:colcon.colcon_core.package_identification:_identify(rosbag2_2026_07_05-18_17_47) by extension 'colcon_pkg'
+[1.758s] Level 1:colcon.colcon_core.package_identification:_identify(rosbag2_2026_07_05-18_17_47) by extensions ['colcon_meta']
+[1.758s] Level 1:colcon.colcon_core.package_identification:_identify(rosbag2_2026_07_05-18_17_47) by extension 'colcon_meta'
+[1.758s] Level 1:colcon.colcon_core.package_identification:_identify(rosbag2_2026_07_05-18_17_47) by extensions ['ros']
+[1.759s] Level 1:colcon.colcon_core.package_identification:_identify(rosbag2_2026_07_05-18_17_47) by extension 'ros'
+[1.759s] Level 1:colcon.colcon_core.package_identification:_identify(rosbag2_2026_07_05-18_17_47) by extensions ['cmake', 'python']
+[1.759s] Level 1:colcon.colcon_core.package_identification:_identify(rosbag2_2026_07_05-18_17_47) by extension 'cmake'
+[1.760s] Level 1:colcon.colcon_core.package_identification:_identify(rosbag2_2026_07_05-18_17_47) by extension 'python'
+[1.760s] Level 1:colcon.colcon_core.package_identification:_identify(rosbag2_2026_07_05-18_17_47) by extensions ['python_setup_py']
+[1.760s] Level 1:colcon.colcon_core.package_identification:_identify(rosbag2_2026_07_05-18_17_47) by extension 'python_setup_py'
+[1.761s] Level 1:colcon.colcon_core.package_identification:_identify(scripts) by extensions ['ignore', 'ignore_ament_install']
+[1.761s] Level 1:colcon.colcon_core.package_identification:_identify(scripts) by extension 'ignore'
+[1.762s] Level 1:colcon.colcon_core.package_identification:_identify(scripts) by extension 'ignore_ament_install'
+[1.762s] Level 1:colcon.colcon_core.package_identification:_identify(scripts) by extensions ['colcon_pkg']
+[1.762s] Level 1:colcon.colcon_core.package_identification:_identify(scripts) by extension 'colcon_pkg'
+[1.762s] Level 1:colcon.colcon_core.package_identification:_identify(scripts) by extensions ['colcon_meta']
+[1.763s] Level 1:colcon.colcon_core.package_identification:_identify(scripts) by extension 'colcon_meta'
+[1.763s] Level 1:colcon.colcon_core.package_identification:_identify(scripts) by extensions ['ros']
+[1.763s] Level 1:colcon.colcon_core.package_identification:_identify(scripts) by extension 'ros'
+[1.764s] Level 1:colcon.colcon_core.package_identification:_identify(scripts) by extensions ['cmake', 'python']
+[1.764s] Level 1:colcon.colcon_core.package_identification:_identify(scripts) by extension 'cmake'
+[1.764s] Level 1:colcon.colcon_core.package_identification:_identify(scripts) by extension 'python'
+[1.765s] Level 1:colcon.colcon_core.package_identification:_identify(scripts) by extensions ['python_setup_py']
+[1.765s] Level 1:colcon.colcon_core.package_identification:_identify(scripts) by extension 'python_setup_py'
+[1.766s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['ignore', 'ignore_ament_install']
+[1.766s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ignore'
+[1.766s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ignore_ament_install'
+[1.767s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['colcon_pkg']
+[1.767s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'colcon_pkg'
+[1.767s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['colcon_meta']
+[1.767s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'colcon_meta'
+[1.768s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['ros']
+[1.768s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ros'
+[1.769s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['cmake', 'python']
+[1.769s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'cmake'
+[1.769s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'python'
+[1.769s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['python_setup_py']
+[1.770s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'python_setup_py'
+[1.770s] Level 1:colcon.colcon_core.package_identification:_identify(src/eclipse_pkg) by extensions ['ignore', 'ignore_ament_install']
+[1.771s] Level 1:colcon.colcon_core.package_identification:_identify(src/eclipse_pkg) by extension 'ignore'
+[1.771s] Level 1:colcon.colcon_core.package_identification:_identify(src/eclipse_pkg) by extension 'ignore_ament_install'
+[1.772s] Level 1:colcon.colcon_core.package_identification:_identify(src/eclipse_pkg) by extensions ['colcon_pkg']
+[1.772s] Level 1:colcon.colcon_core.package_identification:_identify(src/eclipse_pkg) by extension 'colcon_pkg'
+[1.772s] Level 1:colcon.colcon_core.package_identification:_identify(src/eclipse_pkg) by extensions ['colcon_meta']
+[1.772s] Level 1:colcon.colcon_core.package_identification:_identify(src/eclipse_pkg) by extension 'colcon_meta'
+[1.773s] Level 1:colcon.colcon_core.package_identification:_identify(src/eclipse_pkg) by extensions ['ros']
+[1.773s] Level 1:colcon.colcon_core.package_identification:_identify(src/eclipse_pkg) by extension 'ros'
+[1.795s] DEBUG:colcon.colcon_core.package_identification:Package 'src/eclipse_pkg' with type 'ros.ament_python' and name 'eclipse_pkg'
+[1.796s] Level 1:colcon.colcon_core.package_identification:_identify(src/eclipse_pkg_msgs) by extensions ['ignore', 'ignore_ament_install']
+[1.797s] Level 1:colcon.colcon_core.package_identification:_identify(src/eclipse_pkg_msgs) by extension 'ignore'
+[1.797s] Level 1:colcon.colcon_core.package_identification:_identify(src/eclipse_pkg_msgs) by extension 'ignore_ament_install'
+[1.797s] Level 1:colcon.colcon_core.package_identification:_identify(src/eclipse_pkg_msgs) by extensions ['colcon_pkg']
+[1.798s] Level 1:colcon.colcon_core.package_identification:_identify(src/eclipse_pkg_msgs) by extension 'colcon_pkg'
+[1.798s] Level 1:colcon.colcon_core.package_identification:_identify(src/eclipse_pkg_msgs) by extensions ['colcon_meta']
+[1.798s] Level 1:colcon.colcon_core.package_identification:_identify(src/eclipse_pkg_msgs) by extension 'colcon_meta'
+[1.798s] Level 1:colcon.colcon_core.package_identification:_identify(src/eclipse_pkg_msgs) by extensions ['ros']
+[1.799s] Level 1:colcon.colcon_core.package_identification:_identify(src/eclipse_pkg_msgs) by extension 'ros'
+[1.802s] DEBUG:colcon.colcon_core.package_identification:Package 'src/eclipse_pkg_msgs' with type 'ros.ament_cmake' and name 'eclipse_pkg_msgs'
+[1.802s] Level 1:colcon.colcon_core.package_identification:_identify(weights) by extensions ['ignore', 'ignore_ament_install']
+[1.803s] Level 1:colcon.colcon_core.package_identification:_identify(weights) by extension 'ignore'
+[1.803s] Level 1:colcon.colcon_core.package_identification:_identify(weights) by extension 'ignore_ament_install'
+[1.804s] Level 1:colcon.colcon_core.package_identification:_identify(weights) by extensions ['colcon_pkg']
+[1.804s] Level 1:colcon.colcon_core.package_identification:_identify(weights) by extension 'colcon_pkg'
+[1.804s] Level 1:colcon.colcon_core.package_identification:_identify(weights) by extensions ['colcon_meta']
+[1.805s] Level 1:colcon.colcon_core.package_identification:_identify(weights) by extension 'colcon_meta'
+[1.805s] Level 1:colcon.colcon_core.package_identification:_identify(weights) by extensions ['ros']
+[1.805s] Level 1:colcon.colcon_core.package_identification:_identify(weights) by extension 'ros'
+[1.806s] Level 1:colcon.colcon_core.package_identification:_identify(weights) by extensions ['cmake', 'python']
+[1.806s] Level 1:colcon.colcon_core.package_identification:_identify(weights) by extension 'cmake'
+[1.806s] Level 1:colcon.colcon_core.package_identification:_identify(weights) by extension 'python'
+[1.806s] Level 1:colcon.colcon_core.package_identification:_identify(weights) by extensions ['python_setup_py']
+[1.807s] Level 1:colcon.colcon_core.package_identification:_identify(weights) by extension 'python_setup_py'
+[1.807s] Level 1:colcon.colcon_core.package_identification:_identify(weights/tensorrt) by extensions ['ignore', 'ignore_ament_install']
+[1.808s] Level 1:colcon.colcon_core.package_identification:_identify(weights/tensorrt) by extension 'ignore'
+[1.808s] Level 1:colcon.colcon_core.package_identification:_identify(weights/tensorrt) by extension 'ignore_ament_install'
+[1.809s] Level 1:colcon.colcon_core.package_identification:_identify(weights/tensorrt) by extensions ['colcon_pkg']
+[1.809s] Level 1:colcon.colcon_core.package_identification:_identify(weights/tensorrt) by extension 'colcon_pkg'
+[1.809s] Level 1:colcon.colcon_core.package_identification:_identify(weights/tensorrt) by extensions ['colcon_meta']
+[1.809s] Level 1:colcon.colcon_core.package_identification:_identify(weights/tensorrt) by extension 'colcon_meta'
+[1.810s] Level 1:colcon.colcon_core.package_identification:_identify(weights/tensorrt) by extensions ['ros']
+[1.810s] Level 1:colcon.colcon_core.package_identification:_identify(weights/tensorrt) by extension 'ros'
+[1.810s] Level 1:colcon.colcon_core.package_identification:_identify(weights/tensorrt) by extensions ['cmake', 'python']
+[1.811s] Level 1:colcon.colcon_core.package_identification:_identify(weights/tensorrt) by extension 'cmake'
+[1.811s] Level 1:colcon.colcon_core.package_identification:_identify(weights/tensorrt) by extension 'python'
+[1.811s] Level 1:colcon.colcon_core.package_identification:_identify(weights/tensorrt) by extensions ['python_setup_py']
+[1.811s] Level 1:colcon.colcon_core.package_identification:_identify(weights/tensorrt) by extension 'python_setup_py'
+[1.812s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) using defaults
+[1.812s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) discover
+[1.812s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) using defaults
+[1.813s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) discover
+[1.813s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) using defaults
+[1.931s] Level 5:colcon.colcon_core.verb:set package 'eclipse_pkg_msgs' build argument 'cmake_args' from command line to 'None'
+[1.931s] Level 5:colcon.colcon_core.verb:set package 'eclipse_pkg_msgs' build argument 'cmake_target' from command line to 'None'
+[1.932s] Level 5:colcon.colcon_core.verb:set package 'eclipse_pkg_msgs' build argument 'cmake_target_skip_unavailable' from command line to 'False'
+[1.932s] Level 5:colcon.colcon_core.verb:set package 'eclipse_pkg_msgs' build argument 'cmake_clean_cache' from command line to 'False'
+[1.932s] Level 5:colcon.colcon_core.verb:set package 'eclipse_pkg_msgs' build argument 'cmake_clean_first' from command line to 'False'
+[1.932s] Level 5:colcon.colcon_core.verb:set package 'eclipse_pkg_msgs' build argument 'cmake_force_configure' from command line to 'False'
+[1.933s] Level 5:colcon.colcon_core.verb:set package 'eclipse_pkg_msgs' build argument 'ament_cmake_args' from command line to 'None'
+[1.933s] Level 5:colcon.colcon_core.verb:set package 'eclipse_pkg_msgs' build argument 'catkin_cmake_args' from command line to 'None'
+[1.933s] Level 5:colcon.colcon_core.verb:set package 'eclipse_pkg_msgs' build argument 'catkin_skip_building_tests' from command line to 'False'
+[1.933s] DEBUG:colcon.colcon_core.verb:Building package 'eclipse_pkg_msgs' with the following arguments: {'ament_cmake_args': None, 'build_base': '/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg_msgs', 'catkin_cmake_args': None, 'catkin_skip_building_tests': False, 'cmake_args': None, 'cmake_clean_cache': False, 'cmake_clean_first': False, 'cmake_force_configure': False, 'cmake_target': None, 'cmake_target_skip_unavailable': False, 'install_base': '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs', 'merge_install': False, 'path': '/workspaces/eclipse-test-2/src/eclipse_pkg_msgs', 'symlink_install': True, 'test_result_base': None}
+[1.935s] Level 5:colcon.colcon_core.verb:set package 'eclipse_pkg' build argument 'cmake_args' from command line to 'None'
+[1.936s] Level 5:colcon.colcon_core.verb:set package 'eclipse_pkg' build argument 'cmake_target' from command line to 'None'
+[1.936s] Level 5:colcon.colcon_core.verb:set package 'eclipse_pkg' build argument 'cmake_target_skip_unavailable' from command line to 'False'
+[1.936s] Level 5:colcon.colcon_core.verb:set package 'eclipse_pkg' build argument 'cmake_clean_cache' from command line to 'False'
+[1.936s] Level 5:colcon.colcon_core.verb:set package 'eclipse_pkg' build argument 'cmake_clean_first' from command line to 'False'
+[1.936s] Level 5:colcon.colcon_core.verb:set package 'eclipse_pkg' build argument 'cmake_force_configure' from command line to 'False'
+[1.937s] Level 5:colcon.colcon_core.verb:set package 'eclipse_pkg' build argument 'ament_cmake_args' from command line to 'None'
+[1.937s] Level 5:colcon.colcon_core.verb:set package 'eclipse_pkg' build argument 'catkin_cmake_args' from command line to 'None'
+[1.937s] Level 5:colcon.colcon_core.verb:set package 'eclipse_pkg' build argument 'catkin_skip_building_tests' from command line to 'False'
+[1.937s] DEBUG:colcon.colcon_core.verb:Building package 'eclipse_pkg' with the following arguments: {'ament_cmake_args': None, 'build_base': '/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg', 'catkin_cmake_args': None, 'catkin_skip_building_tests': False, 'cmake_args': None, 'cmake_clean_cache': False, 'cmake_clean_first': False, 'cmake_force_configure': False, 'cmake_target': None, 'cmake_target_skip_unavailable': False, 'install_base': '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg', 'merge_install': False, 'path': '/workspaces/eclipse-test-2/src/eclipse_pkg', 'symlink_install': True, 'test_result_base': None}
+[1.938s] INFO:colcon.colcon_core.executor:Executing jobs using 'parallel' executor
+[1.943s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:run_until_complete
+[1.945s] INFO:colcon.colcon_ros.task.ament_cmake.build:Building ROS package in '/workspaces/eclipse-test-2/src/eclipse_pkg_msgs' with build type 'ament_cmake'
+[1.946s] INFO:colcon.colcon_cmake.task.cmake.build:Building CMake package in '/workspaces/eclipse-test-2/src/eclipse_pkg_msgs'
+[1.961s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_core.shell.bat': Not used on non-Windows systems
+[1.961s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[1.962s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[2.025s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg_msgs': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/workspaces/eclipse-test-2/install/eclipse_pkg:/opt/ros/humble /usr/bin/cmake /workspaces/eclipse-test-2/src/eclipse_pkg_msgs -DAMENT_CMAKE_SYMLINK_INSTALL=1 -DCMAKE_INSTALL_PREFIX=/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs
+[12.410s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg_msgs' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/workspaces/eclipse-test-2/install/eclipse_pkg:/opt/ros/humble /usr/bin/cmake /workspaces/eclipse-test-2/src/eclipse_pkg_msgs -DAMENT_CMAKE_SYMLINK_INSTALL=1 -DCMAKE_INSTALL_PREFIX=/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs
+[12.417s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg_msgs': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/workspaces/eclipse-test-2/install/eclipse_pkg:/opt/ros/humble /usr/bin/cmake --build /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg_msgs -- -j6 -l6
+[24.756s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg_msgs' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/workspaces/eclipse-test-2/install/eclipse_pkg:/opt/ros/humble /usr/bin/cmake --build /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg_msgs -- -j6 -l6
+[24.825s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg_msgs': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/workspaces/eclipse-test-2/install/eclipse_pkg:/opt/ros/humble /usr/bin/cmake --install /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg_msgs
+[29.641s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(eclipse_pkg_msgs)
+[29.643s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg_msgs' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/workspaces/eclipse-test-2/install/eclipse_pkg:/opt/ros/humble /usr/bin/cmake --install /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg_msgs
+[29.661s] Level 1:colcon.colcon_core.environment:checking '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs' for CMake module files
+[29.667s] Level 1:colcon.colcon_core.environment:checking '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs' for CMake config files
+[29.671s] Level 1:colcon.colcon_core.shell:create_environment_hook('eclipse_pkg_msgs', 'cmake_prefix_path')
+[29.672s] INFO:colcon.colcon_core.shell:Creating environment hook '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/hook/cmake_prefix_path.ps1'
+[29.675s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/hook/cmake_prefix_path.dsv'
+[29.678s] INFO:colcon.colcon_core.shell:Creating environment hook '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/hook/cmake_prefix_path.sh'
+[29.682s] Level 1:colcon.colcon_core.environment:checking '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/lib'
+[29.683s] Level 1:colcon.colcon_core.shell:create_environment_hook('eclipse_pkg_msgs', 'ld_library_path_lib')
+[29.684s] INFO:colcon.colcon_core.shell:Creating environment hook '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/hook/ld_library_path_lib.ps1'
+[29.687s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/hook/ld_library_path_lib.dsv'
+[29.689s] INFO:colcon.colcon_core.shell:Creating environment hook '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/hook/ld_library_path_lib.sh'
+[29.691s] Level 1:colcon.colcon_core.environment:checking '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/bin'
+[29.691s] Level 1:colcon.colcon_core.environment:checking '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/lib/pkgconfig/eclipse_pkg_msgs.pc'
+[29.706s] Level 1:colcon.colcon_core.environment:checking '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/lib/python3.10/site-packages'
+[29.708s] Level 1:colcon.colcon_core.environment:checking '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/bin'
+[29.710s] INFO:colcon.colcon_core.shell:Creating package script '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/package.ps1'
+[29.717s] INFO:colcon.colcon_core.shell:Creating package descriptor '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/package.dsv'
+[29.720s] INFO:colcon.colcon_core.shell:Creating package script '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/package.sh'
+[29.724s] INFO:colcon.colcon_core.shell:Creating package script '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/package.bash'
+[29.728s] INFO:colcon.colcon_core.shell:Creating package script '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/package.zsh'
+[29.731s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/colcon-core/packages/eclipse_pkg_msgs)
+[29.735s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(eclipse_pkg_msgs)
+[29.736s] Level 1:colcon.colcon_core.environment:checking '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs' for CMake module files
+[29.742s] Level 1:colcon.colcon_core.environment:checking '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs' for CMake config files
+[29.746s] Level 1:colcon.colcon_core.shell:create_environment_hook('eclipse_pkg_msgs', 'cmake_prefix_path')
+[29.747s] INFO:colcon.colcon_core.shell:Creating environment hook '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/hook/cmake_prefix_path.ps1'
+[29.750s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/hook/cmake_prefix_path.dsv'
+[29.752s] INFO:colcon.colcon_core.shell:Creating environment hook '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/hook/cmake_prefix_path.sh'
+[29.755s] Level 1:colcon.colcon_core.environment:checking '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/lib'
+[29.755s] Level 1:colcon.colcon_core.shell:create_environment_hook('eclipse_pkg_msgs', 'ld_library_path_lib')
+[29.756s] INFO:colcon.colcon_core.shell:Creating environment hook '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/hook/ld_library_path_lib.ps1'
+[29.759s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/hook/ld_library_path_lib.dsv'
+[29.761s] INFO:colcon.colcon_core.shell:Creating environment hook '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/hook/ld_library_path_lib.sh'
+[29.764s] Level 1:colcon.colcon_core.environment:checking '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/bin'
+[29.764s] Level 1:colcon.colcon_core.environment:checking '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/lib/pkgconfig/eclipse_pkg_msgs.pc'
+[29.765s] Level 1:colcon.colcon_core.environment:checking '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/lib/python3.10/site-packages'
+[29.767s] Level 1:colcon.colcon_core.environment:checking '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/bin'
+[29.769s] INFO:colcon.colcon_core.shell:Creating package script '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/package.ps1'
+[29.773s] INFO:colcon.colcon_core.shell:Creating package descriptor '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/package.dsv'
+[29.776s] INFO:colcon.colcon_core.shell:Creating package script '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/package.sh'
+[29.779s] INFO:colcon.colcon_core.shell:Creating package script '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/package.bash'
+[29.782s] INFO:colcon.colcon_core.shell:Creating package script '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/package.zsh'
+[29.784s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/colcon-core/packages/eclipse_pkg_msgs)
+[29.786s] INFO:colcon.colcon_ros.task.ament_python.build:Building ROS package in '/workspaces/eclipse-test-2/src/eclipse_pkg' with build type 'ament_python'
+[29.788s] Level 1:colcon.colcon_core.shell:create_environment_hook('eclipse_pkg', 'ament_prefix_path')
+[29.789s] INFO:colcon.colcon_core.shell:Creating environment hook '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/hook/ament_prefix_path.ps1'
+[29.794s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/hook/ament_prefix_path.dsv'
+[29.796s] INFO:colcon.colcon_core.shell:Creating environment hook '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/hook/ament_prefix_path.sh'
+[29.799s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[29.799s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[31.219s] INFO:colcon.colcon_core.task.python.build:Building Python package in '/workspaces/eclipse-test-2/src/eclipse_pkg'
+[31.221s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[31.221s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[33.092s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg': AMENT_PREFIX_PATH=/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs:${CMAKE_PREFIX_PATH} LD_LIBRARY_PATH=/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/lib:${LD_LIBRARY_PATH} PYTHONPATH=/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/python3.10/site-packages:/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/build --no-deps symlink_data
+[35.411s] Level 1:colcon.colcon_core.shell:create_environment_hook('eclipse_pkg', 'pythonpath_develop')
+[35.413s] INFO:colcon.colcon_core.shell:Creating environment hook '/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/share/eclipse_pkg/hook/pythonpath_develop.ps1'
+[35.415s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg' returned '0': AMENT_PREFIX_PATH=/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs:${CMAKE_PREFIX_PATH} LD_LIBRARY_PATH=/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/lib:${LD_LIBRARY_PATH} PYTHONPATH=/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/python3.10/site-packages:/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/build --no-deps symlink_data
+[35.418s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/share/eclipse_pkg/hook/pythonpath_develop.dsv'
+[35.420s] INFO:colcon.colcon_core.shell:Creating environment hook '/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/share/eclipse_pkg/hook/pythonpath_develop.sh'
+[35.423s] Level 1:colcon.colcon_core.environment:checking '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg' for CMake module files
+[35.427s] Level 1:colcon.colcon_core.environment:checking '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg' for CMake config files
+[35.432s] Level 1:colcon.colcon_core.environment:checking '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib'
+[35.433s] Level 1:colcon.colcon_core.environment:checking '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/bin'
+[35.433s] Level 1:colcon.colcon_core.environment:checking '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/pkgconfig/eclipse_pkg.pc'
+[35.434s] Level 1:colcon.colcon_core.environment:checking '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/python3.10/site-packages'
+[35.434s] Level 1:colcon.colcon_core.shell:create_environment_hook('eclipse_pkg', 'pythonpath')
+[35.436s] INFO:colcon.colcon_core.shell:Creating environment hook '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/hook/pythonpath.ps1'
+[35.438s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/hook/pythonpath.dsv'
+[35.440s] INFO:colcon.colcon_core.shell:Creating environment hook '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/hook/pythonpath.sh'
+[35.443s] Level 1:colcon.colcon_core.environment:checking '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/bin'
+[35.444s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(eclipse_pkg)
+[35.445s] INFO:colcon.colcon_core.shell:Creating package script '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/package.ps1'
+[35.449s] INFO:colcon.colcon_core.shell:Creating package descriptor '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/package.dsv'
+[35.452s] INFO:colcon.colcon_core.shell:Creating package script '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/package.sh'
+[35.455s] INFO:colcon.colcon_core.shell:Creating package script '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/package.bash'
+[35.457s] INFO:colcon.colcon_core.shell:Creating package script '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/package.zsh'
+[35.459s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/colcon-core/packages/eclipse_pkg)
+[35.461s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:closing loop
+[35.462s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:loop closed
+[35.462s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:run_until_complete finished with '0'
+[35.463s] DEBUG:colcon.colcon_core.event_reactor:joining thread
+[35.498s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_notification.desktop_notification.notify_send': Could not find 'notify-send'
+[35.498s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_notification.desktop_notification.terminal_notifier': Not used on non-Darwin systems
+[35.499s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_notification.desktop_notification.win32': Not used on non-Windows systems
+[35.499s] INFO:colcon.colcon_notification.desktop_notification:Sending desktop notification using 'notify2'
+[35.499s] DEBUG:colcon.colcon_notification.desktop_notification.notify2:Failed to initialize notify2: org.freedesktop.DBus.Error.NotSupported: Unable to autolaunch a dbus-daemon without a $DISPLAY for X11
+[35.500s] DEBUG:colcon.colcon_core.event_reactor:joined thread
+[35.501s] INFO:colcon.colcon_core.shell:Creating prefix script '/workspaces/eclipse-test-2/install_verify_20260804/local_setup.ps1'
+[35.506s] INFO:colcon.colcon_core.shell:Creating prefix util module '/workspaces/eclipse-test-2/install_verify_20260804/_local_setup_util_ps1.py'
+[35.516s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/workspaces/eclipse-test-2/install_verify_20260804/setup.ps1'
+[35.523s] INFO:colcon.colcon_core.shell:Creating prefix script '/workspaces/eclipse-test-2/install_verify_20260804/local_setup.sh'
+[35.526s] INFO:colcon.colcon_core.shell:Creating prefix util module '/workspaces/eclipse-test-2/install_verify_20260804/_local_setup_util_sh.py'
+[35.530s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/workspaces/eclipse-test-2/install_verify_20260804/setup.sh'
+[35.536s] INFO:colcon.colcon_core.shell:Creating prefix script '/workspaces/eclipse-test-2/install_verify_20260804/local_setup.bash'
+[35.538s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/workspaces/eclipse-test-2/install_verify_20260804/setup.bash'
+[35.544s] INFO:colcon.colcon_core.shell:Creating prefix script '/workspaces/eclipse-test-2/install_verify_20260804/local_setup.zsh'
+[35.547s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/workspaces/eclipse-test-2/install_verify_20260804/setup.zsh'

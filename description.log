@@ -1,0 +1,9 @@
+ENABLE_YOLO_TRT=false (description only)
+workspace: /home/tars/eclipse-test-2
+image: eclipse-test-2:humble
+container: eclipse_test2_description_live
+ROS_DOMAIN_ID: 27
+enable_front_camera: false
+front_camera_device: /dev/video4
+launch_file: description.launch.py
+237076cb8dac3ab2affaf89365cd88091405e46105c47a7528f068a619a2912d

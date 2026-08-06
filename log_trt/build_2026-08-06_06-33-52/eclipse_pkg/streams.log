@@ -1,0 +1,31 @@
+[3.398s] Invoking command in '/workspaces/eclipse-test-2/build_trt/eclipse_pkg': AMENT_PREFIX_PATH=/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs:${CMAKE_PREFIX_PATH} LD_LIBRARY_PATH=/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs/lib:${LD_LIBRARY_PATH} PYTHONPATH=/workspaces/eclipse-test-2/build_trt/eclipse_pkg/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages:/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build --no-deps symlink_data
+[4.833s] running develop
+[5.573s] running egg_info
+[5.574s] writing eclipse_pkg.egg-info/PKG-INFO
+[5.575s] writing dependency_links to eclipse_pkg.egg-info/dependency_links.txt
+[5.576s] writing entry points to eclipse_pkg.egg-info/entry_points.txt
+[5.578s] writing requirements to eclipse_pkg.egg-info/requires.txt
+[5.578s] writing top-level names to eclipse_pkg.egg-info/top_level.txt
+[5.591s] reading manifest file 'eclipse_pkg.egg-info/SOURCES.txt'
+[5.601s] writing manifest file 'eclipse_pkg.egg-info/SOURCES.txt'
+[5.609s] running build_ext
+[5.610s] Creating /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse-pkg.egg-link (link to .)
+[5.617s] Installing cmd_vel_router script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg
+[5.618s] Installing eclipse_ai_controller script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg
+[5.619s] Installing eclipse_test_controller script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg
+[5.620s] Installing gamepad_drive script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg
+[5.621s] Installing gps_node script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg
+[5.621s] Installing gps_patrol_commander script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg
+[5.623s] Installing gps_pose_covariance_odom script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg
+[5.624s] Installing gps_velocity_odom script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg
+[5.625s] Installing gps_waypoint_commander script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg
+[5.626s] Installing iahrs script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg
+[5.627s] Installing person_park_node script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg
+[5.628s] Installing probe_sensor script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg
+[5.629s] Installing yolo_3d_node script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg
+[5.630s] Installing yolo_detect_node script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg
+[5.631s] 
+[5.632s] Installed /workspaces/eclipse-test-2/build_trt/eclipse_pkg
+[5.632s] running symlink_data
+[5.639s] symbolically linking /workspaces/eclipse-test-2/build_trt/eclipse_pkg/config/probe_sensor.yaml -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/share/eclipse_pkg/config
+[5.746s] Invoked command in '/workspaces/eclipse-test-2/build_trt/eclipse_pkg' returned '0': AMENT_PREFIX_PATH=/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs:${CMAKE_PREFIX_PATH} LD_LIBRARY_PATH=/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs/lib:${LD_LIBRARY_PATH} PYTHONPATH=/workspaces/eclipse-test-2/build_trt/eclipse_pkg/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages:/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build --no-deps symlink_data

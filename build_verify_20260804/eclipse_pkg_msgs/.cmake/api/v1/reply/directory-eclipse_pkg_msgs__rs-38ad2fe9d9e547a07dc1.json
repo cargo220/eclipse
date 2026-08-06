@@ -1,0 +1,14 @@
+{
+	"backtraceGraph" : 
+	{
+		"commands" : [],
+		"files" : [],
+		"nodes" : []
+	},
+	"installers" : [],
+	"paths" : 
+	{
+		"build" : "eclipse_pkg_msgs__rs",
+		"source" : "/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg_msgs/eclipse_pkg_msgs__rs"
+	}
+}

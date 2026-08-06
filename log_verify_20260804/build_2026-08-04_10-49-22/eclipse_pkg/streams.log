@@ -1,0 +1,48 @@
+[3.299s] Invoking command in '/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg': AMENT_PREFIX_PATH=/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs:${CMAKE_PREFIX_PATH} LD_LIBRARY_PATH=/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/lib:${LD_LIBRARY_PATH} PYTHONPATH=/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/python3.10/site-packages:/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/build --no-deps symlink_data
+[4.728s] running develop
+[5.464s] running egg_info
+[5.465s] creating eclipse_pkg.egg-info
+[5.466s] writing eclipse_pkg.egg-info/PKG-INFO
+[5.467s] writing dependency_links to eclipse_pkg.egg-info/dependency_links.txt
+[5.468s] writing entry points to eclipse_pkg.egg-info/entry_points.txt
+[5.470s] writing requirements to eclipse_pkg.egg-info/requires.txt
+[5.470s] writing top-level names to eclipse_pkg.egg-info/top_level.txt
+[5.471s] writing manifest file 'eclipse_pkg.egg-info/SOURCES.txt'
+[5.481s] reading manifest file 'eclipse_pkg.egg-info/SOURCES.txt'
+[5.486s] writing manifest file 'eclipse_pkg.egg-info/SOURCES.txt'
+[5.494s] running build_ext
+[5.495s] Creating /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/python3.10/site-packages/eclipse-pkg.egg-link (link to .)
+[5.500s] Installing eclipse_ai_controller script to /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/eclipse_pkg
+[5.501s] Installing eclipse_test_controller script to /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/eclipse_pkg
+[5.503s] Installing gamepad_drive script to /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/eclipse_pkg
+[5.504s] Installing gps_node script to /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/eclipse_pkg
+[5.505s] Installing gps_patrol_commander script to /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/eclipse_pkg
+[5.506s] Installing gps_pose_covariance_odom script to /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/eclipse_pkg
+[5.508s] Installing gps_velocity_odom script to /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/eclipse_pkg
+[5.509s] Installing gps_waypoint_commander script to /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/eclipse_pkg
+[5.510s] Installing iahrs script to /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/eclipse_pkg
+[5.511s] Installing person_park_node script to /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/eclipse_pkg
+[5.512s] Installing probe_sensor script to /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/eclipse_pkg
+[5.513s] Installing yolo_3d_node script to /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/eclipse_pkg
+[5.514s] Installing yolo_detect_node script to /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/eclipse_pkg
+[5.515s] 
+[5.517s] Installed /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg
+[5.518s] running symlink_data
+[5.519s] creating /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/ament_index
+[5.520s] creating /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/ament_index/resource_index
+[5.521s] creating /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/ament_index/resource_index/packages
+[5.522s] symbolically linking /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/resource/eclipse_pkg -> /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/ament_index/resource_index/packages
+[5.522s] symbolically linking /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/package.xml -> /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg
+[5.523s] creating /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/launch
+[5.523s] symbolically linking /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/launch/realsense_d435.launch.py -> /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/launch
+[5.524s] symbolically linking /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/launch/description_ai.launch.py -> /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/launch
+[5.524s] symbolically linking /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/launch/description.launch.py -> /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/launch
+[5.525s] symbolically linking /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/launch/tars_autonomy.launch.py -> /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/launch
+[5.526s] symbolically linking /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/launch/yolo_detect.launch.py -> /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/launch
+[5.526s] creating /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/urdf
+[5.526s] symbolically linking /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/urdf/robot.urdf -> /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/urdf
+[5.527s] creating /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/config
+[5.528s] symbolically linking /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/config/nav2_params_mudflat.yaml -> /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/config
+[5.528s] symbolically linking /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/config/ekf.yaml -> /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/config
+[5.529s] symbolically linking /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/config/navsat_transform_node.yaml -> /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/config
+[5.622s] Invoked command in '/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg' returned '0': AMENT_PREFIX_PATH=/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs:${CMAKE_PREFIX_PATH} LD_LIBRARY_PATH=/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/lib:${LD_LIBRARY_PATH} PYTHONPATH=/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/python3.10/site-packages:/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/build --no-deps symlink_data

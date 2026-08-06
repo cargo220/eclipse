@@ -1,0 +1,1 @@
+/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/msg/detail/present_current__rosidl_typesupport_fastrtps_c.h

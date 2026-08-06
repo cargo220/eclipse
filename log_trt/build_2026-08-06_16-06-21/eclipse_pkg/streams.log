@@ -1,0 +1,131 @@
+[4.322s] Invoking command in '/workspaces/eclipse-test-2/build_trt/eclipse_pkg': AMENT_PREFIX_PATH=/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs LD_LIBRARY_PATH=/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs/lib:${LD_LIBRARY_PATH} PYTHONPATH=/workspaces/eclipse-test-2/build_trt/eclipse_pkg/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages:/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --uninstall --editable --build-directory /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build
+[6.096s] running develop
+[6.961s] Removing /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse-pkg.egg-link (link to .)
+[7.090s] Invoked command in '/workspaces/eclipse-test-2/build_trt/eclipse_pkg' returned '0': AMENT_PREFIX_PATH=/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs LD_LIBRARY_PATH=/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs/lib:${LD_LIBRARY_PATH} PYTHONPATH=/workspaces/eclipse-test-2/build_trt/eclipse_pkg/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages:/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --uninstall --editable --build-directory /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build
+[7.095s] Invoking command in '/workspaces/eclipse-test-2/src/eclipse_pkg': AMENT_PREFIX_PATH=/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs LD_LIBRARY_PATH=/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs/lib:${LD_LIBRARY_PATH} PYTHONPATH=/workspaces/eclipse-test-2/build_trt/eclipse_pkg/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages:/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build_trt/eclipse_pkg build --build-base /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build install --record /workspaces/eclipse-test-2/build_trt/eclipse_pkg/install.log --single-version-externally-managed install_data --force
+[8.793s] running egg_info
+[8.799s] writing ../../build_trt/eclipse_pkg/eclipse_pkg.egg-info/PKG-INFO
+[8.801s] writing dependency_links to ../../build_trt/eclipse_pkg/eclipse_pkg.egg-info/dependency_links.txt
+[8.805s] writing entry points to ../../build_trt/eclipse_pkg/eclipse_pkg.egg-info/entry_points.txt
+[8.805s] writing requirements to ../../build_trt/eclipse_pkg/eclipse_pkg.egg-info/requires.txt
+[8.806s] writing top-level names to ../../build_trt/eclipse_pkg/eclipse_pkg.egg-info/top_level.txt
+[8.823s] reading manifest file '../../build_trt/eclipse_pkg/eclipse_pkg.egg-info/SOURCES.txt'
+[8.836s] writing manifest file '../../build_trt/eclipse_pkg/eclipse_pkg.egg-info/SOURCES.txt'
+[8.839s] running build
+[8.844s] running build_py
+[8.846s] creating /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build
+[8.849s] creating /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib
+[8.852s] creating /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg
+[8.852s] copying eclipse_pkg/iahrs.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg
+[8.853s] copying eclipse_pkg/eclipse_ai_config.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg
+[8.854s] copying eclipse_pkg/drive_control.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg
+[8.854s] copying eclipse_pkg/current_covariance.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg
+[8.856s] copying eclipse_pkg/gps_waypoint_commander.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg
+[8.858s] copying eclipse_pkg/__init__.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg
+[8.861s] copying eclipse_pkg/gps_pose_covariance_odom.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg
+[8.862s] copying eclipse_pkg/person_park_logic.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg
+[8.863s] copying eclipse_pkg/wheel_odometry.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg
+[8.865s] copying eclipse_pkg/gps_patrol_commander.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg
+[8.867s] copying eclipse_pkg/gamepad_drive.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg
+[8.868s] copying eclipse_pkg/GPS_node.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg
+[8.870s] copying eclipse_pkg/cmd_vel_router.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg
+[8.872s] copying eclipse_pkg/height_recovery_fsm.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg
+[8.875s] copying eclipse_pkg/yolo_detect_node.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg
+[8.883s] copying eclipse_pkg/eclipse_test_controller.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg
+[8.885s] copying eclipse_pkg/person_park_node.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg
+[8.889s] copying eclipse_pkg/yolo_3d_node.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg
+[8.892s] copying eclipse_pkg/cmd_vel_logic.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg
+[8.893s] copying eclipse_pkg/ai_dataset_logger.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg
+[8.893s] copying eclipse_pkg/probe_sensor.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg
+[8.894s] copying eclipse_pkg/eclipse_ai_controller.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg
+[8.896s] copying eclipse_pkg/eclipse_test_config.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg
+[8.897s] copying eclipse_pkg/heading_hold.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg
+[8.900s] copying eclipse_pkg/height_table.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg
+[8.910s] copying eclipse_pkg/gps_velocity_odom.py -> /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg
+[8.912s] running install
+[8.917s] running install_lib
+[8.924s] creating /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg
+[8.928s] copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/iahrs.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg
+[8.931s] copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/eclipse_ai_config.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg
+[8.932s] copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/drive_control.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg
+[8.934s] copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/current_covariance.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg
+[8.935s] copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/gps_waypoint_commander.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg
+[8.938s] copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/__init__.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg
+[8.942s] copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/gps_pose_covariance_odom.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg
+[8.944s] copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/person_park_logic.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg
+[8.945s] copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/wheel_odometry.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg
+[8.947s] copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/gps_patrol_commander.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg
+[8.950s] copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/gamepad_drive.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg
+[8.955s] copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/GPS_node.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg
+[8.958s] copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/cmd_vel_router.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg
+[8.960s] copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/height_recovery_fsm.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg
+[8.961s] copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/yolo_detect_node.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg
+[8.962s] copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/eclipse_test_controller.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg
+[8.963s] copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/person_park_node.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg
+[8.964s] copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/yolo_3d_node.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg
+[8.965s] copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/cmd_vel_logic.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg
+[8.966s] copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/ai_dataset_logger.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg
+[8.967s] copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/probe_sensor.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg
+[8.968s] copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/eclipse_ai_controller.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg
+[8.969s] copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/eclipse_test_config.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg
+[8.976s] copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/heading_hold.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg
+[8.977s] copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/height_table.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg
+[8.979s] copying /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build/lib/eclipse_pkg/gps_velocity_odom.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg
+[8.981s] byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/iahrs.py to iahrs.cpython-310.pyc
+[8.993s] byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/eclipse_ai_config.py to eclipse_ai_config.cpython-310.pyc
+[8.994s] byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/drive_control.py to drive_control.cpython-310.pyc
+[8.995s] byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/current_covariance.py to current_covariance.cpython-310.pyc
+[8.997s] byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/gps_waypoint_commander.py to gps_waypoint_commander.cpython-310.pyc
+[9.003s] byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/__init__.py to __init__.cpython-310.pyc
+[9.005s] byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/gps_pose_covariance_odom.py to gps_pose_covariance_odom.cpython-310.pyc
+[9.009s] byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/person_park_logic.py to person_park_logic.cpython-310.pyc
+[9.022s] byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/wheel_odometry.py to wheel_odometry.cpython-310.pyc
+[9.025s] byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/gps_patrol_commander.py to gps_patrol_commander.cpython-310.pyc
+[9.041s] byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/gamepad_drive.py to gamepad_drive.cpython-310.pyc
+[9.059s] byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/GPS_node.py to GPS_node.cpython-310.pyc
+[9.095s] byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/cmd_vel_router.py to cmd_vel_router.cpython-310.pyc
+[9.106s] byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/height_recovery_fsm.py to height_recovery_fsm.cpython-310.pyc
+[9.114s] byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/yolo_detect_node.py to yolo_detect_node.cpython-310.pyc
+[9.148s] byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/eclipse_test_controller.py to eclipse_test_controller.cpython-310.pyc
+[9.222s] byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/person_park_node.py to person_park_node.cpython-310.pyc
+[9.236s] byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/yolo_3d_node.py to yolo_3d_node.cpython-310.pyc
+[9.255s] byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/cmd_vel_logic.py to cmd_vel_logic.cpython-310.pyc
+[9.259s] byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/ai_dataset_logger.py to ai_dataset_logger.cpython-310.pyc
+[9.271s] byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/probe_sensor.py to probe_sensor.cpython-310.pyc
+[9.286s] byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/eclipse_ai_controller.py to eclipse_ai_controller.cpython-310.pyc
+[9.298s] byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/eclipse_test_config.py to eclipse_test_config.cpython-310.pyc
+[9.304s] byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/heading_hold.py to heading_hold.cpython-310.pyc
+[9.308s] byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/height_table.py to height_table.cpython-310.pyc
+[9.311s] byte-compiling /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg/gps_velocity_odom.py to gps_velocity_odom.cpython-310.pyc
+[9.322s] running install_data
+[9.327s] copying resource/eclipse_pkg -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/share/ament_index/resource_index/packages
+[9.328s] copying package.xml -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/share/eclipse_pkg
+[9.329s] copying launch/realsense_d435.launch.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/share/eclipse_pkg/launch
+[9.329s] copying launch/description_ai.launch.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/share/eclipse_pkg/launch
+[9.332s] copying launch/description.launch.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/share/eclipse_pkg/launch
+[9.336s] copying launch/tars_autonomy.launch.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/share/eclipse_pkg/launch
+[9.337s] copying launch/yolo_detect.launch.py -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/share/eclipse_pkg/launch
+[9.342s] copying urdf/robot.urdf -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/share/eclipse_pkg/urdf
+[9.344s] copying config/nav2_params_mudflat.yaml -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/share/eclipse_pkg/config
+[9.346s] copying config/probe_sensor.yaml -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/share/eclipse_pkg/config
+[9.348s] copying config/ekf.yaml -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/share/eclipse_pkg/config
+[9.350s] copying config/navsat_transform_node.yaml -> /workspaces/eclipse-test-2/install_trt/eclipse_pkg/share/eclipse_pkg/config
+[9.353s] running install_egg_info
+[9.366s] Copying ../../build_trt/eclipse_pkg/eclipse_pkg.egg-info to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages/eclipse_pkg-0.0.0-py3.10.egg-info
+[9.378s] running install_scripts
+[9.529s] Installing cmd_vel_router script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg
+[9.532s] Installing eclipse_ai_controller script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg
+[9.534s] Installing eclipse_test_controller script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg
+[9.535s] Installing gamepad_drive script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg
+[9.536s] Installing gps_node script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg
+[9.537s] Installing gps_patrol_commander script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg
+[9.538s] Installing gps_pose_covariance_odom script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg
+[9.541s] Installing gps_velocity_odom script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg
+[9.543s] Installing gps_waypoint_commander script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg
+[9.545s] Installing iahrs script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg
+[9.547s] Installing person_park_node script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg
+[9.549s] Installing probe_sensor script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg
+[9.554s] Installing yolo_3d_node script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg
+[9.555s] Installing yolo_detect_node script to /workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/eclipse_pkg
+[9.559s] writing list of installed files to '/workspaces/eclipse-test-2/build_trt/eclipse_pkg/install.log'
+[9.683s] Invoked command in '/workspaces/eclipse-test-2/src/eclipse_pkg' returned '0': AMENT_PREFIX_PATH=/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs LD_LIBRARY_PATH=/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs/lib:${LD_LIBRARY_PATH} PYTHONPATH=/workspaces/eclipse-test-2/build_trt/eclipse_pkg/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/workspaces/eclipse-test-2/install_trt/eclipse_pkg/lib/python3.10/site-packages:/workspaces/eclipse-test-2/install_trt/eclipse_pkg_msgs/local/lib/python3.10/dist-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build_trt/eclipse_pkg build --build-base /workspaces/eclipse-test-2/build_trt/eclipse_pkg/build install --record /workspaces/eclipse-test-2/build_trt/eclipse_pkg/install.log --single-version-externally-managed install_data --force

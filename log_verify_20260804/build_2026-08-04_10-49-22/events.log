@@ -1,0 +1,601 @@
+[0.000000] (-) TimerEvent: {}
+[0.001455] (eclipse_pkg_msgs) JobQueued: {'identifier': 'eclipse_pkg_msgs', 'dependencies': OrderedDict()}
+[0.002236] (eclipse_pkg) JobQueued: {'identifier': 'eclipse_pkg', 'dependencies': OrderedDict([('eclipse_pkg_msgs', '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs')])}
+[0.003078] (eclipse_pkg_msgs) JobStarted: {'identifier': 'eclipse_pkg_msgs'}
+[0.068247] (eclipse_pkg_msgs) JobProgress: {'identifier': 'eclipse_pkg_msgs', 'progress': 'cmake'}
+[0.071608] (eclipse_pkg_msgs) Command: {'cmd': ['/usr/bin/cmake', '/workspaces/eclipse-test-2/src/eclipse_pkg_msgs', '-DAMENT_CMAKE_SYMLINK_INSTALL=1', '-DCMAKE_INSTALL_PREFIX=/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs'], 'cwd': '/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg_msgs', 'env': OrderedDict([('HOSTNAME', 'XavierNX'), ('SHLVL', '0'), ('LD_LIBRARY_PATH', '/workspaces/eclipse-test-2/install/eclipse_pkg_msgs/lib:/opt/ros/humble/opt/rviz_ogre_vendor/lib:/opt/ros/humble/lib/aarch64-linux-gnu:/opt/ros/humble/lib'), ('HOME', '/root'), ('OLDPWD', '/workspaces/eclipse-v2'), ('ROS_PYTHON_VERSION', '3'), ('COLCON_PREFIX_PATH', '/workspaces/eclipse-test-2/install'), ('ROS_DISTRO', 'humble'), ('_', '/usr/bin/colcon'), ('ROS_VERSION', '2'), ('ENABLE_FOXGLOVE', 'true'), ('ROS_LOCALHOST_ONLY', '0'), ('PATH', '/opt/ros/humble/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'), ('LANG', 'C.UTF-8'), ('ROS_DOMAIN_ID', '27'), ('AMENT_PREFIX_PATH', '/workspaces/eclipse-test-2/install/eclipse_pkg:/workspaces/eclipse-test-2/install/eclipse_pkg_msgs:/opt/ros/humble'), ('DEBIAN_FRONTEND', 'noninteractive'), ('PWD', '/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg_msgs'), ('LC_ALL', 'C.UTF-8'), ('ENABLE_YOLO', 'false'), ('PYTHONPATH', '/workspaces/eclipse-test-2/build/eclipse_pkg:/workspaces/eclipse-test-2/install/eclipse_pkg/lib/python3.10/site-packages:/workspaces/eclipse-test-2/install/eclipse_pkg_msgs/local/lib/python3.10/dist-packages:/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages'), ('COLCON', '1'), ('CMAKE_PREFIX_PATH', '/workspaces/eclipse-test-2/install/eclipse_pkg_msgs:/workspaces/eclipse-test-2/install/eclipse_pkg:/opt/ros/humble')]), 'shell': False}
+[0.097297] (-) TimerEvent: {}
+[0.197796] (-) TimerEvent: {}
+[0.298354] (-) TimerEvent: {}
+[0.398882] (-) TimerEvent: {}
+[0.499421] (-) TimerEvent: {}
+[0.599061] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- The C compiler identification is GNU 11.4.0\n'}
+[0.600111] (-) TimerEvent: {}
+[0.700560] (-) TimerEvent: {}
+[0.801109] (-) TimerEvent: {}
+[0.901666] (-) TimerEvent: {}
+[1.002204] (-) TimerEvent: {}
+[1.102758] (-) TimerEvent: {}
+[1.175033] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- The CXX compiler identification is GNU 11.4.0\n'}
+[1.202941] (-) TimerEvent: {}
+[1.236682] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Detecting C compiler ABI info\n'}
+[1.303224] (-) TimerEvent: {}
+[1.403759] (-) TimerEvent: {}
+[1.504356] (-) TimerEvent: {}
+[1.604872] (-) TimerEvent: {}
+[1.705402] (-) TimerEvent: {}
+[1.805939] (-) TimerEvent: {}
+[1.815101] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Detecting C compiler ABI info - done\n'}
+[1.870883] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Check for working C compiler: /usr/bin/cc - skipped\n'}
+[1.873291] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Detecting C compile features\n'}
+[1.876723] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Detecting C compile features - done\n'}
+[1.901291] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Detecting CXX compiler ABI info\n'}
+[1.906024] (-) TimerEvent: {}
+[2.006448] (-) TimerEvent: {}
+[2.106991] (-) TimerEvent: {}
+[2.207512] (-) TimerEvent: {}
+[2.308043] (-) TimerEvent: {}
+[2.408561] (-) TimerEvent: {}
+[2.509153] (-) TimerEvent: {}
+[2.552233] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Detecting CXX compiler ABI info - done\n'}
+[2.602845] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Check for working CXX compiler: /usr/bin/c++ - skipped\n'}
+[2.604967] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Detecting CXX compile features\n'}
+[2.608359] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Detecting CXX compile features - done\n'}
+[2.609266] (-) TimerEvent: {}
+[2.638431] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Found ament_cmake: 1.3.14 (/opt/ros/humble/share/ament_cmake/cmake)\n'}
+[2.709524] (-) TimerEvent: {}
+[2.810089] (-) TimerEvent: {}
+[2.910612] (-) TimerEvent: {}
+[3.011149] (-) TimerEvent: {}
+[3.111730] (-) TimerEvent: {}
+[3.212403] (-) TimerEvent: {}
+[3.312928] (-) TimerEvent: {}
+[3.413457] (-) TimerEvent: {}
+[3.502004] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Found Python3: /usr/bin/python3 (found version "3.10.12") found components: Interpreter \n'}
+[3.513599] (-) TimerEvent: {}
+[3.613974] (-) TimerEvent: {}
+[3.714498] (-) TimerEvent: {}
+[3.815020] (-) TimerEvent: {}
+[3.904366] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Override CMake install command with custom implementation using symlinks instead of copying resources\n'}
+[3.915163] (-) TimerEvent: {}
+[4.015569] (-) TimerEvent: {}
+[4.116091] (-) TimerEvent: {}
+[4.157996] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Found rosidl_default_generators: 1.2.1 (/opt/ros/humble/share/rosidl_default_generators/cmake)\n'}
+[4.184201] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c\n'}
+[4.216293] (-) TimerEvent: {}
+[4.247488] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Found rosidl_adapter: 3.1.8 (/opt/ros/humble/share/rosidl_adapter/cmake)\n'}
+[4.316499] (-) TimerEvent: {}
+[4.417100] (-) TimerEvent: {}
+[4.517632] (-) TimerEvent: {}
+[4.566572] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp\n'}
+[4.617842] (-) TimerEvent: {}
+[4.718441] (-) TimerEvent: {}
+[4.819273] (-) TimerEvent: {}
+[4.920086] (-) TimerEvent: {}
+[5.020612] (-) TimerEvent: {}
+[5.121189] (-) TimerEvent: {}
+[5.221787] (-) TimerEvent: {}
+[5.322284] (-) TimerEvent: {}
+[5.422820] (-) TimerEvent: {}
+[5.523273] (-) TimerEvent: {}
+[5.623787] (-) TimerEvent: {}
+[5.724292] (-) TimerEvent: {}
+[5.824801] (-) TimerEvent: {}
+[5.925308] (-) TimerEvent: {}
+[6.025935] (-) TimerEvent: {}
+[6.126461] (-) TimerEvent: {}
+[6.227022] (-) TimerEvent: {}
+[6.327601] (-) TimerEvent: {}
+[6.376138] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Found ament_cmake_ros: 0.10.0 (/opt/ros/humble/share/ament_cmake_ros/cmake)\n'}
+[6.427769] (-) TimerEvent: {}
+[6.528289] (-) TimerEvent: {}
+[6.628789] (-) TimerEvent: {}
+[6.729347] (-) TimerEvent: {}
+[6.829854] (-) TimerEvent: {}
+[6.930327] (-) TimerEvent: {}
+[7.030927] (-) TimerEvent: {}
+[7.131438] (-) TimerEvent: {}
+[7.232102] (-) TimerEvent: {}
+[7.332588] (-) TimerEvent: {}
+[7.433092] (-) TimerEvent: {}
+[7.474807] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c\n'}
+[7.533303] (-) TimerEvent: {}
+[7.633845] (-) TimerEvent: {}
+[7.734328] (-) TimerEvent: {}
+[7.834860] (-) TimerEvent: {}
+[7.935367] (-) TimerEvent: {}
+[8.035814] (-) TimerEvent: {}
+[8.136387] (-) TimerEvent: {}
+[8.236940] (-) TimerEvent: {}
+[8.337450] (-) TimerEvent: {}
+[8.437977] (-) TimerEvent: {}
+[8.538514] (-) TimerEvent: {}
+[8.639010] (-) TimerEvent: {}
+[8.739534] (-) TimerEvent: {}
+[8.840052] (-) TimerEvent: {}
+[8.870099] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp\n'}
+[8.940220] (-) TimerEvent: {}
+[8.996050] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Found PythonInterp: /usr/bin/python3 (found suitable version "3.10.12", minimum required is "3.6") \n'}
+[9.012154] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Found python_cmake_module: 0.10.0 (/opt/ros/humble/share/python_cmake_module/cmake)\n'}
+[9.040401] (-) TimerEvent: {}
+[9.140845] (-) TimerEvent: {}
+[9.148883] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Found PythonLibs: /usr/lib/aarch64-linux-gnu/libpython3.10.so (found suitable version "3.10.12", minimum required is "3.5") \n'}
+[9.150142] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Using PYTHON_EXECUTABLE: /usr/bin/python3\n'}
+[9.150661] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Using PYTHON_INCLUDE_DIRS: /usr/include/python3.10\n'}
+[9.151296] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Using PYTHON_LIBRARIES: /usr/lib/aarch64-linux-gnu/libpython3.10.so\n'}
+[9.241018] (-) TimerEvent: {}
+[9.261410] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Found PythonExtra: .so  \n'}
+[9.341224] (-) TimerEvent: {}
+[9.441816] (-) TimerEvent: {}
+[9.542254] (-) TimerEvent: {}
+[9.642744] (-) TimerEvent: {}
+[9.743309] (-) TimerEvent: {}
+[9.835734] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Found ament_lint_auto: 0.12.15 (/opt/ros/humble/share/ament_lint_auto/cmake)\n'}
+[9.843501] (-) TimerEvent: {}
+[9.944110] (-) TimerEvent: {}
+[10.022582] (eclipse_pkg_msgs) StdoutLine: {'line': b"-- Added test 'lint_cmake' to check CMake code style\n"}
+[10.032165] (eclipse_pkg_msgs) StdoutLine: {'line': b"-- Added test 'xmllint' to check XML markup files\n"}
+[10.044301] (-) TimerEvent: {}
+[10.064152] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Configuring done\n'}
+[10.144557] (-) TimerEvent: {}
+[10.245151] (-) TimerEvent: {}
+[10.345653] (-) TimerEvent: {}
+[10.346999] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Generating done\n'}
+[10.415319] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Build files have been written to: /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg_msgs\n'}
+[10.445898] (-) TimerEvent: {}
+[10.464902] (eclipse_pkg_msgs) CommandEnded: {'returncode': 0}
+[10.468102] (eclipse_pkg_msgs) JobProgress: {'identifier': 'eclipse_pkg_msgs', 'progress': 'build'}
+[10.471761] (eclipse_pkg_msgs) Command: {'cmd': ['/usr/bin/cmake', '--build', '/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg_msgs', '--', '-j6', '-l6'], 'cwd': '/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg_msgs', 'env': OrderedDict([('HOSTNAME', 'XavierNX'), ('SHLVL', '0'), ('LD_LIBRARY_PATH', '/workspaces/eclipse-test-2/install/eclipse_pkg_msgs/lib:/opt/ros/humble/opt/rviz_ogre_vendor/lib:/opt/ros/humble/lib/aarch64-linux-gnu:/opt/ros/humble/lib'), ('HOME', '/root'), ('OLDPWD', '/workspaces/eclipse-v2'), ('ROS_PYTHON_VERSION', '3'), ('COLCON_PREFIX_PATH', '/workspaces/eclipse-test-2/install'), ('ROS_DISTRO', 'humble'), ('_', '/usr/bin/colcon'), ('ROS_VERSION', '2'), ('ENABLE_FOXGLOVE', 'true'), ('ROS_LOCALHOST_ONLY', '0'), ('PATH', '/opt/ros/humble/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'), ('LANG', 'C.UTF-8'), ('ROS_DOMAIN_ID', '27'), ('AMENT_PREFIX_PATH', '/workspaces/eclipse-test-2/install/eclipse_pkg:/workspaces/eclipse-test-2/install/eclipse_pkg_msgs:/opt/ros/humble'), ('DEBIAN_FRONTEND', 'noninteractive'), ('PWD', '/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg_msgs'), ('LC_ALL', 'C.UTF-8'), ('ENABLE_YOLO', 'false'), ('PYTHONPATH', '/workspaces/eclipse-test-2/build/eclipse_pkg:/workspaces/eclipse-test-2/install/eclipse_pkg/lib/python3.10/site-packages:/workspaces/eclipse-test-2/install/eclipse_pkg_msgs/local/lib/python3.10/dist-packages:/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages'), ('COLCON', '1'), ('CMAKE_PREFIX_PATH', '/workspaces/eclipse-test-2/install/eclipse_pkg_msgs:/workspaces/eclipse-test-2/install/eclipse_pkg:/opt/ros/humble')]), 'shell': False}
+[10.546177] (-) TimerEvent: {}
+[10.646714] (-) TimerEvent: {}
+[10.747205] (-) TimerEvent: {}
+[10.805547] (eclipse_pkg_msgs) StdoutLine: {'line': b'[  3%] Generating C code for ROS interfaces\n'}
+[10.847427] (-) TimerEvent: {}
+[10.889384] (eclipse_pkg_msgs) StdoutLine: {'line': b'[  6%] Generating Rust code for ROS interfaces\n'}
+[10.893899] (eclipse_pkg_msgs) StdoutLine: {'line': b'[  9%] Generating C++ code for ROS interfaces\n'}
+[10.947703] (-) TimerEvent: {}
+[10.959593] (eclipse_pkg_msgs) StdoutLine: {'line': b'[  9%] Built target ament_cmake_python_symlink_eclipse_pkg_msgs\n'}
+[11.048088] (-) TimerEvent: {}
+[11.148658] (-) TimerEvent: {}
+[11.249182] (-) TimerEvent: {}
+[11.349696] (-) TimerEvent: {}
+[11.450202] (-) TimerEvent: {}
+[11.550752] (-) TimerEvent: {}
+[11.651305] (-) TimerEvent: {}
+[11.751785] (-) TimerEvent: {}
+[11.852354] (-) TimerEvent: {}
+[11.952847] (-) TimerEvent: {}
+[12.053374] (-) TimerEvent: {}
+[12.153888] (-) TimerEvent: {}
+[12.254372] (-) TimerEvent: {}
+[12.352126] (eclipse_pkg_msgs) StdoutLine: {'line': b'[  9%] Built target eclipse_pkg_msgs__rs\n'}
+[12.354531] (-) TimerEvent: {}
+[12.424943] (eclipse_pkg_msgs) StdoutLine: {'line': b'running egg_info\n'}
+[12.428289] (eclipse_pkg_msgs) StdoutLine: {'line': b'creating eclipse_pkg_msgs.egg-info\n'}
+[12.429489] (eclipse_pkg_msgs) StdoutLine: {'line': b'writing eclipse_pkg_msgs.egg-info/PKG-INFO\n'}
+[12.430604] (eclipse_pkg_msgs) StdoutLine: {'line': b'writing dependency_links to eclipse_pkg_msgs.egg-info/dependency_links.txt\n'}
+[12.431645] (eclipse_pkg_msgs) StdoutLine: {'line': b'writing top-level names to eclipse_pkg_msgs.egg-info/top_level.txt\n'}
+[12.432716] (eclipse_pkg_msgs) StdoutLine: {'line': b"writing manifest file 'eclipse_pkg_msgs.egg-info/SOURCES.txt'\n"}
+[12.436723] (eclipse_pkg_msgs) StdoutLine: {'line': b'[  9%] Built target eclipse_pkg_msgs__cpp\n'}
+[12.444181] (eclipse_pkg_msgs) StdoutLine: {'line': b"reading manifest file 'eclipse_pkg_msgs.egg-info/SOURCES.txt'\n"}
+[12.448165] (eclipse_pkg_msgs) StdoutLine: {'line': b"writing manifest file 'eclipse_pkg_msgs.egg-info/SOURCES.txt'\n"}
+[12.454802] (-) TimerEvent: {}
+[12.525350] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 12%] Generating C++ type support for eProsima Fast-RTPS\n'}
+[12.530982] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 15%] Building C object CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/rosidl_generator_c/eclipse_pkg_msgs/msg/detail/present_current__functions.c.o\n'}
+[12.534179] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 18%] Generating C++ type support dispatch for ROS interfaces\n'}
+[12.536616] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 21%] Generating C++ introspection for ROS interfaces\n'}
+[12.555055] (-) TimerEvent: {}
+[12.602145] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 21%] Built target ament_cmake_python_build_eclipse_pkg_msgs_egg\n'}
+[12.655316] (-) TimerEvent: {}
+[12.755825] (-) TimerEvent: {}
+[12.856447] (-) TimerEvent: {}
+[12.956898] (-) TimerEvent: {}
+[12.976912] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 25%] Linking C shared library libeclipse_pkg_msgs__rosidl_generator_c.so\n'}
+[13.057141] (-) TimerEvent: {}
+[13.157655] (-) TimerEvent: {}
+[13.258155] (-) TimerEvent: {}
+[13.278639] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 25%] Built target eclipse_pkg_msgs__rosidl_generator_c\n'}
+[13.358404] (-) TimerEvent: {}
+[13.370654] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 28%] Generating C type support dispatch for ROS interfaces\n'}
+[13.372670] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 31%] Generating C type support for eProsima Fast-RTPS\n'}
+[13.378169] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 34%] Generating C introspection for ROS interfaces\n'}
+[13.458624] (-) TimerEvent: {}
+[13.559096] (-) TimerEvent: {}
+[13.659604] (-) TimerEvent: {}
+[13.760123] (-) TimerEvent: {}
+[13.860611] (-) TimerEvent: {}
+[13.921833] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 37%] Building CXX object CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/eclipse_pkg_msgs/msg/present_current__type_support.cpp.o\n'}
+[13.960828] (-) TimerEvent: {}
+[13.993899] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 40%] Building CXX object CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/eclipse_pkg_msgs/msg/detail/present_current__type_support.cpp.o\n'}
+[14.041099] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 43%] Building CXX object CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/eclipse_pkg_msgs/msg/detail/dds_fastrtps/present_current__type_support.cpp.o\n'}
+[14.061048] (-) TimerEvent: {}
+[14.161507] (-) TimerEvent: {}
+[14.261976] (-) TimerEvent: {}
+[14.362465] (-) TimerEvent: {}
+[14.462934] (-) TimerEvent: {}
+[14.563488] (-) TimerEvent: {}
+[14.664095] (-) TimerEvent: {}
+[14.737406] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 46%] Building CXX object CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_c.dir/rosidl_typesupport_c/eclipse_pkg_msgs/msg/present_current__type_support.cpp.o\n'}
+[14.764310] (-) TimerEvent: {}
+[14.864780] (-) TimerEvent: {}
+[14.922607] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 50%] Building CXX object CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/msg/detail/present_current__type_support_c.cpp.o\n'}
+[14.947008] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 53%] Building C object CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/eclipse_pkg_msgs/msg/detail/present_current__type_support.c.o\n'}
+[14.965025] (-) TimerEvent: {}
+[15.043314] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 56%] Linking CXX shared library libeclipse_pkg_msgs__rosidl_typesupport_c.so\n'}
+[15.065296] (-) TimerEvent: {}
+[15.165807] (-) TimerEvent: {}
+[15.266340] (-) TimerEvent: {}
+[15.296801] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 59%] Linking C shared library libeclipse_pkg_msgs__rosidl_typesupport_introspection_c.so\n'}
+[15.366615] (-) TimerEvent: {}
+[15.417590] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 59%] Built target eclipse_pkg_msgs__rosidl_typesupport_c\n'}
+[15.466910] (-) TimerEvent: {}
+[15.567521] (-) TimerEvent: {}
+[15.572054] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 59%] Built target eclipse_pkg_msgs__rosidl_typesupport_introspection_c\n'}
+[15.667800] (-) TimerEvent: {}
+[15.768465] (-) TimerEvent: {}
+[15.869022] (-) TimerEvent: {}
+[15.969564] (-) TimerEvent: {}
+[16.070107] (-) TimerEvent: {}
+[16.103366] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 62%] Linking CXX shared library libeclipse_pkg_msgs__rosidl_typesupport_cpp.so\n'}
+[16.170381] (-) TimerEvent: {}
+[16.270951] (-) TimerEvent: {}
+[16.371485] (-) TimerEvent: {}
+[16.433119] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 62%] Built target eclipse_pkg_msgs__rosidl_typesupport_cpp\n'}
+[16.471767] (-) TimerEvent: {}
+[16.572383] (-) TimerEvent: {}
+[16.672935] (-) TimerEvent: {}
+[16.773505] (-) TimerEvent: {}
+[16.874080] (-) TimerEvent: {}
+[16.945617] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 65%] Linking CXX shared library libeclipse_pkg_msgs__rosidl_typesupport_introspection_cpp.so\n'}
+[16.974391] (-) TimerEvent: {}
+[16.997830] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 68%] Linking CXX shared library libeclipse_pkg_msgs__rosidl_typesupport_fastrtps_cpp.so\n'}
+[17.074659] (-) TimerEvent: {}
+[17.175279] (-) TimerEvent: {}
+[17.276014] (-) TimerEvent: {}
+[17.305860] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 68%] Built target eclipse_pkg_msgs__rosidl_typesupport_introspection_cpp\n'}
+[17.376303] (-) TimerEvent: {}
+[17.472204] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 68%] Built target eclipse_pkg_msgs__rosidl_typesupport_fastrtps_cpp\n'}
+[17.476391] (-) TimerEvent: {}
+[17.511081] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 71%] Linking CXX shared library libeclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.so\n'}
+[17.576638] (-) TimerEvent: {}
+[17.677217] (-) TimerEvent: {}
+[17.777792] (-) TimerEvent: {}
+[17.878475] (-) TimerEvent: {}
+[17.979121] (-) TimerEvent: {}
+[17.993620] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 71%] Built target eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c\n'}
+[18.079354] (-) TimerEvent: {}
+[18.154628] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 71%] Built target eclipse_pkg_msgs\n'}
+[18.179542] (-) TimerEvent: {}
+[18.280022] (-) TimerEvent: {}
+[18.319136] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 75%] Generating Python code for ROS interfaces\n'}
+[18.380169] (-) TimerEvent: {}
+[18.480628] (-) TimerEvent: {}
+[18.581123] (-) TimerEvent: {}
+[18.681619] (-) TimerEvent: {}
+[18.782051] (-) TimerEvent: {}
+[18.882527] (-) TimerEvent: {}
+[18.983012] (-) TimerEvent: {}
+[19.083500] (-) TimerEvent: {}
+[19.184009] (-) TimerEvent: {}
+[19.284505] (-) TimerEvent: {}
+[19.384982] (-) TimerEvent: {}
+[19.485421] (-) TimerEvent: {}
+[19.585886] (-) TimerEvent: {}
+[19.686492] (-) TimerEvent: {}
+[19.787021] (-) TimerEvent: {}
+[19.887651] (-) TimerEvent: {}
+[19.898163] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 75%] Built target eclipse_pkg_msgs__py\n'}
+[19.987939] (-) TimerEvent: {}
+[20.060345] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 78%] Building C object CMakeFiles/eclipse_pkg_msgs__rosidl_generator_py.dir/rosidl_generator_py/eclipse_pkg_msgs/msg/_present_current_s.c.o\n'}
+[20.088052] (-) TimerEvent: {}
+[20.188523] (-) TimerEvent: {}
+[20.289085] (-) TimerEvent: {}
+[20.389641] (-) TimerEvent: {}
+[20.490213] (-) TimerEvent: {}
+[20.590763] (-) TimerEvent: {}
+[20.691338] (-) TimerEvent: {}
+[20.791964] (-) TimerEvent: {}
+[20.892543] (-) TimerEvent: {}
+[20.993096] (-) TimerEvent: {}
+[21.001773] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 81%] Linking C shared library rosidl_generator_py/eclipse_pkg_msgs/libeclipse_pkg_msgs__rosidl_generator_py.so\n'}
+[21.093368] (-) TimerEvent: {}
+[21.193983] (-) TimerEvent: {}
+[21.294544] (-) TimerEvent: {}
+[21.312865] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 81%] Built target eclipse_pkg_msgs__rosidl_generator_py\n'}
+[21.394784] (-) TimerEvent: {}
+[21.480514] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 84%] Building C object CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c__pyext.dir/rosidl_generator_py/eclipse_pkg_msgs/_eclipse_pkg_msgs_s.ep.rosidl_typesupport_fastrtps_c.c.o\n'}
+[21.481784] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 87%] Building C object CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_introspection_c__pyext.dir/rosidl_generator_py/eclipse_pkg_msgs/_eclipse_pkg_msgs_s.ep.rosidl_typesupport_introspection_c.c.o\n'}
+[21.485262] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 90%] Building C object CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_c__pyext.dir/rosidl_generator_py/eclipse_pkg_msgs/_eclipse_pkg_msgs_s.ep.rosidl_typesupport_c.c.o\n'}
+[21.494999] (-) TimerEvent: {}
+[21.595598] (-) TimerEvent: {}
+[21.696160] (-) TimerEvent: {}
+[21.796698] (-) TimerEvent: {}
+[21.897282] (-) TimerEvent: {}
+[21.997852] (-) TimerEvent: {}
+[22.098441] (-) TimerEvent: {}
+[22.199022] (-) TimerEvent: {}
+[22.299574] (-) TimerEvent: {}
+[22.336374] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 93%] Linking C shared library rosidl_generator_py/eclipse_pkg_msgs/eclipse_pkg_msgs_s__rosidl_typesupport_c.cpython-310-aarch64-linux-gnu.so\n'}
+[22.369271] (eclipse_pkg_msgs) StdoutLine: {'line': b'[ 96%] Linking C shared library rosidl_generator_py/eclipse_pkg_msgs/eclipse_pkg_msgs_s__rosidl_typesupport_introspection_c.cpython-310-aarch64-linux-gnu.so\n'}
+[22.399809] (-) TimerEvent: {}
+[22.439288] (eclipse_pkg_msgs) StdoutLine: {'line': b'[100%] Linking C shared library rosidl_generator_py/eclipse_pkg_msgs/eclipse_pkg_msgs_s__rosidl_typesupport_fastrtps_c.cpython-310-aarch64-linux-gnu.so\n'}
+[22.500117] (-) TimerEvent: {}
+[22.600683] (-) TimerEvent: {}
+[22.616519] (eclipse_pkg_msgs) StdoutLine: {'line': b'[100%] Built target eclipse_pkg_msgs__rosidl_typesupport_c__pyext\n'}
+[22.655234] (eclipse_pkg_msgs) StdoutLine: {'line': b'[100%] Built target eclipse_pkg_msgs__rosidl_typesupport_introspection_c__pyext\n'}
+[22.700915] (-) TimerEvent: {}
+[22.728343] (eclipse_pkg_msgs) StdoutLine: {'line': b'[100%] Built target eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c__pyext\n'}
+[22.801147] (-) TimerEvent: {}
+[22.810953] (eclipse_pkg_msgs) CommandEnded: {'returncode': 0}
+[22.814431] (eclipse_pkg_msgs) JobProgress: {'identifier': 'eclipse_pkg_msgs', 'progress': 'install'}
+[22.879236] (eclipse_pkg_msgs) Command: {'cmd': ['/usr/bin/cmake', '--install', '/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg_msgs'], 'cwd': '/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg_msgs', 'env': OrderedDict([('HOSTNAME', 'XavierNX'), ('SHLVL', '0'), ('LD_LIBRARY_PATH', '/workspaces/eclipse-test-2/install/eclipse_pkg_msgs/lib:/opt/ros/humble/opt/rviz_ogre_vendor/lib:/opt/ros/humble/lib/aarch64-linux-gnu:/opt/ros/humble/lib'), ('HOME', '/root'), ('OLDPWD', '/workspaces/eclipse-v2'), ('ROS_PYTHON_VERSION', '3'), ('COLCON_PREFIX_PATH', '/workspaces/eclipse-test-2/install'), ('ROS_DISTRO', 'humble'), ('_', '/usr/bin/colcon'), ('ROS_VERSION', '2'), ('ENABLE_FOXGLOVE', 'true'), ('ROS_LOCALHOST_ONLY', '0'), ('PATH', '/opt/ros/humble/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'), ('LANG', 'C.UTF-8'), ('ROS_DOMAIN_ID', '27'), ('AMENT_PREFIX_PATH', '/workspaces/eclipse-test-2/install/eclipse_pkg:/workspaces/eclipse-test-2/install/eclipse_pkg_msgs:/opt/ros/humble'), ('DEBIAN_FRONTEND', 'noninteractive'), ('PWD', '/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg_msgs'), ('LC_ALL', 'C.UTF-8'), ('ENABLE_YOLO', 'false'), ('PYTHONPATH', '/workspaces/eclipse-test-2/build/eclipse_pkg:/workspaces/eclipse-test-2/install/eclipse_pkg/lib/python3.10/site-packages:/workspaces/eclipse-test-2/install/eclipse_pkg_msgs/local/lib/python3.10/dist-packages:/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages'), ('COLCON', '1'), ('CMAKE_PREFIX_PATH', '/workspaces/eclipse-test-2/install/eclipse_pkg_msgs:/workspaces/eclipse-test-2/install/eclipse_pkg:/opt/ros/humble')]), 'shell': False}
+[22.901293] (-) TimerEvent: {}
+[22.944574] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Install configuration: ""\n'}
+[22.948778] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Execute custom install script\n'}
+[22.951680] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/ament_index/resource_index/rosidl_interfaces/eclipse_pkg_msgs\n'}
+[23.001464] (-) TimerEvent: {}
+[23.020860] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/include/eclipse_pkg_msgs/eclipse_pkg_msgs/msg/detail/present_current__functions.h\n'}
+[23.084727] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/include/eclipse_pkg_msgs/eclipse_pkg_msgs/msg/detail/present_current__struct.h\n'}
+[23.101626] (-) TimerEvent: {}
+[23.148834] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/include/eclipse_pkg_msgs/eclipse_pkg_msgs/msg/detail/present_current__type_support.h\n'}
+[23.201765] (-) TimerEvent: {}
+[23.212244] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/include/eclipse_pkg_msgs/eclipse_pkg_msgs/msg/present_current.h\n'}
+[23.277328] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/include/eclipse_pkg_msgs/eclipse_pkg_msgs/msg/rosidl_generator_c__visibility_control.h\n'}
+[23.302007] (-) TimerEvent: {}
+[23.342808] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/environment/library_path.sh\n'}
+[23.402285] (-) TimerEvent: {}
+[23.406841] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/environment/library_path.dsv\n'}
+[23.473787] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/include/eclipse_pkg_msgs/eclipse_pkg_msgs/msg/detail/present_current__rosidl_typesupport_fastrtps_c.h\n'}
+[23.502380] (-) TimerEvent: {}
+[23.536463] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/include/eclipse_pkg_msgs/eclipse_pkg_msgs/msg/rosidl_typesupport_fastrtps_c__visibility_control.h\n'}
+[23.602307] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/include/eclipse_pkg_msgs/eclipse_pkg_msgs/msg/detail/present_current__rosidl_typesupport_introspection_c.h\n'}
+[23.602977] (-) TimerEvent: {}
+[23.665405] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/include/eclipse_pkg_msgs/eclipse_pkg_msgs/msg/rosidl_typesupport_introspection_c__visibility_control.h\n'}
+[23.703326] (-) TimerEvent: {}
+[23.731678] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/include/eclipse_pkg_msgs/eclipse_pkg_msgs/msg/detail/present_current__builder.hpp\n'}
+[23.794961] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/include/eclipse_pkg_msgs/eclipse_pkg_msgs/msg/detail/present_current__struct.hpp\n'}
+[23.803442] (-) TimerEvent: {}
+[23.858142] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/include/eclipse_pkg_msgs/eclipse_pkg_msgs/msg/detail/present_current__traits.hpp\n'}
+[23.903594] (-) TimerEvent: {}
+[23.920914] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/include/eclipse_pkg_msgs/eclipse_pkg_msgs/msg/detail/present_current__type_support.hpp\n'}
+[23.983830] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/include/eclipse_pkg_msgs/eclipse_pkg_msgs/msg/present_current.hpp\n'}
+[24.003733] (-) TimerEvent: {}
+[24.047096] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/include/eclipse_pkg_msgs/eclipse_pkg_msgs/msg/rosidl_generator_cpp__visibility_control.hpp\n'}
+[24.104012] (-) TimerEvent: {}
+[24.114698] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/include/eclipse_pkg_msgs/eclipse_pkg_msgs/msg/detail/present_current__rosidl_typesupport_fastrtps_cpp.hpp\n'}
+[24.178653] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/include/eclipse_pkg_msgs/eclipse_pkg_msgs/msg/rosidl_typesupport_fastrtps_cpp__visibility_control.h\n'}
+[24.204133] (-) TimerEvent: {}
+[24.243679] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/include/eclipse_pkg_msgs/eclipse_pkg_msgs/msg/detail/present_current__rosidl_typesupport_introspection_cpp.hpp\n'}
+[24.304274] (-) TimerEvent: {}
+[24.307540] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/environment/pythonpath.sh\n'}
+[24.371360] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/environment/pythonpath.dsv\n'}
+[24.404571] (-) TimerEvent: {}
+[24.438640] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/local/lib/python3.10/dist-packages/eclipse_pkg_msgs-0.0.0-py3.10.egg-info/PKG-INFO\n'}
+[24.504276] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/local/lib/python3.10/dist-packages/eclipse_pkg_msgs-0.0.0-py3.10.egg-info/SOURCES.txt\n'}
+[24.504999] (-) TimerEvent: {}
+[24.569359] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/local/lib/python3.10/dist-packages/eclipse_pkg_msgs-0.0.0-py3.10.egg-info/dependency_links.txt\n'}
+[24.605250] (-) TimerEvent: {}
+[24.634634] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/local/lib/python3.10/dist-packages/eclipse_pkg_msgs-0.0.0-py3.10.egg-info/top_level.txt\n'}
+[24.706016] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/local/lib/python3.10/dist-packages/eclipse_pkg_msgs/__init__.py\n'}
+[24.706768] (-) TimerEvent: {}
+[24.770720] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/local/lib/python3.10/dist-packages/eclipse_pkg_msgs/_eclipse_pkg_msgs_s.ep.rosidl_typesupport_c.c\n'}
+[24.807005] (-) TimerEvent: {}
+[24.834793] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/local/lib/python3.10/dist-packages/eclipse_pkg_msgs/_eclipse_pkg_msgs_s.ep.rosidl_typesupport_fastrtps_c.c\n'}
+[24.898411] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/local/lib/python3.10/dist-packages/eclipse_pkg_msgs/_eclipse_pkg_msgs_s.ep.rosidl_typesupport_introspection_c.c\n'}
+[24.907116] (-) TimerEvent: {}
+[24.962977] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/local/lib/python3.10/dist-packages/eclipse_pkg_msgs/eclipse_pkg_msgs_s__rosidl_typesupport_c.cpython-310-aarch64-linux-gnu.so\n'}
+[25.007441] (-) TimerEvent: {}
+[25.027286] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/local/lib/python3.10/dist-packages/eclipse_pkg_msgs/eclipse_pkg_msgs_s__rosidl_typesupport_fastrtps_c.cpython-310-aarch64-linux-gnu.so\n'}
+[25.091447] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/local/lib/python3.10/dist-packages/eclipse_pkg_msgs/eclipse_pkg_msgs_s__rosidl_typesupport_introspection_c.cpython-310-aarch64-linux-gnu.so\n'}
+[25.107547] (-) TimerEvent: {}
+[25.155214] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/local/lib/python3.10/dist-packages/eclipse_pkg_msgs/libeclipse_pkg_msgs__rosidl_generator_py.so\n'}
+[25.207705] (-) TimerEvent: {}
+[25.219215] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/local/lib/python3.10/dist-packages/eclipse_pkg_msgs/msg/__init__.py\n'}
+[25.283246] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/local/lib/python3.10/dist-packages/eclipse_pkg_msgs/msg/_present_current.py\n'}
+[25.307910] (-) TimerEvent: {}
+[25.359546] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/local/lib/python3.10/dist-packages/eclipse_pkg_msgs/msg/_present_current_s.c\n'}
+[25.408174] (-) TimerEvent: {}
+[25.425005] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/local/lib/python3.10/dist-packages/eclipse_pkg_msgs/eclipse_pkg_msgs_s__rosidl_typesupport_fastrtps_c.cpython-310-aarch64-linux-gnu.so\n'}
+[25.427416] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/local/lib/python3.10/dist-packages/eclipse_pkg_msgs/eclipse_pkg_msgs_s__rosidl_typesupport_introspection_c.cpython-310-aarch64-linux-gnu.so\n'}
+[25.429828] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Up-to-date symlink: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/local/lib/python3.10/dist-packages/eclipse_pkg_msgs/eclipse_pkg_msgs_s__rosidl_typesupport_c.cpython-310-aarch64-linux-gnu.so\n'}
+[25.431414] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/ament_index/resource_index/rust_packages/eclipse_pkg_msgs\n'}
+[25.497699] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/rust/Cargo.toml\n'}
+[25.508295] (-) TimerEvent: {}
+[25.560780] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/rust/build.rs\n'}
+[25.608511] (-) TimerEvent: {}
+[25.623693] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/rust/src/lib.rs\n'}
+[25.686626] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/rust/src/msg.rs\n'}
+[25.708650] (-) TimerEvent: {}
+[25.749801] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/rust/src/msg/rmw.rs\n'}
+[25.808855] (-) TimerEvent: {}
+[25.813584] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/msg/PresentCurrent.idl\n'}
+[25.877500] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/msg/PresentCurrent.msg\n'}
+[25.909062] (-) TimerEvent: {}
+[25.941392] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/ament_index/resource_index/package_run_dependencies/eclipse_pkg_msgs\n'}
+[26.005992] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/ament_index/resource_index/parent_prefix_path/eclipse_pkg_msgs\n'}
+[26.009179] (-) TimerEvent: {}
+[26.069609] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/environment/ament_prefix_path.sh\n'}
+[26.109383] (-) TimerEvent: {}
+[26.132234] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/environment/ament_prefix_path.dsv\n'}
+[26.195501] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/environment/path.sh\n'}
+[26.209536] (-) TimerEvent: {}
+[26.258793] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/environment/path.dsv\n'}
+[26.309769] (-) TimerEvent: {}
+[26.322336] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/local_setup.bash\n'}
+[26.387023] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/local_setup.sh\n'}
+[26.409945] (-) TimerEvent: {}
+[26.451587] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/local_setup.zsh\n'}
+[26.510149] (-) TimerEvent: {}
+[26.515334] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/local_setup.dsv\n'}
+[26.579316] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/package.dsv\n'}
+[26.610328] (-) TimerEvent: {}
+[26.643621] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/ament_index/resource_index/packages/eclipse_pkg_msgs\n'}
+[26.708763] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/cmake/rosidl_cmake-extras.cmake\n'}
+[26.710479] (-) TimerEvent: {}
+[26.772145] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/cmake/ament_cmake_export_include_directories-extras.cmake\n'}
+[26.810633] (-) TimerEvent: {}
+[26.835265] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/cmake/ament_cmake_export_libraries-extras.cmake\n'}
+[26.898789] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/cmake/ament_cmake_export_targets-extras.cmake\n'}
+[26.910756] (-) TimerEvent: {}
+[26.962963] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/cmake/rosidl_cmake_export_typesupport_targets-extras.cmake\n'}
+[27.010922] (-) TimerEvent: {}
+[27.026307] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/cmake/ament_cmake_export_dependencies-extras.cmake\n'}
+[27.089707] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/cmake/rosidl_cmake_export_typesupport_libraries-extras.cmake\n'}
+[27.111119] (-) TimerEvent: {}
+[27.153650] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/cmake/eclipse_pkg_msgsConfig.cmake\n'}
+[27.211328] (-) TimerEvent: {}
+[27.216682] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/cmake/eclipse_pkg_msgsConfig-version.cmake\n'}
+[27.280172] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Symlinking: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/package.xml\n'}
+[27.311517] (-) TimerEvent: {}
+[27.343522] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Installing: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/lib/libeclipse_pkg_msgs__rosidl_generator_c.so\n'}
+[27.350252] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Set runtime path of "/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/lib/libeclipse_pkg_msgs__rosidl_generator_c.so" to ""\n'}
+[27.351477] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Installing: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/lib/libeclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.so\n'}
+[27.357781] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Set runtime path of "/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/lib/libeclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.so" to ""\n'}
+[27.358769] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Installing: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/lib/libeclipse_pkg_msgs__rosidl_typesupport_introspection_c.so\n'}
+[27.364821] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Set runtime path of "/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/lib/libeclipse_pkg_msgs__rosidl_typesupport_introspection_c.so" to ""\n'}
+[27.365985] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Installing: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/lib/libeclipse_pkg_msgs__rosidl_typesupport_c.so\n'}
+[27.371591] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Set runtime path of "/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/lib/libeclipse_pkg_msgs__rosidl_typesupport_c.so" to ""\n'}
+[27.372828] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Installing: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/lib/libeclipse_pkg_msgs__rosidl_typesupport_fastrtps_cpp.so\n'}
+[27.379064] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Set runtime path of "/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/lib/libeclipse_pkg_msgs__rosidl_typesupport_fastrtps_cpp.so" to ""\n'}
+[27.380077] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Installing: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/lib/libeclipse_pkg_msgs__rosidl_typesupport_introspection_cpp.so\n'}
+[27.386080] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Set runtime path of "/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/lib/libeclipse_pkg_msgs__rosidl_typesupport_introspection_cpp.so" to ""\n'}
+[27.387332] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Installing: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/lib/libeclipse_pkg_msgs__rosidl_typesupport_cpp.so\n'}
+[27.392939] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Set runtime path of "/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/lib/libeclipse_pkg_msgs__rosidl_typesupport_cpp.so" to ""\n'}
+[27.411672] (-) TimerEvent: {}
+[27.512134] (-) TimerEvent: {}
+[27.612783] (-) TimerEvent: {}
+[27.627198] (eclipse_pkg_msgs) StdoutLine: {'line': b"Listing '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/local/lib/python3.10/dist-packages/eclipse_pkg_msgs'...\n"}
+[27.628096] (eclipse_pkg_msgs) StdoutLine: {'line': b"Compiling '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/local/lib/python3.10/dist-packages/eclipse_pkg_msgs/__init__.py'...\n"}
+[27.628718] (eclipse_pkg_msgs) StdoutLine: {'line': b"Listing '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/local/lib/python3.10/dist-packages/eclipse_pkg_msgs/msg'...\n"}
+[27.629274] (eclipse_pkg_msgs) StdoutLine: {'line': b"Compiling '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/local/lib/python3.10/dist-packages/eclipse_pkg_msgs/msg/__init__.py'...\n"}
+[27.629798] (eclipse_pkg_msgs) StdoutLine: {'line': b"Compiling '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/local/lib/python3.10/dist-packages/eclipse_pkg_msgs/msg/_present_current.py'...\n"}
+[27.648797] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Installing: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/lib/libeclipse_pkg_msgs__rosidl_generator_py.so\n'}
+[27.655931] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Set runtime path of "/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/lib/libeclipse_pkg_msgs__rosidl_generator_py.so" to ""\n'}
+[27.657272] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Installing: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/cmake/export_eclipse_pkg_msgs__rosidl_generator_cExport.cmake\n'}
+[27.658252] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Installing: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/cmake/export_eclipse_pkg_msgs__rosidl_generator_cExport-noconfig.cmake\n'}
+[27.660111] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Installing: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/cmake/export_eclipse_pkg_msgs__rosidl_typesupport_fastrtps_cExport.cmake\n'}
+[27.661676] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Installing: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/cmake/export_eclipse_pkg_msgs__rosidl_typesupport_fastrtps_cExport-noconfig.cmake\n'}
+[27.663418] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Installing: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/cmake/eclipse_pkg_msgs__rosidl_typesupport_introspection_cExport.cmake\n'}
+[27.665122] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Installing: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/cmake/eclipse_pkg_msgs__rosidl_typesupport_introspection_cExport-noconfig.cmake\n'}
+[27.666733] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Installing: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/cmake/eclipse_pkg_msgs__rosidl_typesupport_cExport.cmake\n'}
+[27.668437] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Installing: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/cmake/eclipse_pkg_msgs__rosidl_typesupport_cExport-noconfig.cmake\n'}
+[27.670079] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Installing: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/cmake/export_eclipse_pkg_msgs__rosidl_generator_cppExport.cmake\n'}
+[27.671665] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Installing: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/cmake/export_eclipse_pkg_msgs__rosidl_typesupport_fastrtps_cppExport.cmake\n'}
+[27.673285] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Installing: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/cmake/export_eclipse_pkg_msgs__rosidl_typesupport_fastrtps_cppExport-noconfig.cmake\n'}
+[27.674897] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Installing: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/cmake/eclipse_pkg_msgs__rosidl_typesupport_introspection_cppExport.cmake\n'}
+[27.676517] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Installing: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/cmake/eclipse_pkg_msgs__rosidl_typesupport_introspection_cppExport-noconfig.cmake\n'}
+[27.678142] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Installing: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/cmake/eclipse_pkg_msgs__rosidl_typesupport_cppExport.cmake\n'}
+[27.679762] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Installing: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/cmake/eclipse_pkg_msgs__rosidl_typesupport_cppExport-noconfig.cmake\n'}
+[27.681477] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Installing: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/cmake/export_eclipse_pkg_msgs__rosidl_generator_pyExport.cmake\n'}
+[27.683075] (eclipse_pkg_msgs) StdoutLine: {'line': b'-- Installing: /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/share/eclipse_pkg_msgs/cmake/export_eclipse_pkg_msgs__rosidl_generator_pyExport-noconfig.cmake\n'}
+[27.697186] (eclipse_pkg_msgs) CommandEnded: {'returncode': 0}
+[27.713016] (-) TimerEvent: {}
+[27.814181] (-) TimerEvent: {}
+[27.841596] (eclipse_pkg_msgs) JobEnded: {'identifier': 'eclipse_pkg_msgs', 'rc': 0}
+[27.848215] (eclipse_pkg) JobStarted: {'identifier': 'eclipse_pkg'}
+[27.914404] (-) TimerEvent: {}
+[28.014857] (-) TimerEvent: {}
+[28.115353] (-) TimerEvent: {}
+[28.216006] (-) TimerEvent: {}
+[28.316500] (-) TimerEvent: {}
+[28.416986] (-) TimerEvent: {}
+[28.517513] (-) TimerEvent: {}
+[28.617990] (-) TimerEvent: {}
+[28.718458] (-) TimerEvent: {}
+[28.818901] (-) TimerEvent: {}
+[28.919366] (-) TimerEvent: {}
+[29.019839] (-) TimerEvent: {}
+[29.120388] (-) TimerEvent: {}
+[29.220961] (-) TimerEvent: {}
+[29.321480] (-) TimerEvent: {}
+[29.422037] (-) TimerEvent: {}
+[29.522572] (-) TimerEvent: {}
+[29.623025] (-) TimerEvent: {}
+[29.723601] (-) TimerEvent: {}
+[29.824059] (-) TimerEvent: {}
+[29.924492] (-) TimerEvent: {}
+[30.024933] (-) TimerEvent: {}
+[30.125413] (-) TimerEvent: {}
+[30.225874] (-) TimerEvent: {}
+[30.326384] (-) TimerEvent: {}
+[30.426875] (-) TimerEvent: {}
+[30.527328] (-) TimerEvent: {}
+[30.627795] (-) TimerEvent: {}
+[30.728431] (-) TimerEvent: {}
+[30.828850] (-) TimerEvent: {}
+[30.929347] (-) TimerEvent: {}
+[31.029917] (-) TimerEvent: {}
+[31.130499] (-) TimerEvent: {}
+[31.138669] (eclipse_pkg) Command: {'cmd': ['/usr/bin/python3', '-W', 'ignore:setup.py install is deprecated', '-W', 'ignore:easy_install command is deprecated', 'setup.py', 'develop', '--editable', '--build-directory', '/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/build', '--no-deps', 'symlink_data'], 'cwd': '/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg', 'env': {'HOSTNAME': 'XavierNX', 'SHLVL': '0', 'LD_LIBRARY_PATH': '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/lib:/workspaces/eclipse-test-2/install/eclipse_pkg_msgs/lib:/opt/ros/humble/opt/rviz_ogre_vendor/lib:/opt/ros/humble/lib/aarch64-linux-gnu:/opt/ros/humble/lib', 'HOME': '/root', 'OLDPWD': '/workspaces/eclipse-v2', 'ROS_PYTHON_VERSION': '3', 'COLCON_PREFIX_PATH': '/workspaces/eclipse-test-2/install', 'ROS_DISTRO': 'humble', '_': '/usr/bin/colcon', 'ROS_VERSION': '2', 'ENABLE_FOXGLOVE': 'true', 'ROS_LOCALHOST_ONLY': '0', 'PATH': '/opt/ros/humble/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin', 'LANG': 'C.UTF-8', 'ROS_DOMAIN_ID': '27', 'AMENT_PREFIX_PATH': '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs:/workspaces/eclipse-test-2/install/eclipse_pkg:/workspaces/eclipse-test-2/install/eclipse_pkg_msgs:/opt/ros/humble', 'DEBIAN_FRONTEND': 'noninteractive', 'PWD': '/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg', 'LC_ALL': 'C.UTF-8', 'ENABLE_YOLO': 'false', 'PYTHONPATH': '/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/python3.10/site-packages:/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs/local/lib/python3.10/dist-packages:/workspaces/eclipse-test-2/build/eclipse_pkg:/workspaces/eclipse-test-2/install/eclipse_pkg/lib/python3.10/site-packages:/workspaces/eclipse-test-2/install/eclipse_pkg_msgs/local/lib/python3.10/dist-packages:/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages', 'COLCON': '1', 'CMAKE_PREFIX_PATH': '/workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg_msgs:/workspaces/eclipse-test-2/install/eclipse_pkg_msgs'}, 'shell': False}
+[31.230626] (-) TimerEvent: {}
+[31.330994] (-) TimerEvent: {}
+[31.431354] (-) TimerEvent: {}
+[31.531694] (-) TimerEvent: {}
+[31.632086] (-) TimerEvent: {}
+[31.732514] (-) TimerEvent: {}
+[31.832915] (-) TimerEvent: {}
+[31.933297] (-) TimerEvent: {}
+[32.033636] (-) TimerEvent: {}
+[32.133957] (-) TimerEvent: {}
+[32.234325] (-) TimerEvent: {}
+[32.334674] (-) TimerEvent: {}
+[32.435066] (-) TimerEvent: {}
+[32.535447] (-) TimerEvent: {}
+[32.575752] (eclipse_pkg) StdoutLine: {'line': b'running develop\n'}
+[32.635589] (-) TimerEvent: {}
+[32.736077] (-) TimerEvent: {}
+[32.836454] (-) TimerEvent: {}
+[32.936808] (-) TimerEvent: {}
+[33.037178] (-) TimerEvent: {}
+[33.137529] (-) TimerEvent: {}
+[33.237955] (-) TimerEvent: {}
+[33.311641] (eclipse_pkg) StdoutLine: {'line': b'running egg_info\n'}
+[33.313061] (eclipse_pkg) StdoutLine: {'line': b'creating eclipse_pkg.egg-info\n'}
+[33.314136] (eclipse_pkg) StdoutLine: {'line': b'writing eclipse_pkg.egg-info/PKG-INFO\n'}
+[33.314999] (eclipse_pkg) StdoutLine: {'line': b'writing dependency_links to eclipse_pkg.egg-info/dependency_links.txt\n'}
+[33.316103] (eclipse_pkg) StdoutLine: {'line': b'writing entry points to eclipse_pkg.egg-info/entry_points.txt\n'}
+[33.317226] (eclipse_pkg) StdoutLine: {'line': b'writing requirements to eclipse_pkg.egg-info/requires.txt\n'}
+[33.318287] (eclipse_pkg) StdoutLine: {'line': b'writing top-level names to eclipse_pkg.egg-info/top_level.txt\n'}
+[33.318803] (eclipse_pkg) StdoutLine: {'line': b"writing manifest file 'eclipse_pkg.egg-info/SOURCES.txt'\n"}
+[33.328586] (eclipse_pkg) StdoutLine: {'line': b"reading manifest file 'eclipse_pkg.egg-info/SOURCES.txt'\n"}
+[33.334194] (eclipse_pkg) StdoutLine: {'line': b"writing manifest file 'eclipse_pkg.egg-info/SOURCES.txt'\n"}
+[33.338059] (-) TimerEvent: {}
+[33.341916] (eclipse_pkg) StdoutLine: {'line': b'running build_ext\n'}
+[33.342906] (eclipse_pkg) StdoutLine: {'line': b'Creating /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/python3.10/site-packages/eclipse-pkg.egg-link (link to .)\n'}
+[33.348323] (eclipse_pkg) StdoutLine: {'line': b'Installing eclipse_ai_controller script to /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/eclipse_pkg\n'}
+[33.349502] (eclipse_pkg) StdoutLine: {'line': b'Installing eclipse_test_controller script to /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/eclipse_pkg\n'}
+[33.350592] (eclipse_pkg) StdoutLine: {'line': b'Installing gamepad_drive script to /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/eclipse_pkg\n'}
+[33.351723] (eclipse_pkg) StdoutLine: {'line': b'Installing gps_node script to /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/eclipse_pkg\n'}
+[33.352805] (eclipse_pkg) StdoutLine: {'line': b'Installing gps_patrol_commander script to /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/eclipse_pkg\n'}
+[33.354088] (eclipse_pkg) StdoutLine: {'line': b'Installing gps_pose_covariance_odom script to /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/eclipse_pkg\n'}
+[33.355117] (eclipse_pkg) StdoutLine: {'line': b'Installing gps_velocity_odom script to /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/eclipse_pkg\n'}
+[33.356321] (eclipse_pkg) StdoutLine: {'line': b'Installing gps_waypoint_commander script to /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/eclipse_pkg\n'}
+[33.357364] (eclipse_pkg) StdoutLine: {'line': b'Installing iahrs script to /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/eclipse_pkg\n'}
+[33.358474] (eclipse_pkg) StdoutLine: {'line': b'Installing person_park_node script to /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/eclipse_pkg\n'}
+[33.359421] (eclipse_pkg) StdoutLine: {'line': b'Installing probe_sensor script to /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/eclipse_pkg\n'}
+[33.360544] (eclipse_pkg) StdoutLine: {'line': b'Installing yolo_3d_node script to /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/eclipse_pkg\n'}
+[33.361858] (eclipse_pkg) StdoutLine: {'line': b'Installing yolo_detect_node script to /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/lib/eclipse_pkg\n'}
+[33.362988] (eclipse_pkg) StdoutLine: {'line': b'\n'}
+[33.364119] (eclipse_pkg) StdoutLine: {'line': b'Installed /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg\n'}
+[33.365243] (eclipse_pkg) StdoutLine: {'line': b'running symlink_data\n'}
+[33.366448] (eclipse_pkg) StdoutLine: {'line': b'creating /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/ament_index\n'}
+[33.367580] (eclipse_pkg) StdoutLine: {'line': b'creating /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/ament_index/resource_index\n'}
+[33.368823] (eclipse_pkg) StdoutLine: {'line': b'creating /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/ament_index/resource_index/packages\n'}
+[33.369935] (eclipse_pkg) StdoutLine: {'line': b'symbolically linking /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/resource/eclipse_pkg -> /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/ament_index/resource_index/packages\n'}
+[33.370462] (eclipse_pkg) StdoutLine: {'line': b'symbolically linking /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/package.xml -> /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg\n'}
+[33.370981] (eclipse_pkg) StdoutLine: {'line': b'creating /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/launch\n'}
+[33.371465] (eclipse_pkg) StdoutLine: {'line': b'symbolically linking /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/launch/realsense_d435.launch.py -> /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/launch\n'}
+[33.372021] (eclipse_pkg) StdoutLine: {'line': b'symbolically linking /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/launch/description_ai.launch.py -> /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/launch\n'}
+[33.372550] (eclipse_pkg) StdoutLine: {'line': b'symbolically linking /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/launch/description.launch.py -> /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/launch\n'}
+[33.373038] (eclipse_pkg) StdoutLine: {'line': b'symbolically linking /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/launch/tars_autonomy.launch.py -> /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/launch\n'}
+[33.373496] (eclipse_pkg) StdoutLine: {'line': b'symbolically linking /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/launch/yolo_detect.launch.py -> /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/launch\n'}
+[33.374127] (eclipse_pkg) StdoutLine: {'line': b'creating /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/urdf\n'}
+[33.374582] (eclipse_pkg) StdoutLine: {'line': b'symbolically linking /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/urdf/robot.urdf -> /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/urdf\n'}
+[33.375045] (eclipse_pkg) StdoutLine: {'line': b'creating /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/config\n'}
+[33.375545] (eclipse_pkg) StdoutLine: {'line': b'symbolically linking /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/config/nav2_params_mudflat.yaml -> /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/config\n'}
+[33.376099] (eclipse_pkg) StdoutLine: {'line': b'symbolically linking /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/config/ekf.yaml -> /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/config\n'}
+[33.376577] (eclipse_pkg) StdoutLine: {'line': b'symbolically linking /workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/config/navsat_transform_node.yaml -> /workspaces/eclipse-test-2/install_verify_20260804/eclipse_pkg/share/eclipse_pkg/config\n'}
+[33.438290] (-) TimerEvent: {}
+[33.467843] (eclipse_pkg) CommandEnded: {'returncode': 0}
+[33.517009] (eclipse_pkg) JobEnded: {'identifier': 'eclipse_pkg', 'rc': 0}
+[33.520484] (-) EventReactorShutdown: {}

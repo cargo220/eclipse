@@ -1,0 +1,44 @@
+# ROS 2 common ignores
+/build/
+/install/
+/log/
+
+# Third-party source deps (cloned by scripts/setup_yolo_ros.sh; GPL-3.0)
+/src/yolo_ros/
+
+# Rosbag recordings
+/rosbag2*/
+/*.db3
+/rosbags/*
+!/rosbags/.gitkeep
+
+# Python common ignores
+*.pyc
+__pycache__/
+.venv*/
+
+# Arduino local WiFi credentials
+arduino/**/arduino_secrets.h
+
+# VSCode
+.vscode/*
+!.vscode/settings.json
+
+# Local tool / session dirs (regenerated per workspace)
+/.codex/
+/.agents/
+
+# Media (not tracked)
+*.MP4
+*.mp4
+
+# Personal memo (Lee's local notes, not committed)
+/memo/
+
+# Handoff documents (local, not committed)
+/handoff/
+
+# Person search/rear-parking experiment (keep locally, do not commit)
+/src/eclipse_pkg/eclipse_pkg/person_park_node.py
+/src/eclipse_pkg/eclipse_pkg/person_park_logic.py
+/src/eclipse_pkg/test/test_person_park_logic.py

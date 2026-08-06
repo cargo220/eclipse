@@ -1,0 +1,34 @@
+navsat_transform_node:
+  ros__parameters:
+    # --- 기본 설정 ---
+    frequency: 30.0
+
+    # --- 좌표 변환 설정 ---
+    # 천안 기준 자기 편각 (동편각 약 8도 → 라디안 변환)
+    # 동편각(East)은 양수값
+    magnetic_declination_radians: 0.1396
+
+    # IMU yaw=0 기준점 설정
+    # iahrs IMU는 orientation을 제공하지 않으므로
+    # navsat_transform_node가 GPS 두 점으로 초기 heading을 자동 계산
+    yaw_offset: 0.0
+
+    # --- GPS → 로컬 좌표 변환 설정 ---
+    # true: 로봇 시작 위치를 원점(0,0)으로 설정
+    zero_altitude: true
+
+    # true: GPS 두 점으로 초기 heading 자동 추정 (IMU yaw 없이 사용)
+    wait_for_datum: false
+
+    # broadcast_utm_transform: true로 하면 utm->map TF도 발행
+    broadcast_cartesian_transform: true
+    broadcast_cartesian_transform_as_parent_frame: false
+
+    # --- 토픽 설정 ---
+    # 입력
+    # /gps/fix          → GPS 원시 데이터
+    # /imu/data         → IMU 데이터 (각속도만 사용)
+    # /odometry/filtered → EKF 출력 (heading 추정에 사용)
+
+    # 출력
+    # /odometry/gps     → GPS를 로컬 좌표로 변환한 오도메트리 (ekf.yaml의 odom1로 연결)
