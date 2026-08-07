@@ -10,9 +10,7 @@
   <joint name="base_footprint_joint" type="fixed">
     <parent link="base_footprint"/>
     <child link="base_link"/>
-    <!-- 지면에서 base_link까지 공칭 높이: 약 0.30 m (Lee 추정, 실측 필요).
-         기존 0.090은 휠 반경만 반영해 4절 링크 다리 높이가 빠져 있었다. -->
-    <origin xyz="0 0 0.300" rpy="0 0 0"/>
+    <origin xyz="0 0 0.090" rpy="0 0 0"/>
   </joint>  
 
   <link name="base_link">
