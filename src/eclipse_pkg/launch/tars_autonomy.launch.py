@@ -92,6 +92,16 @@ def generate_launch_description():
         output='screen'
     )
 
+    # 4b. One-shot EKF yaw alignment using GPS motion-based heading, so the
+    # map frame's yaw does not stay pinned to whichever direction the robot
+    # happened to face at boot.
+    heading_calibration_node = Node(
+        package=pkg_name,
+        executable='heading_calibration_node',
+        name='heading_calibration_node',
+        output='screen'
+    )
+
     # 5. Remote UI (Foxglove Bridge)
     foxglove_bridge_node = Node(
         package='foxglove_bridge',
@@ -138,6 +148,7 @@ def generate_launch_description():
         realsense_launch,
         nav2_launch,
         gps_commander_node,
+        heading_calibration_node,
         foxglove_bridge_node,
         yolo_launch
     ])

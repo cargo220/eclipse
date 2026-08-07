@@ -43,7 +43,7 @@ WHEEL_TORQUE_DISABLE_ON_SHUTDOWN = True
 HEIGHT_TORQUE_HOLD_ON_SHUTDOWN = True
 CONTROL_DT = 0.09
 CMD_VEL_TIMEOUT_SEC = 0.5
-HEIGHT_STATUS_DT = 1.0
+HEIGHT_STATUS_DT = 0.5
 DEFAULT_VELOCITY_I_GAIN = 1920
 DEFAULT_VELOCITY_P_GAIN = 100
 
@@ -57,7 +57,7 @@ MOTOR_PWM_UNIT_PERCENT = 0.113
 MOTOR_SHUTDOWN_MASK = 0x3D
 MOTOR_BUS_WATCHDOG = 0
 MOTOR_BUS_WATCHDOG_UNIT_SEC = 0.02
-MOTOR_SAFETY_DT = 1.0
+MOTOR_SAFETY_DT = 0.5
 MOTOR_SAFETY_READ_FAILURE_LIMIT = 3
 MOTOR_SAFETY_WARN_LOG_INTERVAL_SEC = 2.0
 MOTOR_TEMP_WARN_SPEED_SCALE = 0.5
@@ -93,6 +93,10 @@ BASE_COV = 0.0018
 # GPS_node maps RTK Float/differential to 1 and RTK Fixed to 2.
 # Autonomous covariance handling accepts either corrected-GNSS state.
 GPS_MIN_GOOD_FIX_STATUS = 1
+# Starting a new autonomous goal requires RTK Fixed specifically: Float can
+# walk tens of cm while stationary, which would move the map origin under an
+# already-accepted goal.
+GPS_MIN_NAV_START_FIX_STATUS = 2
 GPS_GOOD_WHEEL_ODOM_COV = 0.015
 GPS_POSE_COVARIANCE_FLOOR = 0.004
 GPS_FIX_TIMEOUT_SEC = 1.0

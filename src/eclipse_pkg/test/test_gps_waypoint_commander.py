@@ -4,7 +4,10 @@ import rclpy
 from geometry_msgs.msg import PoseStamped, TransformStamped
 from std_srvs.srv import Trigger
 
-from eclipse_pkg.gps_waypoint_commander import GpsWaypointCommander
+from eclipse_pkg.gps_waypoint_commander import (
+    GpsWaypointCommander,
+    gps_fix_ready_for_navigation,
+)
 
 
 def _goal(frame_id='gps_link'):
@@ -73,6 +76,28 @@ def test_prepare_map_goal_ignores_zero_quaternion():
         assert math.isclose(
             result.pose.orientation.w, math.cos(expected_yaw / 2.0)
         )
+    finally:
+        node.destroy_node()
+        rclpy.shutdown()
+
+
+def test_gps_fix_ready_for_navigation_requires_minimum_status():
+    assert gps_fix_ready_for_navigation(2, 2) is True
+    assert gps_fix_ready_for_navigation(1, 2) is False
+    assert gps_fix_ready_for_navigation(None, 2) is False
+    assert gps_fix_ready_for_navigation(2, 1) is True
+
+
+def test_send_nav2_goal_rejects_when_gps_not_fixed():
+    rclpy.init()
+    node = GpsWaypointCommander()
+    try:
+        node._gps_fix_status = 1  # RTK Float, not Fixed.
+
+        node._send_nav2_goal(_goal())
+
+        assert node.send_goal_future is None
+        assert node._goal_handle is None
     finally:
         node.destroy_node()
         rclpy.shutdown()

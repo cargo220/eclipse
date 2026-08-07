@@ -12,10 +12,25 @@ from rclpy.time import Time
 
 from geometry_msgs.msg import PoseStamped
 from nav2_msgs.action import NavigateToPose
+from sensor_msgs.msg import NavSatFix
 from std_msgs.msg import Bool
 from std_srvs.srv import Trigger
 from tf2_geometry_msgs import do_transform_pose_stamped
 from tf2_ros import Buffer, TransformException, TransformListener
+
+from eclipse_pkg.eclipse_test_config import GPS_MIN_NAV_START_FIX_STATUS
+
+
+def gps_fix_ready_for_navigation(fix_status, minimum_status):
+    """Whether a NavSatStatus is solid enough to start a new goal.
+
+    Float can drift the map origin tens of cm while the robot is
+    stationary, so starting navigation requires RTK Fixed specifically,
+    not just the looser "corrected GNSS" threshold used elsewhere.
+    """
+    if fix_status is None:
+        return False
+    return int(fix_status) >= int(minimum_status)
 
 
 class GpsWaypointCommander(Node):
@@ -50,6 +65,21 @@ class GpsWaypointCommander(Node):
         self._cancel_requested = False
         self.send_goal_future = None
         self._cancel_future = None
+        self._gps_fix_status = None
+
+        # GPS_node publishes /gps/fix best-effort; match it so this
+        # subscription actually connects.
+        gps_fix_qos = QoSProfile(
+            reliability=ReliabilityPolicy.BEST_EFFORT,
+            history=HistoryPolicy.KEEP_LAST,
+            depth=1
+        )
+        self.gps_fix_sub = self.create_subscription(
+            NavSatFix,
+            '/gps/fix',
+            self.gps_fix_callback,
+            gps_fix_qos
+        )
 
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
@@ -79,6 +109,9 @@ class GpsWaypointCommander(Node):
             'Waiting for /goal_pose from Foxglove...'
         )
 
+    def gps_fix_callback(self, msg):
+        self._gps_fix_status = msg.status.status
+
     def goal_pose_callback(self, msg):
         self.get_logger().info(
             'Received navigation goal from Foxglove! '
@@ -97,6 +130,16 @@ class GpsWaypointCommander(Node):
         self._send_nav2_goal(msg)
 
     def _send_nav2_goal(self, msg):
+        if not gps_fix_ready_for_navigation(
+            self._gps_fix_status, GPS_MIN_NAV_START_FIX_STATUS
+        ):
+            self.get_logger().error(
+                'Rejecting goal: GPS is not RTK Fixed '
+                f'(current status={self._gps_fix_status}). '
+                'The map origin can drift while GPS is only RTK Float.'
+            )
+            return
+
         goal_pose = self._prepare_map_goal(msg)
         if goal_pose is None:
             return
