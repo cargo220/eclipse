@@ -31,6 +31,13 @@ def generate_launch_description():
         'config',
         'navsat_transform_node.yaml',
     )
+    urdf_path = os.path.join(
+        get_package_share_directory(pkg_name),
+        'urdf',
+        'robot.urdf',
+    )
+    with open(urdf_path, 'r', encoding='utf-8') as urdf_file:
+        robot_description = urdf_file.read()
     return LaunchDescription([
         DeclareLaunchArgument(
             'gamepad_cmd_vel_topic',
@@ -111,6 +118,19 @@ def generate_launch_description():
             executable='iahrs',
             name='iahrs_driver',
             output='screen',
+        ),
+
+        # URDF 고정 TF(base_link->camera_link 등)를 공급한다.
+        # camera_link가 없으면 RealSense 포인트클라우드의 TF 조회가
+        # 전부 실패해서 Nav2 costmap 마킹이 동작하지 않는다.
+        Node(
+            package='robot_state_publisher',
+            executable='robot_state_publisher',
+            name='robot_state_publisher',
+            output='screen',
+            parameters=[{
+                'robot_description': robot_description,
+            }],
         ),
 
         Node(

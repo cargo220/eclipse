@@ -3,7 +3,7 @@
 Default topics (camera_namespace:=camera, camera_name:=camera):
   /camera/camera/color/image_raw
   /camera/camera/aligned_depth_to_color/image_raw
-  /camera/camera/depth/color/points (pointcloud.enable:=true by default;
+  /camera/camera/depth/color/points (enable_pointcloud:=true by default;
   required by nav2_params_mudflat.yaml's local/global costmap obstacle layers)
 """
 
@@ -41,7 +41,10 @@ def generate_launch_description():
             'enable_color': enable_color,
             'enable_depth': enable_depth,
             'enable_sync': enable_sync,
-            'pointcloud.enable': enable_pointcloud,
+            # Jetson ARM 빌드(realsense2_camera 4.58.2)는 표준 이름
+            # 'pointcloud.enable'를 무시하고 'pointcloud__neon_.enable'을
+            # 요구한다. 표준 이름을 넘기면 클라우드가 발행되지 않는다.
+            'pointcloud__neon_.enable': enable_pointcloud,
             'device_type': device_type,
             'camera_namespace': camera_namespace,
             'camera_name': camera_name,

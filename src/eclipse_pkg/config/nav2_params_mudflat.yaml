@@ -72,7 +72,9 @@ local_costmap:
     ros__parameters:
       update_frequency: 5.0
       publish_frequency: 2.0
-      global_frame: odom
+      # EKF가 odom 없이 map->base_link을 직접 발행하는 단일 모드라
+      # odom 프레임이 존재하지 않는다. map 기준으로 유지한다.
+      global_frame: map
       robot_base_frame: base_link
       use_sim_time: false
       rolling_window: true
