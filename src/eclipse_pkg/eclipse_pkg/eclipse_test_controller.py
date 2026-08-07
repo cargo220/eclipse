@@ -186,9 +186,8 @@ class EclipseTestController(Node):
 
         # Nav2 자율주행 중에는 heading_hold가 경로 추종용 미세 회전 명령을
         # "직진 의도"로 오인해 되돌리려 하므로, 자율주행 중엔 꺼야 한다.
-        # /drive/autonomy_active(gps_waypoint_commander -> person_park_node가 실시간
-        # 발행)가 True인 동안 heading_hold를 끈다: Nav2 주행 + 사람 접근/주차
-        # 시퀀스 전체가 여기 해당한다.
+        # /drive/autonomy_active(gps_waypoint_commander가 실시간 발행)가 True인
+        # 동안 heading_hold를 끈다: Nav2 자율주행 구간 전체가 여기 해당한다.
         self.autonomy_active = False
         self.autonomy_reverse_blocked = False
         self.navigation_stop_latched = False

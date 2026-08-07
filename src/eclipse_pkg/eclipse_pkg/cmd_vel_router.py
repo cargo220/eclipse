@@ -1,14 +1,13 @@
-"""Route one manual, Nav2, or person-parking velocity source to the motors."""
+"""Route the sole manual or Nav2 velocity source to the motors."""
 
 import rclpy
 from geometry_msgs.msg import Twist
 from rclpy.node import Node
-from std_msgs.msg import Bool, String
+from std_msgs.msg import Bool
 
 from eclipse_pkg.cmd_vel_logic import (
     SOURCE_MANUAL,
     SOURCE_NAV,
-    SOURCE_PERSON,
     selected_source,
 )
 
@@ -24,7 +23,6 @@ class CmdVelRouter(Node):
         )
 
         self.autonomy_active = False
-        self.person_state = 'IDLE'
         self.active_source = None
         self.latest = {}
 
@@ -42,26 +40,14 @@ class CmdVelRouter(Node):
             10,
         )
         self.create_subscription(
-            Twist,
-            '/cmd_vel/person',
-            lambda msg: self._velocity_callback(SOURCE_PERSON, msg),
-            10,
-        )
-        self.create_subscription(
             Bool,
             '/drive/autonomy_active',
             self._autonomy_callback,
             10,
         )
-        self.create_subscription(
-            String,
-            '/person_park/status',
-            self._status_callback,
-            10,
-        )
         self.create_timer(0.05, self._publish_selected)
         self.get_logger().info(
-            'cmd_vel router ready: manual/nav/person -> /cmd_vel'
+            'cmd_vel router ready: manual/nav -> /cmd_vel'
         )
 
     def _velocity_callback(self, source: str, msg: Twist) -> None:
@@ -70,11 +56,8 @@ class CmdVelRouter(Node):
     def _autonomy_callback(self, msg: Bool) -> None:
         self.autonomy_active = bool(msg.data)
 
-    def _status_callback(self, msg: String) -> None:
-        self.person_state = msg.data
-
     def _publish_selected(self) -> None:
-        source = selected_source(self.autonomy_active, self.person_state)
+        source = selected_source(self.autonomy_active)
         if source != self.active_source:
             # 소스 전환 경계에서는 반드시 정지 명령을 한 번 보낸다.
             self.output_pub.publish(Twist())

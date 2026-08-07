@@ -141,8 +141,8 @@ class GamepadDriveNode(Node):
             10,
         )
         self.create_subscription(Joy, self.joy_topic, self.joy_callback, 10)
-        # Nav2 주행 + person_park_node 접근/주차 시퀀스 동안(True) /cmd_vel 발행을
-        # 멈춰서 자율주행 명령과 충돌하지 않게 한다. 평소(False)엔 원격조종이 기본값.
+        # Nav2 주행 동안(True) /cmd_vel 발행을 멈춰서 자율주행 명령과
+        # 충돌하지 않게 한다. 평소(False)엔 원격조종이 기본값.
         self.autonomy_active = False
         self.create_subscription(
             Bool, AUTONOMY_ACTIVE_TOPIC, self._autonomy_active_callback, 10
@@ -271,7 +271,7 @@ class GamepadDriveNode(Node):
 
     def publish_drive_command(self) -> None:
         if self.autonomy_active:
-            # 자율주행(Nav2 / person_park_node)이 /cmd_vel을 담당하는 동안은
+            # 자율주행(Nav2)이 /cmd_vel을 담당하는 동안은
             # 게임패드가 끼어들어 명령을 덮어쓰지 않도록 발행을 멈춘다.
             return
 
