@@ -1,13 +1,17 @@
-Metadata-Version: 2.1
-Name: eclipse-pkg
+Metadata-Version: 2.4
+Name: eclipse_pkg
 Version: 0.0.0
 Summary: TODO: Package description
-Home-page: UNKNOWN
 Maintainer: lee
 Maintainer-email: lee@todo.todo
 License: TODO: License declaration
-Platform: UNKNOWN
+Requires-Dist: setuptools
+Requires-Dist: pyserial
 Provides-Extra: test
-
-UNKNOWN
-
+Requires-Dist: pytest; extra == "test"
+Dynamic: license
+Dynamic: maintainer
+Dynamic: maintainer-email
+Dynamic: provides-extra
+Dynamic: requires-dist
+Dynamic: summary

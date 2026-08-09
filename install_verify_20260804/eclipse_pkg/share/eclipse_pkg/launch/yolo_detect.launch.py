@@ -1,1 +1,0 @@
-/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg/launch/yolo_detect.launch.py

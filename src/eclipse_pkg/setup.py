@@ -39,10 +39,10 @@ setup(
             'yolo_3d_node = eclipse_pkg.yolo_3d_node:main',
             'gps_waypoint_commander = eclipse_pkg.gps_waypoint_commander:main',
             'heading_calibration_node = eclipse_pkg.heading_calibration_node:main',
+            'gps_fix_gate_node = eclipse_pkg.gps_fix_gate_node:main',
             'probe_sensor = eclipse_pkg.probe_sensor:main',
             'gps_patrol_commander = eclipse_pkg.gps_patrol_commander:main',
             'eclipse_ai_controller = eclipse_pkg.eclipse_ai_controller:main',
-            'cmd_vel_router = eclipse_pkg.cmd_vel_router:main',
         ],
     },
 )

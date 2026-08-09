@@ -4,7 +4,7 @@ set -euo pipefail
 
 WORKSPACE="${ECLIPSE_WORKSPACE:-/home/tars/eclipse-test-2}"
 IMAGE="${ECLIPSE_DOCKER_IMAGE:-eclipse-test-2:humble-yolo}"
-CONTAINER="${ECLIPSE_CONTAINER_NAME:-eclipse_test2_yolo_check}"
+CONTAINER="${ECLIPSE_CONTAINER_NAME:-eclipse_test3_yolo_check}"
 DOMAIN_ID="${ROS_DOMAIN_ID:-27}"
 MODEL="${YOLO_MODEL:-/workspaces/eclipse-test-2/yolov8n.pt}"
 DEVICE="${YOLO_DEVICE:-cpu}"

@@ -22,6 +22,7 @@ def generate_launch_description():
     enable_depth = LaunchConfiguration('enable_depth')
     enable_sync = LaunchConfiguration('enable_sync')
     enable_pointcloud = LaunchConfiguration('enable_pointcloud')
+    config_file = LaunchConfiguration('config_file')
     device_type = LaunchConfiguration('device_type')
     camera_namespace = LaunchConfiguration('camera_namespace')
     camera_name = LaunchConfiguration('camera_name')
@@ -41,10 +42,11 @@ def generate_launch_description():
             'enable_color': enable_color,
             'enable_depth': enable_depth,
             'enable_sync': enable_sync,
-            # Jetson ARM 빌드(realsense2_camera 4.58.2)는 표준 이름
-            # 'pointcloud.enable'를 무시하고 'pointcloud__neon_.enable'을
-            # 요구한다. 표준 이름을 넘기면 클라우드가 발행되지 않는다.
-            'pointcloud__neon_.enable': enable_pointcloud,
+            # Jetson ARM NEON 빌드(realsense2_camera 4.58.2): 노드가
+            # pointcloud 파라미터를 pointcloud__neon_ 접두사로 선언해서
+            # rs_launch.py의 표준 이름 pointcloud.enable로는 전달이 무시된다.
+            # config_file 경유로 노드에 직접 주입한다.
+            'config_file': config_file,
             'device_type': device_type,
             'camera_namespace': camera_namespace,
             'camera_name': camera_name,
@@ -83,6 +85,15 @@ def generate_launch_description():
             ),
         ),
         DeclareLaunchArgument(
+            'config_file',
+            default_value=os.path.join(
+                get_package_share_directory('eclipse_pkg'),
+                'config',
+                'realsense_pointcloud.yaml',
+            ),
+            description='YAML injecting pointcloud__neon_ params directly into the node.',
+        ),
+        DeclareLaunchArgument(
             'device_type',
             default_value='d435',
             description='RealSense device type filter (e.g. d435).',
@@ -104,7 +115,7 @@ def generate_launch_description():
         ),
         DeclareLaunchArgument(
             'depth_profile',
-            default_value='424x240x30',
+            default_value='424x240x20',
             description='depth_module.depth_profile (WxHxFPS).',
         ),
         realsense_launch,

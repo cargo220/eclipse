@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import os
 import threading
+import time
 from typing import Dict, List, Optional, Set, Union
 
 import rclpy
@@ -386,6 +387,8 @@ class YoloDetectNode(Node):
         self.declare_parameter('denied_classes', '')
         # auto | true | false — auto enables for *.engine models
         self.declare_parameter('force_cpu_nms', 'auto')
+        # 0 = unlimited; >0 caps inference Hz (debug keeps camera rate)
+        self.declare_parameter('infer_rate', 0.0)
 
         self._model_path = (
             self.get_parameter('model').get_parameter_value().string_value
@@ -511,6 +514,15 @@ class YoloDetectNode(Node):
             self._force_cpu_nms = False
         else:
             self._force_cpu_nms = is_engine
+
+        infer_rate = (
+            self.get_parameter('infer_rate')
+            .get_parameter_value()
+            .double_value
+        )
+        self._infer_interval = (1.0 / infer_rate) if infer_rate > 0.0 else 0.0
+        self._last_infer_mono = 0.0
+        self._last_boxes: Optional[List[tuple]] = None
 
         self._bridge = CvBridge()
         self._busy = False
@@ -731,6 +743,25 @@ class YoloDetectNode(Node):
         assert self._model is not None
         cv_image = self._bridge.imgmsg_to_cv2(msg, desired_encoding='bgr8')
 
+        need_debug = (
+            self._debug_pub is not None
+            or self._debug_compressed_pub is not None
+            or self._h264_sink is not None
+        )
+
+        now = time.monotonic()
+        do_infer = (
+            self._infer_interval <= 0.0
+            or self._last_boxes is None
+            or (now - self._last_infer_mono) >= self._infer_interval
+        )
+
+        if not do_infer:
+            # Light path: no predict; redraw cached boxes at camera rate.
+            if need_debug:
+                self._emit_debug(msg, self._draw_cached(cv_image))
+            return
+
         predict_kwargs = {
             'source': cv_image,
             'conf': self._threshold,
@@ -747,6 +778,7 @@ class YoloDetectNode(Node):
         det_array = Detection2DArray()
         det_array.header = msg.header
 
+        cached_boxes: List[tuple] = []
         boxes = result.boxes
         if boxes is not None and len(boxes) > 0:
             # Prefer node COCO/fallback names. TRT result.names is often class0..N
@@ -794,24 +826,39 @@ class YoloDetectNode(Node):
                 det.results.append(hyp)
                 det.id = class_name
                 det_array.detections.append(det)
+                cached_boxes.append(
+                    (int(x1), int(y1), int(x2), int(y2),
+                     f'{class_name} {score:.2f}')
+                )
 
         self._detections_pub.publish(det_array)
+        self._last_infer_mono = time.monotonic()
+        self._last_boxes = cached_boxes
 
-        need_debug = (
-            self._debug_pub is not None
-            or self._debug_compressed_pub is not None
-            or self._h264_sink is not None
-        )
-        if not need_debug:
-            return
+        if need_debug:
+            # TRT engines often expose names as class0/class1; plot() labels
+            # those literally. Force COCO/fallback names so debug shows
+            # "person" etc.
+            try:
+                result.names = dict(self._class_names)
+            except Exception:
+                pass
+            self._emit_debug(msg, self._draw_cached(cv_image))
 
-        # TRT engines often expose names as class0/class1; plot() labels those
-        # literally. Force COCO/fallback names so debug shows "person" etc.
-        try:
-            result.names = dict(self._class_names)
-        except Exception:
-            pass
-        annotated = result.plot()
+    def _draw_cached(self, frame):
+        """Draw cached boxes on a fresh frame (no inference this tick)."""
+        import cv2
+
+        annotated = frame
+        for (x1, y1, x2, y2, label) in (self._last_boxes or []):
+            cv2.rectangle(annotated, (x1, y1), (x2, y2), (0, 255, 0), 2)
+            cv2.putText(
+                annotated, label, (x1, max(10, y1 - 6)),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.45, (0, 255, 0), 1, cv2.LINE_AA,
+            )
+        return annotated
+
+    def _emit_debug(self, msg: Image, annotated) -> None:
         if self._h264_sink is not None:
             self._h264_sink.write(annotated)
         view = self._downscale_debug(annotated)

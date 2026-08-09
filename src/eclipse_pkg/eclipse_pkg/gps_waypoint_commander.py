@@ -10,15 +10,21 @@ from rclpy.action import ActionClient
 from rclpy.qos import QoSProfile, ReliabilityPolicy, HistoryPolicy
 from rclpy.time import Time
 
+from geographic_msgs.msg import GeoPoint
 from geometry_msgs.msg import PoseStamped
 from nav2_msgs.action import NavigateToPose
+from robot_localization.srv import FromLL
 from sensor_msgs.msg import NavSatFix
 from std_msgs.msg import Bool
 from std_srvs.srv import Trigger
 from tf2_geometry_msgs import do_transform_pose_stamped
 from tf2_ros import Buffer, TransformException, TransformListener
 
-from eclipse_pkg.eclipse_test_config import GPS_MIN_NAV_START_FIX_STATUS
+from eclipse_pkg.eclipse_test_config import (
+    GPS_MIN_GOOD_FIX_STATUS,
+    GPS_MIN_NAV_START_FIX_STATUS,
+)
+from eclipse_pkg_msgs.srv import GpsGoal
 
 
 def gps_fix_ready_for_navigation(fix_status, minimum_status):
@@ -104,6 +110,17 @@ class GpsWaypointCommander(Node):
             self.cancel_navigation_callback,
         )
 
+        # 2026-08-09: Foxglove 3D 패널 클릭(/goal_pose)은 로봇의 map 프레임
+        # 로컬 좌표(미터)일 뿐 실제 위경도와 무관하다. 이 서비스는
+        # robot_localization의 /fromLL(GPS 융합과 동일한 datum/UTM 변환)로
+        # 실제 위경도를 map 프레임으로 바꿔 같은 네비게이션 경로로 보낸다.
+        self.fromll_client = self.create_client(FromLL, '/fromLL')
+        self.gps_goal_service = self.create_service(
+            GpsGoal,
+            '/navigation/gps_goal',
+            self.gps_goal_callback,
+        )
+
         self.get_logger().info(
             'GPS Waypoint Commander initialized. '
             'Waiting for /goal_pose from Foxglove...'
@@ -129,14 +146,73 @@ class GpsWaypointCommander(Node):
         )
         self._send_nav2_goal(msg)
 
-    def _send_nav2_goal(self, msg):
+    def gps_goal_callback(self, request, response):
+        # 2026-08-09 Lee 승인: 필드 테스트 중 RTK Fixed가 잡히지 않아
+        # (DGNSS, hacc 수 m) 위경도 목표 경로만 한시적으로 GPS_MIN_GOOD_FIX_STATUS
+        # (RTK Float/DGNSS 이상)까지 완화한다. /goal_pose(Foxglove 클릭) 경로는
+        # 기존 GPS_MIN_NAV_START_FIX_STATUS(RTK Fixed) 그대로 유지된다.
+        # 이 상태에서는 map 원점이 수 m 단위로 틀어질 수 있어 위치 정확도가
+        # 떨어진다는 점을 감수한 임시 완화다.
         if not gps_fix_ready_for_navigation(
-            self._gps_fix_status, GPS_MIN_NAV_START_FIX_STATUS
+            self._gps_fix_status, GPS_MIN_GOOD_FIX_STATUS
+        ):
+            response.accepted = False
+            response.message = (
+                'Rejecting goal: GPS fix too weak '
+                f'(current status={self._gps_fix_status}).'
+            )
+            self.get_logger().error(response.message)
+            return response
+
+        if not self.fromll_client.service_is_ready():
+            response.accepted = False
+            response.message = '/fromLL service not available.'
+            self.get_logger().error(response.message)
+            return response
+
+        ll_request = FromLL.Request()
+        ll_request.ll_point = GeoPoint(
+            latitude=request.latitude,
+            longitude=request.longitude,
+            altitude=0.0,
+        )
+        future = self.fromll_client.call_async(ll_request)
+        future.add_done_callback(self._fromll_done_callback)
+
+        response.accepted = True
+        response.message = (
+            'Lat/lon conversion requested; goal dispatch is async. '
+            'Check /navigate_to_pose feedback for progress.'
+        )
+        return response
+
+    def _fromll_done_callback(self, future):
+        try:
+            result = future.result()
+        except Exception as exc:
+            self.get_logger().error(f'/fromLL call failed: {exc}')
+            return
+
+        goal = PoseStamped()
+        goal.header.frame_id = 'map'
+        goal.header.stamp = self.get_clock().now().to_msg()
+        goal.pose.position = result.map_point
+        goal.pose.orientation.w = 1.0
+        self.get_logger().info(
+            'Converted lat/lon to map goal via /fromLL: '
+            f'X={goal.pose.position.x:.2f}, Y={goal.pose.position.y:.2f}'
+        )
+        self._send_nav2_goal(goal, min_fix_status=GPS_MIN_GOOD_FIX_STATUS)
+
+    def _send_nav2_goal(self, msg, min_fix_status=GPS_MIN_NAV_START_FIX_STATUS):
+        if not gps_fix_ready_for_navigation(
+            self._gps_fix_status, min_fix_status
         ):
             self.get_logger().error(
-                'Rejecting goal: GPS is not RTK Fixed '
-                f'(current status={self._gps_fix_status}). '
-                'The map origin can drift while GPS is only RTK Float.'
+                'Rejecting goal: GPS fix too weak '
+                f'(current status={self._gps_fix_status}, '
+                f'required>={min_fix_status}). '
+                'The map origin can drift while GPS is not RTK Fixed.'
             )
             return
 

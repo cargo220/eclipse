@@ -127,6 +127,10 @@ class GamepadDriveNode(Node):
         self.last_joy_time: float | None = None  # 마지막 Joy 메시지 수신 시간
         self.previous_buttons: list[int] = []  # rising edge 검출용 직전 버튼 배열
         self.previous_height_axis_direction = 0  # D-pad 높낮이 rising edge 검출 상태
+        # 유휴 상태에서 0 Twist를 매 tick 재발행하면 수동 `ros2 topic pub` 테스트 등
+        # 다른 /cmd_vel 퍼블리셔와 경합한다. 0 상태로 "전환"될 때만 한 번 발행하고,
+        # 이미 0인 동안은 재발행하지 않는다(2026-08-10 docker_2/docker_3 병합).
+        self._last_cmd_vel_was_zero = True
 
         self.cmd_vel_pub = self.create_publisher(Twist, self.cmd_vel_topic, 10)
         self.drive_state_pub = self.create_publisher(String, self.drive_state_topic, 10)
@@ -287,10 +291,13 @@ class GamepadDriveNode(Node):
             input_age_sec=input_age_sec,
         )  # 안전 게이트와 rate limit을 통과한 운전 출력
 
-        twist = Twist()
-        twist.linear.x = output.linear
-        twist.angular.z = output.angular
-        self.cmd_vel_pub.publish(twist)
+        is_zero = output.linear == 0.0 and output.angular == 0.0
+        if not (is_zero and self._last_cmd_vel_was_zero):
+            twist = Twist()
+            twist.linear.x = output.linear
+            twist.angular.z = output.angular
+            self.cmd_vel_pub.publish(twist)
+        self._last_cmd_vel_was_zero = is_zero
 
         state_msg = String()
         state_msg.data = output.state

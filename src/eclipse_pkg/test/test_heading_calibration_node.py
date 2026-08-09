@@ -4,6 +4,7 @@ from geometry_msgs.msg import PoseWithCovarianceStamped
 from nav_msgs.msg import Odometry
 
 from eclipse_pkg.heading_calibration_node import (
+    HeadingCalibrationNode,
     YAW_COVARIANCE_INDEX,
     build_set_pose_request,
 )
@@ -50,3 +51,60 @@ def test_build_set_pose_request_keeps_position_takes_heading_orientation():
         request.pose.pose.covariance[YAW_COVARIANCE_INDEX], 0.02
     )
     assert math.isclose(request.pose.pose.covariance[0], 0.01)
+
+
+class _FakeLogger:
+    def info(self, *_args, **_kwargs):
+        pass
+
+    def error(self, *_args, **_kwargs):
+        pass
+
+
+class _FakeFuture:
+    def __init__(self, result=None, exception=None):
+        self._result = result
+        self._exception = exception
+
+    def result(self):
+        if self._exception is not None:
+            raise self._exception
+        return self._result
+
+
+class _FakePublisher:
+    def __init__(self):
+        self.published = []
+
+    def publish(self, msg):
+        self.published.append(msg)
+
+
+class _FakeHeadingCalibrationNode:
+    """Duck-typed stand-in so the callback can run without rclpy.init()."""
+
+    def __init__(self):
+        self.done_pub = _FakePublisher()
+
+    def get_logger(self):
+        return _FakeLogger()
+
+
+def test_set_pose_response_callback_publishes_done_signal_on_success():
+    fake_self = _FakeHeadingCalibrationNode()
+
+    HeadingCalibrationNode._set_pose_response_callback(
+        fake_self, _FakeFuture(result=None)
+    )
+
+    assert len(fake_self.done_pub.published) == 1
+
+
+def test_set_pose_response_callback_skips_done_signal_on_failure():
+    fake_self = _FakeHeadingCalibrationNode()
+
+    HeadingCalibrationNode._set_pose_response_callback(
+        fake_self, _FakeFuture(exception=RuntimeError('set_pose failed'))
+    )
+
+    assert fake_self.done_pub.published == []

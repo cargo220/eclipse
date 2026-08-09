@@ -30,7 +30,7 @@ cleanup() {
 }
 
 export ECLIPSE_LAUNCH_FILE="description.launch.py"
-export ECLIPSE_CONTAINER_NAME="${ECLIPSE_CONTAINER_NAME:-eclipse_test2_description_live}"
+export ECLIPSE_CONTAINER_NAME="${ECLIPSE_CONTAINER_NAME:-eclipse_test3_description_live}"
 
 if [ "$ENABLE_YOLO_TRT" = true ]; then
   echo "ENABLE_YOLO_TRT=true → starting RealSense + YOLO TRT first"

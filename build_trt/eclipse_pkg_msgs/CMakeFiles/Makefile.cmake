@@ -489,6 +489,7 @@ set(CMAKE_MAKEFILE_DEPENDS
   "/workspaces/eclipse-test-2/src/eclipse_pkg_msgs/CMakeLists.txt"
   "/workspaces/eclipse-test-2/src/eclipse_pkg_msgs/msg/PresentCurrent.msg"
   "/workspaces/eclipse-test-2/src/eclipse_pkg_msgs/package.xml"
+  "/workspaces/eclipse-test-2/src/eclipse_pkg_msgs/srv/GpsGoal.srv"
   )
 
 # The corresponding makefile is:
@@ -510,6 +511,7 @@ set(CMAKE_MAKEFILE_PRODUCTS
   "ament_cmake_symlink_install/ament_cmake_symlink_install_uninstall_script.cmake"
   "CTestConfiguration.ini"
   "ament_cmake_core/stamps/PresentCurrent.msg.stamp"
+  "ament_cmake_core/stamps/GpsGoal.srv.stamp"
   "ament_cmake_core/stamps/package.xml.stamp"
   "ament_cmake_core/stamps/package_xml_2_cmake.py.stamp"
   "rosidl_generator_c/eclipse_pkg_msgs/msg/rosidl_generator_c__visibility_control.h"

@@ -8,6 +8,7 @@ import time
 import rclpy
 import serial
 from geometry_msgs.msg import PoseWithCovarianceStamped, TwistStamped
+from nav_msgs.msg import Odometry
 from rclpy.node import Node
 from rclpy.qos import HistoryPolicy, QoSProfile, ReliabilityPolicy
 from sensor_msgs.msg import NavSatFix, NavSatStatus
@@ -271,6 +272,17 @@ class GpsNode(Node):
         self._pub_heading = self.create_publisher(
             PoseWithCovarianceStamped, self._heading_topic, qos
         )
+        # Foxglove-only visualization topic. This is intentionally separate
+        # from /gps/heading so a held/stale heading is never fed back to EKF.
+        self._pub_heading_visual = self.create_publisher(
+            PoseWithCovarianceStamped, '/gps/heading_visual', qos
+        )
+        self._odom_sub = self.create_subscription(
+            Odometry, '/odometry/filtered', self._visual_odom_callback, 10
+        )
+        self._visual_timer = self.create_timer(
+            0.2, self._publish_visual_heading
+        )
 
         self._ser = None
         self._stop = threading.Event()
@@ -287,6 +299,10 @@ class GpsNode(Node):
         self._ntrip_status = "idle"
         self._ntrip_bytes = 0
         self._ntrip_gga_count = 0
+        self._visual_x = 0.0
+        self._visual_y = 0.0
+        self._visual_yaw = 0.0
+        self._last_gps_heading_yaw = None
 
         try:
             self._ser = serial.Serial(self._port, self._baud, timeout=0.2)
@@ -546,6 +562,7 @@ class GpsNode(Node):
             math.sin((math.pi / 2.0) - heading_true_rad),
             math.cos((math.pi / 2.0) - heading_true_rad),
         )
+        self._last_gps_heading_yaw = yaw_ros
 
         pose = PoseWithCovarianceStamped()
         pose.header.stamp = stamp
@@ -558,6 +575,32 @@ class GpsNode(Node):
         pose.pose.covariance = covariance
 
         self._pub_heading.publish(pose)
+
+    def _visual_odom_callback(self, msg: Odometry) -> None:
+        self._visual_x = msg.pose.pose.position.x
+        self._visual_y = msg.pose.pose.position.y
+        orientation = msg.pose.pose.orientation
+        self._visual_yaw = math.atan2(
+            2.0 * (orientation.w * orientation.z),
+            1.0 - 2.0 * (orientation.z * orientation.z),
+        )
+
+    def _publish_visual_heading(self) -> None:
+        """Publish a Foxglove-only arrow continuously, without EKF feedback."""
+        yaw = (
+            self._last_gps_heading_yaw
+            if self._last_gps_heading_yaw is not None
+            else self._visual_yaw
+        )
+        pose = PoseWithCovarianceStamped()
+        pose.header.stamp = self.get_clock().now().to_msg()
+        pose.header.frame_id = 'map'
+        pose.pose.pose.position.x = self._visual_x
+        pose.pose.pose.position.y = self._visual_y
+        pose.pose.pose.orientation.z = math.sin(yaw / 2.0)
+        pose.pose.pose.orientation.w = math.cos(yaw / 2.0)
+        pose.pose.covariance[35] = self._heading_yaw_variance
+        self._pub_heading_visual.publish(pose)
 
     def _on_nav_status(self, payload: bytes) -> None:
         if len(payload) < 16:

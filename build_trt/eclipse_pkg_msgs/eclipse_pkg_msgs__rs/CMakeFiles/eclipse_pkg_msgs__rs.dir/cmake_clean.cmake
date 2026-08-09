@@ -4,6 +4,8 @@ file(REMOVE_RECURSE
   "../rosidl_generator_rs/eclipse_pkg_msgs/rust/src/lib.rs"
   "../rosidl_generator_rs/eclipse_pkg_msgs/rust/src/msg.rs"
   "../rosidl_generator_rs/eclipse_pkg_msgs/rust/src/msg/rmw.rs"
+  "../rosidl_generator_rs/eclipse_pkg_msgs/rust/src/srv.rs"
+  "../rosidl_generator_rs/eclipse_pkg_msgs/rust/src/srv/rmw.rs"
   "CMakeFiles/eclipse_pkg_msgs__rs"
 )
 

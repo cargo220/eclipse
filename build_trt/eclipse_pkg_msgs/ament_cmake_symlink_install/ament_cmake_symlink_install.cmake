@@ -372,8 +372,20 @@ ament_cmake_symlink_install_directory("/workspaces/eclipse-test-2/src/eclipse_pk
 # install(FILES "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_adapter/eclipse_pkg_msgs/msg/PresentCurrent.idl" "DESTINATION" "share/eclipse_pkg_msgs/msg")
 ament_cmake_symlink_install_files("/workspaces/eclipse-test-2/src/eclipse_pkg_msgs" FILES "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_adapter/eclipse_pkg_msgs/msg/PresentCurrent.idl" "DESTINATION" "share/eclipse_pkg_msgs/msg")
 
+# install(FILES "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_adapter/eclipse_pkg_msgs/srv/GpsGoal.idl" "DESTINATION" "share/eclipse_pkg_msgs/srv")
+ament_cmake_symlink_install_files("/workspaces/eclipse-test-2/src/eclipse_pkg_msgs" FILES "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_adapter/eclipse_pkg_msgs/srv/GpsGoal.idl" "DESTINATION" "share/eclipse_pkg_msgs/srv")
+
 # install(FILES "/workspaces/eclipse-test-2/src/eclipse_pkg_msgs/msg/PresentCurrent.msg" "DESTINATION" "share/eclipse_pkg_msgs/msg")
 ament_cmake_symlink_install_files("/workspaces/eclipse-test-2/src/eclipse_pkg_msgs" FILES "/workspaces/eclipse-test-2/src/eclipse_pkg_msgs/msg/PresentCurrent.msg" "DESTINATION" "share/eclipse_pkg_msgs/msg")
+
+# install(FILES "/workspaces/eclipse-test-2/src/eclipse_pkg_msgs/srv/GpsGoal.srv" "DESTINATION" "share/eclipse_pkg_msgs/srv")
+ament_cmake_symlink_install_files("/workspaces/eclipse-test-2/src/eclipse_pkg_msgs" FILES "/workspaces/eclipse-test-2/src/eclipse_pkg_msgs/srv/GpsGoal.srv" "DESTINATION" "share/eclipse_pkg_msgs/srv")
+
+# install(FILES "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_cmake/srv/GpsGoal_Request.msg" "DESTINATION" "share/eclipse_pkg_msgs/srv")
+ament_cmake_symlink_install_files("/workspaces/eclipse-test-2/src/eclipse_pkg_msgs" FILES "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_cmake/srv/GpsGoal_Request.msg" "DESTINATION" "share/eclipse_pkg_msgs/srv")
+
+# install(FILES "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_cmake/srv/GpsGoal_Response.msg" "DESTINATION" "share/eclipse_pkg_msgs/srv")
+ament_cmake_symlink_install_files("/workspaces/eclipse-test-2/src/eclipse_pkg_msgs" FILES "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_cmake/srv/GpsGoal_Response.msg" "DESTINATION" "share/eclipse_pkg_msgs/srv")
 
 # install(FILES "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/ament_cmake_index/share/ament_index/resource_index/package_run_dependencies/eclipse_pkg_msgs" "DESTINATION" "share/ament_index/resource_index/package_run_dependencies")
 ament_cmake_symlink_install_files("/workspaces/eclipse-test-2/src/eclipse_pkg_msgs" FILES "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/ament_cmake_index/share/ament_index/resource_index/package_run_dependencies/eclipse_pkg_msgs" "DESTINATION" "share/ament_index/resource_index/package_run_dependencies")

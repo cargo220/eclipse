@@ -1,0 +1,258 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"childIndexes" : 
+					[
+						1,
+						2
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-8f6e7287b0f0f20c2954.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14,
+						15,
+						17,
+						18
+					]
+				},
+				{
+					"build" : "eclipse_pkg_msgs__py",
+					"jsonFile" : "directory-eclipse_pkg_msgs__py-794995fba2ee524a3cbc.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/eclipse_pkg_msgs__py",
+					"targetIndexes" : 
+					[
+						4
+					]
+				},
+				{
+					"build" : "eclipse_pkg_msgs__rs",
+					"jsonFile" : "directory-eclipse_pkg_msgs__rs-dc5c8ae3fa3bb73e9a32.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/eclipse_pkg_msgs__rs",
+					"targetIndexes" : 
+					[
+						16
+					]
+				}
+			],
+			"name" : "",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0,
+						1,
+						2
+					],
+					"name" : "eclipse_pkg_msgs",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14,
+						15,
+						16,
+						17,
+						18
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "ament_cmake_python_build_eclipse_pkg_msgs_egg::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ament_cmake_python_build_eclipse_pkg_msgs_egg-052dd3446305128b3c29.json",
+					"name" : "ament_cmake_python_build_eclipse_pkg_msgs_egg",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "ament_cmake_python_symlink_eclipse_pkg_msgs::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ament_cmake_python_symlink_eclipse_pkg_msgs-192b0dc40437db3259b6.json",
+					"name" : "ament_cmake_python_symlink_eclipse_pkg_msgs",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "eclipse_pkg_msgs::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-eclipse_pkg_msgs-5194bcb3cb7b7391b680.json",
+					"name" : "eclipse_pkg_msgs",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "eclipse_pkg_msgs__cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-eclipse_pkg_msgs__cpp-a5d9473174a3a305aa81.json",
+					"name" : "eclipse_pkg_msgs__cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "eclipse_pkg_msgs__py::@f223893acf9916cf1031",
+					"jsonFile" : "target-eclipse_pkg_msgs__py-e7baaddb06c15675657f.json",
+					"name" : "eclipse_pkg_msgs__py",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "eclipse_pkg_msgs__rosidl_generator_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-eclipse_pkg_msgs__rosidl_generator_c-1a01e12391094deb82cc.json",
+					"name" : "eclipse_pkg_msgs__rosidl_generator_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "eclipse_pkg_msgs__rosidl_generator_py::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-eclipse_pkg_msgs__rosidl_generator_py-57b8ff9b65cd567483a1.json",
+					"name" : "eclipse_pkg_msgs__rosidl_generator_py",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "eclipse_pkg_msgs__rosidl_typesupport_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-eclipse_pkg_msgs__rosidl_typesupport_c-65fdca7a62c138cbba69.json",
+					"name" : "eclipse_pkg_msgs__rosidl_typesupport_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "eclipse_pkg_msgs__rosidl_typesupport_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-eclipse_pkg_msgs__rosidl_typesupport_c__pyext-146badeca0a218056fda.json",
+					"name" : "eclipse_pkg_msgs__rosidl_typesupport_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "eclipse_pkg_msgs__rosidl_typesupport_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-eclipse_pkg_msgs__rosidl_typesupport_cpp-a94fce73158a733592da.json",
+					"name" : "eclipse_pkg_msgs__rosidl_typesupport_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c-1ce4c2844e6b66acab37.json",
+					"name" : "eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c__pyext-d5f5dd7ff44bf945caac.json",
+					"name" : "eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "eclipse_pkg_msgs__rosidl_typesupport_fastrtps_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-eclipse_pkg_msgs__rosidl_typesupport_fastrtps_cpp-7418ceffc3501c3d9841.json",
+					"name" : "eclipse_pkg_msgs__rosidl_typesupport_fastrtps_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "eclipse_pkg_msgs__rosidl_typesupport_introspection_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-eclipse_pkg_msgs__rosidl_typesupport_introspection_c-4d1ddec93c36fc13b5a5.json",
+					"name" : "eclipse_pkg_msgs__rosidl_typesupport_introspection_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "eclipse_pkg_msgs__rosidl_typesupport_introspection_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-eclipse_pkg_msgs__rosidl_typesupport_introspection_c__pyext-3d9f81f093f68ae5853b.json",
+					"name" : "eclipse_pkg_msgs__rosidl_typesupport_introspection_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "eclipse_pkg_msgs__rosidl_typesupport_introspection_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-eclipse_pkg_msgs__rosidl_typesupport_introspection_cpp-e36fd4c107e10d36bab0.json",
+					"name" : "eclipse_pkg_msgs__rosidl_typesupport_introspection_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 2,
+					"id" : "eclipse_pkg_msgs__rs::@0974006813cc4510813b",
+					"jsonFile" : "target-eclipse_pkg_msgs__rs-6e3f28df96fed7d70a42.json",
+					"name" : "eclipse_pkg_msgs__rs",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "eclipse_pkg_msgs_uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-eclipse_pkg_msgs_uninstall-9b1682df0666ded3da3e.json",
+					"name" : "eclipse_pkg_msgs_uninstall",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-uninstall-94fabe3d5f444db59e01.json",
+					"name" : "uninstall",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs",
+		"source" : "/workspaces/eclipse-test-2/src/eclipse_pkg_msgs"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 3
+	}
+}

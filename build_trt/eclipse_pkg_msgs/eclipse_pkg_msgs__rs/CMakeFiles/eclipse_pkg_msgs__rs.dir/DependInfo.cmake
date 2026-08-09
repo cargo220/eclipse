@@ -16,6 +16,8 @@ set(CMAKE_MULTIPLE_OUTPUT_PAIRS
   "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_generator_rs/eclipse_pkg_msgs/rust/build.rs" "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_generator_rs/eclipse_pkg_msgs/rust/src/lib.rs"
   "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_generator_rs/eclipse_pkg_msgs/rust/src/msg.rs" "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_generator_rs/eclipse_pkg_msgs/rust/src/lib.rs"
   "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_generator_rs/eclipse_pkg_msgs/rust/src/msg/rmw.rs" "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_generator_rs/eclipse_pkg_msgs/rust/src/lib.rs"
+  "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_generator_rs/eclipse_pkg_msgs/rust/src/srv.rs" "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_generator_rs/eclipse_pkg_msgs/rust/src/lib.rs"
+  "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_generator_rs/eclipse_pkg_msgs/rust/src/srv/rmw.rs" "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_generator_rs/eclipse_pkg_msgs/rust/src/lib.rs"
   )
 
 

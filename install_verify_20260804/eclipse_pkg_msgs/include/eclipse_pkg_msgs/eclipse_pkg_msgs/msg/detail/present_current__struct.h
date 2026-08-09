@@ -1,1 +1,0 @@
-/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg_msgs/rosidl_generator_c/eclipse_pkg_msgs/msg/detail/present_current__struct.h

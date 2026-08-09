@@ -83,6 +83,7 @@ rosidl_generator_c/eclipse_pkg_msgs/msg/present_current.h: /opt/ros/humble/share
 rosidl_generator_c/eclipse_pkg_msgs/msg/present_current.h: /opt/ros/humble/share/rosidl_generator_c/resource/msg__type_support.h.em
 rosidl_generator_c/eclipse_pkg_msgs/msg/present_current.h: /opt/ros/humble/share/rosidl_generator_c/resource/srv__type_support.h.em
 rosidl_generator_c/eclipse_pkg_msgs/msg/present_current.h: rosidl_adapter/eclipse_pkg_msgs/msg/PresentCurrent.idl
+rosidl_generator_c/eclipse_pkg_msgs/msg/present_current.h: rosidl_adapter/eclipse_pkg_msgs/srv/GpsGoal.idl
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --blue --bold --progress-dir=/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Generating C code for ROS interfaces"
 	/usr/bin/python3 /opt/ros/humble/share/rosidl_generator_c/cmake/../../../lib/rosidl_generator_c/rosidl_generator_c --generator-arguments-file /workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_generator_c__arguments.json
 
@@ -95,8 +96,23 @@ rosidl_generator_c/eclipse_pkg_msgs/msg/detail/present_current__struct.h: rosidl
 rosidl_generator_c/eclipse_pkg_msgs/msg/detail/present_current__type_support.h: rosidl_generator_c/eclipse_pkg_msgs/msg/present_current.h
 	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_c/eclipse_pkg_msgs/msg/detail/present_current__type_support.h
 
+rosidl_generator_c/eclipse_pkg_msgs/srv/gps_goal.h: rosidl_generator_c/eclipse_pkg_msgs/msg/present_current.h
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_c/eclipse_pkg_msgs/srv/gps_goal.h
+
+rosidl_generator_c/eclipse_pkg_msgs/srv/detail/gps_goal__functions.h: rosidl_generator_c/eclipse_pkg_msgs/msg/present_current.h
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_c/eclipse_pkg_msgs/srv/detail/gps_goal__functions.h
+
+rosidl_generator_c/eclipse_pkg_msgs/srv/detail/gps_goal__struct.h: rosidl_generator_c/eclipse_pkg_msgs/msg/present_current.h
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_c/eclipse_pkg_msgs/srv/detail/gps_goal__struct.h
+
+rosidl_generator_c/eclipse_pkg_msgs/srv/detail/gps_goal__type_support.h: rosidl_generator_c/eclipse_pkg_msgs/msg/present_current.h
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_c/eclipse_pkg_msgs/srv/detail/gps_goal__type_support.h
+
 rosidl_generator_c/eclipse_pkg_msgs/msg/detail/present_current__functions.c: rosidl_generator_c/eclipse_pkg_msgs/msg/present_current.h
 	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_c/eclipse_pkg_msgs/msg/detail/present_current__functions.c
+
+rosidl_generator_c/eclipse_pkg_msgs/srv/detail/gps_goal__functions.c: rosidl_generator_c/eclipse_pkg_msgs/msg/present_current.h
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_c/eclipse_pkg_msgs/srv/detail/gps_goal__functions.c
 
 CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/rosidl_generator_c/eclipse_pkg_msgs/msg/detail/present_current__functions.c.o: CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/flags.make
 CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/rosidl_generator_c/eclipse_pkg_msgs/msg/detail/present_current__functions.c.o: rosidl_generator_c/eclipse_pkg_msgs/msg/detail/present_current__functions.c
@@ -112,19 +128,35 @@ CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/rosidl_generator_c/eclipse_p
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/rosidl_generator_c/eclipse_pkg_msgs/msg/detail/present_current__functions.c.s"
 	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_generator_c/eclipse_pkg_msgs/msg/detail/present_current__functions.c -o CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/rosidl_generator_c/eclipse_pkg_msgs/msg/detail/present_current__functions.c.s
 
+CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/rosidl_generator_c/eclipse_pkg_msgs/srv/detail/gps_goal__functions.c.o: CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/flags.make
+CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/rosidl_generator_c/eclipse_pkg_msgs/srv/detail/gps_goal__functions.c.o: rosidl_generator_c/eclipse_pkg_msgs/srv/detail/gps_goal__functions.c
+CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/rosidl_generator_c/eclipse_pkg_msgs/srv/detail/gps_goal__functions.c.o: CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building C object CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/rosidl_generator_c/eclipse_pkg_msgs/srv/detail/gps_goal__functions.c.o"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/rosidl_generator_c/eclipse_pkg_msgs/srv/detail/gps_goal__functions.c.o -MF CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/rosidl_generator_c/eclipse_pkg_msgs/srv/detail/gps_goal__functions.c.o.d -o CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/rosidl_generator_c/eclipse_pkg_msgs/srv/detail/gps_goal__functions.c.o -c /workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_generator_c/eclipse_pkg_msgs/srv/detail/gps_goal__functions.c
+
+CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/rosidl_generator_c/eclipse_pkg_msgs/srv/detail/gps_goal__functions.c.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/rosidl_generator_c/eclipse_pkg_msgs/srv/detail/gps_goal__functions.c.i"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_generator_c/eclipse_pkg_msgs/srv/detail/gps_goal__functions.c > CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/rosidl_generator_c/eclipse_pkg_msgs/srv/detail/gps_goal__functions.c.i
+
+CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/rosidl_generator_c/eclipse_pkg_msgs/srv/detail/gps_goal__functions.c.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/rosidl_generator_c/eclipse_pkg_msgs/srv/detail/gps_goal__functions.c.s"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_generator_c/eclipse_pkg_msgs/srv/detail/gps_goal__functions.c -o CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/rosidl_generator_c/eclipse_pkg_msgs/srv/detail/gps_goal__functions.c.s
+
 # Object files for target eclipse_pkg_msgs__rosidl_generator_c
 eclipse_pkg_msgs__rosidl_generator_c_OBJECTS = \
-"CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/rosidl_generator_c/eclipse_pkg_msgs/msg/detail/present_current__functions.c.o"
+"CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/rosidl_generator_c/eclipse_pkg_msgs/msg/detail/present_current__functions.c.o" \
+"CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/rosidl_generator_c/eclipse_pkg_msgs/srv/detail/gps_goal__functions.c.o"
 
 # External object files for target eclipse_pkg_msgs__rosidl_generator_c
 eclipse_pkg_msgs__rosidl_generator_c_EXTERNAL_OBJECTS =
 
 libeclipse_pkg_msgs__rosidl_generator_c.so: CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/rosidl_generator_c/eclipse_pkg_msgs/msg/detail/present_current__functions.c.o
+libeclipse_pkg_msgs__rosidl_generator_c.so: CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/rosidl_generator_c/eclipse_pkg_msgs/srv/detail/gps_goal__functions.c.o
 libeclipse_pkg_msgs__rosidl_generator_c.so: CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/build.make
 libeclipse_pkg_msgs__rosidl_generator_c.so: /opt/ros/humble/lib/librosidl_runtime_c.so
 libeclipse_pkg_msgs__rosidl_generator_c.so: /opt/ros/humble/lib/librcutils.so
 libeclipse_pkg_msgs__rosidl_generator_c.so: CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Linking C shared library libeclipse_pkg_msgs__rosidl_generator_c.so"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Linking C shared library libeclipse_pkg_msgs__rosidl_generator_c.so"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.
@@ -140,6 +172,11 @@ CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/depend: rosidl_generator_c/e
 CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/depend: rosidl_generator_c/eclipse_pkg_msgs/msg/detail/present_current__struct.h
 CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/depend: rosidl_generator_c/eclipse_pkg_msgs/msg/detail/present_current__type_support.h
 CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/depend: rosidl_generator_c/eclipse_pkg_msgs/msg/present_current.h
+CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/depend: rosidl_generator_c/eclipse_pkg_msgs/srv/detail/gps_goal__functions.c
+CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/depend: rosidl_generator_c/eclipse_pkg_msgs/srv/detail/gps_goal__functions.h
+CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/depend: rosidl_generator_c/eclipse_pkg_msgs/srv/detail/gps_goal__struct.h
+CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/depend: rosidl_generator_c/eclipse_pkg_msgs/srv/detail/gps_goal__type_support.h
+CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/depend: rosidl_generator_c/eclipse_pkg_msgs/srv/gps_goal.h
 	cd /workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /workspaces/eclipse-test-2/src/eclipse_pkg_msgs /workspaces/eclipse-test-2/src/eclipse_pkg_msgs /workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs /workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs /workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : CMakeFiles/eclipse_pkg_msgs__rosidl_generator_c.dir/depend
 

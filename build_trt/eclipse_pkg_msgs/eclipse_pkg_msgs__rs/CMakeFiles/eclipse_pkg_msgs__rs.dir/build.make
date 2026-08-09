@@ -71,6 +71,8 @@ eclipse_pkg_msgs__rs/CMakeFiles/eclipse_pkg_msgs__rs: rosidl_generator_rs/eclips
 eclipse_pkg_msgs__rs/CMakeFiles/eclipse_pkg_msgs__rs: rosidl_generator_rs/eclipse_pkg_msgs/rust/Cargo.toml
 eclipse_pkg_msgs__rs/CMakeFiles/eclipse_pkg_msgs__rs: rosidl_generator_rs/eclipse_pkg_msgs/rust/src/msg.rs
 eclipse_pkg_msgs__rs/CMakeFiles/eclipse_pkg_msgs__rs: rosidl_generator_rs/eclipse_pkg_msgs/rust/src/msg/rmw.rs
+eclipse_pkg_msgs__rs/CMakeFiles/eclipse_pkg_msgs__rs: rosidl_generator_rs/eclipse_pkg_msgs/rust/src/srv.rs
+eclipse_pkg_msgs__rs/CMakeFiles/eclipse_pkg_msgs__rs: rosidl_generator_rs/eclipse_pkg_msgs/rust/src/srv/rmw.rs
 
 rosidl_generator_rs/eclipse_pkg_msgs/rust/src/lib.rs: /opt/ros/humble/lib/rosidl_generator_rs/rosidl_generator_rs
 rosidl_generator_rs/eclipse_pkg_msgs/rust/src/lib.rs: /opt/ros/humble/local/lib/python3.10/dist-packages/rosidl_generator_rs/__init__.py
@@ -85,7 +87,9 @@ rosidl_generator_rs/eclipse_pkg_msgs/rust/src/lib.rs: /opt/ros/humble/share/rosi
 rosidl_generator_rs/eclipse_pkg_msgs/rust/src/lib.rs: /opt/ros/humble/share/rosidl_generator_rs/resource/templates/srv_idiomatic.rs.em
 rosidl_generator_rs/eclipse_pkg_msgs/rust/src/lib.rs: /opt/ros/humble/share/rosidl_generator_rs/resource/templates/srv_rmw.rs.em
 rosidl_generator_rs/eclipse_pkg_msgs/rust/src/lib.rs: rosidl_adapter/eclipse_pkg_msgs/msg/PresentCurrent.idl
+rosidl_generator_rs/eclipse_pkg_msgs/rust/src/lib.rs: rosidl_adapter/eclipse_pkg_msgs/srv/GpsGoal.idl
 rosidl_generator_rs/eclipse_pkg_msgs/rust/src/lib.rs: rosidl_adapter/eclipse_pkg_msgs/msg/PresentCurrent.idl
+rosidl_generator_rs/eclipse_pkg_msgs/rust/src/lib.rs: rosidl_adapter/eclipse_pkg_msgs/srv/GpsGoal.idl
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --blue --bold --progress-dir=/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Generating Rust code for ROS interfaces"
 	cd /workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/eclipse_pkg_msgs__rs && /usr/bin/python3 /opt/ros/humble/share/rosidl_generator_rs/cmake/../../../lib/rosidl_generator_rs/rosidl_generator_rs --generator-arguments-file /workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_generator_rs__arguments.json --typesupport-impls "rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c;rosidl_typesupport_c"
 
@@ -101,12 +105,20 @@ rosidl_generator_rs/eclipse_pkg_msgs/rust/src/msg.rs: rosidl_generator_rs/eclips
 rosidl_generator_rs/eclipse_pkg_msgs/rust/src/msg/rmw.rs: rosidl_generator_rs/eclipse_pkg_msgs/rust/src/lib.rs
 	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_rs/eclipse_pkg_msgs/rust/src/msg/rmw.rs
 
+rosidl_generator_rs/eclipse_pkg_msgs/rust/src/srv.rs: rosidl_generator_rs/eclipse_pkg_msgs/rust/src/lib.rs
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_rs/eclipse_pkg_msgs/rust/src/srv.rs
+
+rosidl_generator_rs/eclipse_pkg_msgs/rust/src/srv/rmw.rs: rosidl_generator_rs/eclipse_pkg_msgs/rust/src/lib.rs
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_rs/eclipse_pkg_msgs/rust/src/srv/rmw.rs
+
 eclipse_pkg_msgs__rs: eclipse_pkg_msgs__rs/CMakeFiles/eclipse_pkg_msgs__rs
 eclipse_pkg_msgs__rs: rosidl_generator_rs/eclipse_pkg_msgs/rust/Cargo.toml
 eclipse_pkg_msgs__rs: rosidl_generator_rs/eclipse_pkg_msgs/rust/build.rs
 eclipse_pkg_msgs__rs: rosidl_generator_rs/eclipse_pkg_msgs/rust/src/lib.rs
 eclipse_pkg_msgs__rs: rosidl_generator_rs/eclipse_pkg_msgs/rust/src/msg.rs
 eclipse_pkg_msgs__rs: rosidl_generator_rs/eclipse_pkg_msgs/rust/src/msg/rmw.rs
+eclipse_pkg_msgs__rs: rosidl_generator_rs/eclipse_pkg_msgs/rust/src/srv.rs
+eclipse_pkg_msgs__rs: rosidl_generator_rs/eclipse_pkg_msgs/rust/src/srv/rmw.rs
 eclipse_pkg_msgs__rs: eclipse_pkg_msgs__rs/CMakeFiles/eclipse_pkg_msgs__rs.dir/build.make
 .PHONY : eclipse_pkg_msgs__rs
 

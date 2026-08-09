@@ -41,8 +41,13 @@ TORQUE_ENABLE_VAL = 1
 TORQUE_DISABLE_VAL = 0
 WHEEL_TORQUE_DISABLE_ON_SHUTDOWN = True
 HEIGHT_TORQUE_HOLD_ON_SHUTDOWN = True
-CONTROL_DT = 0.09
-CMD_VEL_TIMEOUT_SEC = 0.5
+CONTROL_DT = 0.125
+# 2026-08-09 필드 테스트 임시 조치(Lee 승인, 수동 안전 버튼 대기 중): 이 Jetson에서
+# controller_server가 실제 경로 추종 중 가끔 /cmd_vel gap을 낸다(CPU 예산 문제,
+# gamepad 경합과는 별개로 확인됨). 2.0초로 완화해도 gap이 threshold를 딱 넘겨서
+# (2.01~2.11s) 반복 발동 — docker_2/docker_3 병합 시 4.0초로 재조정(2026-08-10 Lee
+# 결정). CPU 튜닝 완료 후 0.5로 복귀할 것.
+CMD_VEL_TIMEOUT_SEC = 4.0
 HEIGHT_STATUS_DT = 0.5
 DEFAULT_VELOCITY_I_GAIN = 1920
 DEFAULT_VELOCITY_P_GAIN = 100
@@ -93,10 +98,10 @@ BASE_COV = 0.0018
 # GPS_node maps RTK Float/differential to 1 and RTK Fixed to 2.
 # Autonomous covariance handling accepts either corrected-GNSS state.
 GPS_MIN_GOOD_FIX_STATUS = 1
-# Starting a new autonomous goal requires RTK Fixed specifically: Float can
-# walk tens of cm while stationary, which would move the map origin under an
-# already-accepted goal.
-GPS_MIN_NAV_START_FIX_STATUS = 2
+# Allow RTK Float (1) as the minimum status for starting a goal. RTK Fixed
+# (2) remains preferred, but Float operation is explicitly enabled
+# (2026-08-10 Lee 결정, docker_2/docker_3 병합).
+GPS_MIN_NAV_START_FIX_STATUS = 1
 GPS_GOOD_WHEEL_ODOM_COV = 0.015
 GPS_POSE_COVARIANCE_FLOOR = 0.004
 GPS_FIX_TIMEOUT_SEC = 1.0

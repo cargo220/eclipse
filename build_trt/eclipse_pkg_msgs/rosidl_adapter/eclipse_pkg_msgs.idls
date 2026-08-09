@@ -1,1 +1,2 @@
 /workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_adapter/eclipse_pkg_msgs:msg/PresentCurrent.idl
+/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_adapter/eclipse_pkg_msgs:srv/GpsGoal.idl

@@ -4,5 +4,3 @@ eclipse_pkg_msgs.egg-info/PKG-INFO
 eclipse_pkg_msgs.egg-info/SOURCES.txt
 eclipse_pkg_msgs.egg-info/dependency_links.txt
 eclipse_pkg_msgs.egg-info/top_level.txt
-eclipse_pkg_msgs/msg/__init__.py
-eclipse_pkg_msgs/msg/_present_current.py

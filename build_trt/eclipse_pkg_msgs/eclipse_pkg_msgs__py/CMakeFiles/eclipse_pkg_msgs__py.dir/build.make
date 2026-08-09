@@ -70,8 +70,11 @@ eclipse_pkg_msgs__py/CMakeFiles/eclipse_pkg_msgs__py: rosidl_generator_py/eclips
 eclipse_pkg_msgs__py/CMakeFiles/eclipse_pkg_msgs__py: rosidl_generator_py/eclipse_pkg_msgs/_eclipse_pkg_msgs_s.ep.rosidl_typesupport_introspection_c.c
 eclipse_pkg_msgs__py/CMakeFiles/eclipse_pkg_msgs__py: rosidl_generator_py/eclipse_pkg_msgs/_eclipse_pkg_msgs_s.ep.rosidl_typesupport_c.c
 eclipse_pkg_msgs__py/CMakeFiles/eclipse_pkg_msgs__py: rosidl_generator_py/eclipse_pkg_msgs/msg/_present_current.py
+eclipse_pkg_msgs__py/CMakeFiles/eclipse_pkg_msgs__py: rosidl_generator_py/eclipse_pkg_msgs/srv/_gps_goal.py
 eclipse_pkg_msgs__py/CMakeFiles/eclipse_pkg_msgs__py: rosidl_generator_py/eclipse_pkg_msgs/msg/__init__.py
+eclipse_pkg_msgs__py/CMakeFiles/eclipse_pkg_msgs__py: rosidl_generator_py/eclipse_pkg_msgs/srv/__init__.py
 eclipse_pkg_msgs__py/CMakeFiles/eclipse_pkg_msgs__py: rosidl_generator_py/eclipse_pkg_msgs/msg/_present_current_s.c
+eclipse_pkg_msgs__py/CMakeFiles/eclipse_pkg_msgs__py: rosidl_generator_py/eclipse_pkg_msgs/srv/_gps_goal_s.c
 
 rosidl_generator_py/eclipse_pkg_msgs/_eclipse_pkg_msgs_s.ep.rosidl_typesupport_fastrtps_c.c: /opt/ros/humble/lib/rosidl_generator_py/rosidl_generator_py
 rosidl_generator_py/eclipse_pkg_msgs/_eclipse_pkg_msgs_s.ep.rosidl_typesupport_fastrtps_c.c: /opt/ros/humble/local/lib/python3.10/dist-packages/rosidl_generator_py/__init__.py
@@ -87,6 +90,7 @@ rosidl_generator_py/eclipse_pkg_msgs/_eclipse_pkg_msgs_s.ep.rosidl_typesupport_f
 rosidl_generator_py/eclipse_pkg_msgs/_eclipse_pkg_msgs_s.ep.rosidl_typesupport_fastrtps_c.c: /opt/ros/humble/share/rosidl_generator_py/resource/_srv_pkg_typesupport_entry_point.c.em
 rosidl_generator_py/eclipse_pkg_msgs/_eclipse_pkg_msgs_s.ep.rosidl_typesupport_fastrtps_c.c: /opt/ros/humble/share/rosidl_generator_py/resource/_srv.py.em
 rosidl_generator_py/eclipse_pkg_msgs/_eclipse_pkg_msgs_s.ep.rosidl_typesupport_fastrtps_c.c: rosidl_adapter/eclipse_pkg_msgs/msg/PresentCurrent.idl
+rosidl_generator_py/eclipse_pkg_msgs/_eclipse_pkg_msgs_s.ep.rosidl_typesupport_fastrtps_c.c: rosidl_adapter/eclipse_pkg_msgs/srv/GpsGoal.idl
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --blue --bold --progress-dir=/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Generating Python code for ROS interfaces"
 	cd /workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/eclipse_pkg_msgs__py && /usr/bin/python3 /opt/ros/humble/share/rosidl_generator_py/cmake/../../../lib/rosidl_generator_py/rosidl_generator_py --generator-arguments-file /workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_generator_py__arguments.json --typesupport-impls "rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c;rosidl_typesupport_c"
 
@@ -99,11 +103,20 @@ rosidl_generator_py/eclipse_pkg_msgs/_eclipse_pkg_msgs_s.ep.rosidl_typesupport_c
 rosidl_generator_py/eclipse_pkg_msgs/msg/_present_current.py: rosidl_generator_py/eclipse_pkg_msgs/_eclipse_pkg_msgs_s.ep.rosidl_typesupport_fastrtps_c.c
 	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_py/eclipse_pkg_msgs/msg/_present_current.py
 
+rosidl_generator_py/eclipse_pkg_msgs/srv/_gps_goal.py: rosidl_generator_py/eclipse_pkg_msgs/_eclipse_pkg_msgs_s.ep.rosidl_typesupport_fastrtps_c.c
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_py/eclipse_pkg_msgs/srv/_gps_goal.py
+
 rosidl_generator_py/eclipse_pkg_msgs/msg/__init__.py: rosidl_generator_py/eclipse_pkg_msgs/_eclipse_pkg_msgs_s.ep.rosidl_typesupport_fastrtps_c.c
 	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_py/eclipse_pkg_msgs/msg/__init__.py
 
+rosidl_generator_py/eclipse_pkg_msgs/srv/__init__.py: rosidl_generator_py/eclipse_pkg_msgs/_eclipse_pkg_msgs_s.ep.rosidl_typesupport_fastrtps_c.c
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_py/eclipse_pkg_msgs/srv/__init__.py
+
 rosidl_generator_py/eclipse_pkg_msgs/msg/_present_current_s.c: rosidl_generator_py/eclipse_pkg_msgs/_eclipse_pkg_msgs_s.ep.rosidl_typesupport_fastrtps_c.c
 	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_py/eclipse_pkg_msgs/msg/_present_current_s.c
+
+rosidl_generator_py/eclipse_pkg_msgs/srv/_gps_goal_s.c: rosidl_generator_py/eclipse_pkg_msgs/_eclipse_pkg_msgs_s.ep.rosidl_typesupport_fastrtps_c.c
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_py/eclipse_pkg_msgs/srv/_gps_goal_s.c
 
 eclipse_pkg_msgs__py: eclipse_pkg_msgs__py/CMakeFiles/eclipse_pkg_msgs__py
 eclipse_pkg_msgs__py: rosidl_generator_py/eclipse_pkg_msgs/_eclipse_pkg_msgs_s.ep.rosidl_typesupport_c.c
@@ -112,6 +125,9 @@ eclipse_pkg_msgs__py: rosidl_generator_py/eclipse_pkg_msgs/_eclipse_pkg_msgs_s.e
 eclipse_pkg_msgs__py: rosidl_generator_py/eclipse_pkg_msgs/msg/__init__.py
 eclipse_pkg_msgs__py: rosidl_generator_py/eclipse_pkg_msgs/msg/_present_current.py
 eclipse_pkg_msgs__py: rosidl_generator_py/eclipse_pkg_msgs/msg/_present_current_s.c
+eclipse_pkg_msgs__py: rosidl_generator_py/eclipse_pkg_msgs/srv/__init__.py
+eclipse_pkg_msgs__py: rosidl_generator_py/eclipse_pkg_msgs/srv/_gps_goal.py
+eclipse_pkg_msgs__py: rosidl_generator_py/eclipse_pkg_msgs/srv/_gps_goal_s.c
 eclipse_pkg_msgs__py: eclipse_pkg_msgs__py/CMakeFiles/eclipse_pkg_msgs__py.dir/build.make
 .PHONY : eclipse_pkg_msgs__py
 

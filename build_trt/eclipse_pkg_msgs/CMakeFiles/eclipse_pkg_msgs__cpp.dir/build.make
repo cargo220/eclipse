@@ -71,6 +71,11 @@ CMakeFiles/eclipse_pkg_msgs__cpp: rosidl_generator_cpp/eclipse_pkg_msgs/msg/deta
 CMakeFiles/eclipse_pkg_msgs__cpp: rosidl_generator_cpp/eclipse_pkg_msgs/msg/detail/present_current__struct.hpp
 CMakeFiles/eclipse_pkg_msgs__cpp: rosidl_generator_cpp/eclipse_pkg_msgs/msg/detail/present_current__traits.hpp
 CMakeFiles/eclipse_pkg_msgs__cpp: rosidl_generator_cpp/eclipse_pkg_msgs/msg/detail/present_current__type_support.hpp
+CMakeFiles/eclipse_pkg_msgs__cpp: rosidl_generator_cpp/eclipse_pkg_msgs/srv/gps_goal.hpp
+CMakeFiles/eclipse_pkg_msgs__cpp: rosidl_generator_cpp/eclipse_pkg_msgs/srv/detail/gps_goal__builder.hpp
+CMakeFiles/eclipse_pkg_msgs__cpp: rosidl_generator_cpp/eclipse_pkg_msgs/srv/detail/gps_goal__struct.hpp
+CMakeFiles/eclipse_pkg_msgs__cpp: rosidl_generator_cpp/eclipse_pkg_msgs/srv/detail/gps_goal__traits.hpp
+CMakeFiles/eclipse_pkg_msgs__cpp: rosidl_generator_cpp/eclipse_pkg_msgs/srv/detail/gps_goal__type_support.hpp
 CMakeFiles/eclipse_pkg_msgs__cpp: rosidl_generator_cpp/eclipse_pkg_msgs/msg/rosidl_generator_cpp__visibility_control.hpp
 
 rosidl_generator_cpp/eclipse_pkg_msgs/msg/present_current.hpp: /opt/ros/humble/lib/rosidl_generator_cpp/rosidl_generator_cpp
@@ -89,6 +94,7 @@ rosidl_generator_cpp/eclipse_pkg_msgs/msg/present_current.hpp: /opt/ros/humble/s
 rosidl_generator_cpp/eclipse_pkg_msgs/msg/present_current.hpp: /opt/ros/humble/share/rosidl_generator_cpp/resource/srv__struct.hpp.em
 rosidl_generator_cpp/eclipse_pkg_msgs/msg/present_current.hpp: /opt/ros/humble/share/rosidl_generator_cpp/resource/srv__traits.hpp.em
 rosidl_generator_cpp/eclipse_pkg_msgs/msg/present_current.hpp: rosidl_adapter/eclipse_pkg_msgs/msg/PresentCurrent.idl
+rosidl_generator_cpp/eclipse_pkg_msgs/msg/present_current.hpp: rosidl_adapter/eclipse_pkg_msgs/srv/GpsGoal.idl
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --blue --bold --progress-dir=/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Generating C++ code for ROS interfaces"
 	/usr/bin/python3 /opt/ros/humble/share/rosidl_generator_cpp/cmake/../../../lib/rosidl_generator_cpp/rosidl_generator_cpp --generator-arguments-file /workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_generator_cpp__arguments.json
 
@@ -104,12 +110,32 @@ rosidl_generator_cpp/eclipse_pkg_msgs/msg/detail/present_current__traits.hpp: ro
 rosidl_generator_cpp/eclipse_pkg_msgs/msg/detail/present_current__type_support.hpp: rosidl_generator_cpp/eclipse_pkg_msgs/msg/present_current.hpp
 	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/eclipse_pkg_msgs/msg/detail/present_current__type_support.hpp
 
+rosidl_generator_cpp/eclipse_pkg_msgs/srv/gps_goal.hpp: rosidl_generator_cpp/eclipse_pkg_msgs/msg/present_current.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/eclipse_pkg_msgs/srv/gps_goal.hpp
+
+rosidl_generator_cpp/eclipse_pkg_msgs/srv/detail/gps_goal__builder.hpp: rosidl_generator_cpp/eclipse_pkg_msgs/msg/present_current.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/eclipse_pkg_msgs/srv/detail/gps_goal__builder.hpp
+
+rosidl_generator_cpp/eclipse_pkg_msgs/srv/detail/gps_goal__struct.hpp: rosidl_generator_cpp/eclipse_pkg_msgs/msg/present_current.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/eclipse_pkg_msgs/srv/detail/gps_goal__struct.hpp
+
+rosidl_generator_cpp/eclipse_pkg_msgs/srv/detail/gps_goal__traits.hpp: rosidl_generator_cpp/eclipse_pkg_msgs/msg/present_current.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/eclipse_pkg_msgs/srv/detail/gps_goal__traits.hpp
+
+rosidl_generator_cpp/eclipse_pkg_msgs/srv/detail/gps_goal__type_support.hpp: rosidl_generator_cpp/eclipse_pkg_msgs/msg/present_current.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/eclipse_pkg_msgs/srv/detail/gps_goal__type_support.hpp
+
 eclipse_pkg_msgs__cpp: CMakeFiles/eclipse_pkg_msgs__cpp
 eclipse_pkg_msgs__cpp: rosidl_generator_cpp/eclipse_pkg_msgs/msg/detail/present_current__builder.hpp
 eclipse_pkg_msgs__cpp: rosidl_generator_cpp/eclipse_pkg_msgs/msg/detail/present_current__struct.hpp
 eclipse_pkg_msgs__cpp: rosidl_generator_cpp/eclipse_pkg_msgs/msg/detail/present_current__traits.hpp
 eclipse_pkg_msgs__cpp: rosidl_generator_cpp/eclipse_pkg_msgs/msg/detail/present_current__type_support.hpp
 eclipse_pkg_msgs__cpp: rosidl_generator_cpp/eclipse_pkg_msgs/msg/present_current.hpp
+eclipse_pkg_msgs__cpp: rosidl_generator_cpp/eclipse_pkg_msgs/srv/detail/gps_goal__builder.hpp
+eclipse_pkg_msgs__cpp: rosidl_generator_cpp/eclipse_pkg_msgs/srv/detail/gps_goal__struct.hpp
+eclipse_pkg_msgs__cpp: rosidl_generator_cpp/eclipse_pkg_msgs/srv/detail/gps_goal__traits.hpp
+eclipse_pkg_msgs__cpp: rosidl_generator_cpp/eclipse_pkg_msgs/srv/detail/gps_goal__type_support.hpp
+eclipse_pkg_msgs__cpp: rosidl_generator_cpp/eclipse_pkg_msgs/srv/gps_goal.hpp
 eclipse_pkg_msgs__cpp: CMakeFiles/eclipse_pkg_msgs__cpp.dir/build.make
 .PHONY : eclipse_pkg_msgs__cpp
 

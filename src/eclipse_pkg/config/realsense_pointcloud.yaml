@@ -1,0 +1,5 @@
+# Jetson ARM NEON 빌드(realsense2_camera 4.58.2) 전용:
+# 노드가 pointcloud 파라미터 이름을 pointcloud__neon_ 접두사로 선언한다.
+# rs_launch.py는 표준 이름 pointcloud.enable만 선언해 launch 인자로는 전달이
+# 무시되므로, config_file 경유로 노드에 직접 주입한다.
+pointcloud__neon_.enable: true

@@ -18,6 +18,7 @@
   <depend>cv_bridge</depend>
   <depend>plotjuggler</depend>
   <depend>robot_localization</depend>
+  <depend>geographic_msgs</depend>
   <exec_depend>joy</exec_depend>
   <exec_depend>usb_cam</exec_depend>
   <exec_depend>realsense2_camera</exec_depend>

@@ -1,1 +1,0 @@
-/workspaces/eclipse-test-2/src/eclipse_pkg/setup.py

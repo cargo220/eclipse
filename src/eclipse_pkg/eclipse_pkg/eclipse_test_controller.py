@@ -755,7 +755,17 @@ class EclipseTestController(Node):
             dt_sec,
         )
 
-        dynamic_cov = self.calculate_and_log_dynamic_covariance(current_time)
+        # B: covariance compute+log at 2 Hz instead of every tick.
+        now_sec = current_time.nanoseconds / 1e9
+        if not hasattr(self, '_last_cov_log_t'):
+            self._last_cov_log_t = 0.0
+            self._last_dynamic_cov = 0.0
+        if now_sec - self._last_cov_log_t >= 0.5:
+            self._last_cov_log_t = now_sec
+            self._last_dynamic_cov = (
+                self.calculate_and_log_dynamic_covariance(current_time)
+            )
+        dynamic_cov = self._last_dynamic_cov
         self.publish_odometry(current_time, v_linear, v_angular, dynamic_cov)
         self.publish_present_current(cu_l, cu_r)
         self.publish_wheel_debug(

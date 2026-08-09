@@ -1,0 +1,28 @@
+<!--
+  TARS recovery BT: 기존 "목표 갱신 시에만 재계획" 구조를 RecoveryNode로 감싸
+  막힘(FollowPath 실패) 발생 시 무운동 복구(Wait 5초 -> local costmap 전체 클리어) 후 재시도.
+  운동 복구(Spin/BackUp)는 실제 플랫폼 검증 전까지 비활성 — 필요 시 RecoveryActions에 추가.
+  기반: nav2_bt_navigator navigate_w_replanning_only_if_goal_is_updated.xml (Humble).
+  number_of_retries 소진 시 목표 실패 반환 (gps_waypoint_commander 에러 로깅 경로로 전달).
+-->
+
+<root main_tree_to_execute="MainTree">
+  <BehaviorTree ID="MainTree">
+    <RecoveryNode number_of_retries="3" name="NavigateRecovery">
+      <PipelineSequence name="NavigateWithReplanning">
+        <GoalUpdatedController>
+          <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
+        </GoalUpdatedController>
+        <FollowPath path="{path}"  controller_id="FollowPath"/>
+      </PipelineSequence>
+      <ReactiveFallback name="RecoveryFallback">
+        <GoalUpdated/>
+        <SequenceStar name="RecoveryActions">
+          <Wait wait_duration="5.0"/>
+          <ClearEntireCostmap name="ClearLocalCostmap"
+            service_name="local_costmap/clear_entirely_local_costmap"/>
+        </SequenceStar>
+      </ReactiveFallback>
+    </RecoveryNode>
+  </BehaviorTree>
+</root>

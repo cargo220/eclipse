@@ -14,7 +14,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORKSPACE="${ECLIPSE_WORKSPACE:-$(cd "$SCRIPT_DIR/.." && pwd)}"
 IMAGE="${ECLIPSE_DOCKER_IMAGE:-eclipse-test-2:humble}"
-CONTAINER="${ECLIPSE_CONTAINER_NAME:-eclipse_test2_autonomy_live}"
+CONTAINER="${ECLIPSE_CONTAINER_NAME:-eclipse_test3_autonomy_live}"
 DOMAIN_ID="${ROS_DOMAIN_ID:-27}"
 ENABLE_YOLO="${ENABLE_YOLO:-false}"
 ENABLE_FOXGLOVE="${ENABLE_FOXGLOVE:-true}"
@@ -22,7 +22,7 @@ ENABLE_FOXGLOVE="${ENABLE_FOXGLOVE:-true}"
 # --- YOLO TRT sidecar ---
 ENABLE_YOLO_TRT="${ENABLE_YOLO_TRT:-false}"
 TRT_IMAGE="${ECLIPSE_TRT_IMAGE:-eclipse-test-2:humble-yolo-trt}"
-YOLO_CONTAINER="${ECLIPSE_YOLO_CONTAINER:-eclipse_test2_yolo_trt}"
+YOLO_CONTAINER="${ECLIPSE_YOLO_CONTAINER:-eclipse_test3_yolo_trt}"
 YOLO_MODEL="${YOLO_MODEL:-/workspaces/eclipse-test-2/weights/tensorrt/yolov8n_imgsz320_fp16.engine}"
 _raw_device="${YOLO_DEVICE:-0}"
 if [[ "${_raw_device}" =~ ^[0-9]+$ ]]; then
@@ -31,7 +31,8 @@ else
   DEVICE="${_raw_device}"
 fi
 YOLO_IMGSZ="${YOLO_IMGSZ:-320}"
-YOLO_FORCE_CPU_NMS="${YOLO_FORCE_CPU_NMS:-auto}"
+YOLO_FORCE_CPU_NMS="${YOLO_FORCE_CPU_NMS:-false}"
+YOLO_INFER_RATE="${YOLO_INFER_RATE:-12}"
 YOLO_ALLOWED_CLASSES="${YOLO_ALLOWED_CLASSES:-person}"
 YOLO_ENABLE_3D="${YOLO_ENABLE_3D:-true}"
 YOLO_THRESHOLD="${YOLO_THRESHOLD:-0.3}"
@@ -48,7 +49,7 @@ JPEG_QUALITY="${JPEG_QUALITY:-65}"
 CMD="${1:-start}"
 
 # ---------- subcommands ----------
-ROSBRIDGE_CONTAINER="${ECLIPSE_ROSBRIDGE_CONTAINER:-eclipse_test2_rosbridge}"
+ROSBRIDGE_CONTAINER="${ECLIPSE_ROSBRIDGE_CONTAINER:-eclipse_test3_rosbridge}"
 
 # stop autonomy + yolo only (preserves rosbridge WebSocket connection)
 stop_core() {
@@ -127,6 +128,7 @@ if [ "$ENABLE_YOLO_TRT" = true ]; then
     -e YOLO_DEVICE="$DEVICE" \
     -e YOLO_IMGSZ="$YOLO_IMGSZ" \
     -e YOLO_FORCE_CPU_NMS="$YOLO_FORCE_CPU_NMS" \
+    -e YOLO_INFER_RATE="$YOLO_INFER_RATE" \
     -e REBUILD_ECLIPSE_PKG="$REBUILD_PKG" \
     -e YOLO_ALLOWED_CLASSES="$YOLO_ALLOWED_CLASSES" \
     -e YOLO_ENABLE_3D="$YOLO_ENABLE_3D" \
@@ -159,6 +161,11 @@ if [ "$ENABLE_YOLO_TRT" = true ]; then
         python3 -m pip install --quiet --timeout 60 "numpy==1.23.5" || true
       fi
       python3 -c "import numpy as np; print(\"numpy\", np.__version__); from ultralytics import YOLO; print(\"ultralytics-ok\")"
+      if ! python3 -c "import torch; from torchvision.ops import nms; b=torch.zeros((1,4)).cuda(); sc=torch.zeros((1,)).cuda(); nms(b,sc,0.5)" 2>/dev/null; then
+        echo "installing fixed torchvision wheel (CUDA NMS for SM 7.2)"
+        python3 -m pip install --quiet --no-deps --force-reinstall /workspaces/eclipse-test-2/weights/tvwheel/torchvision-0.15.1a0-cp38-cp38-linux_aarch64.whl || true
+      fi
+
 
       cd /workspaces/eclipse-test-2
       BUILD_BASE="${COLCON_BUILD_BASE:-build_trt}"
@@ -187,6 +194,7 @@ if [ "$ENABLE_YOLO_TRT" = true ]; then
         device:="${YOLO_DEVICE}" \
         imgsz:="${YOLO_IMGSZ}" \
         force_cpu_nms:="${YOLO_FORCE_CPU_NMS}" \
+        infer_rate:="${YOLO_INFER_RATE}" \
         enable_3d:="${YOLO_ENABLE_3D}" \
         allowed_classes:="${YOLO_ALLOWED_CLASSES}" \
         threshold:="${YOLO_THRESHOLD}" \
@@ -205,10 +213,13 @@ if [ "$ENABLE_YOLO_TRT" = true ]; then
 fi
 
 # ---------- main autonomy container (detached background) ----------
+# TRT 사이드카가 YOLO를 담당하면 메인 런치의 YOLO 중복 기동을 막는다.
+MAIN_ENABLE_YOLO="$ENABLE_YOLO"
+if [ "$ENABLE_YOLO_TRT" = "true" ]; then MAIN_ENABLE_YOLO="false"; fi
 docker run -d --rm --name "$CONTAINER" \
   --network host --ipc host --privileged \
   -e ROS_DOMAIN_ID="$DOMAIN_ID" \
-  -e ENABLE_YOLO="$ENABLE_YOLO" \
+  -e ENABLE_YOLO="$MAIN_ENABLE_YOLO" \
   -e ENABLE_FOXGLOVE="$ENABLE_FOXGLOVE" \
   -v /dev:/dev \
   -v "$WORKSPACE":/workspaces/eclipse-test-2 \

@@ -144,6 +144,9 @@ def generate_launch_description():
             'force_cpu_nms': ParameterValue(
                 LaunchConfiguration('force_cpu_nms'), value_type=str
             ),
+            'infer_rate': ParameterValue(
+                LaunchConfiguration('infer_rate'), value_type=float
+            ),
         }],
     )
 
@@ -242,6 +245,11 @@ def generate_launch_description():
             'force_cpu_nms',
             default_value='auto',
             description='Patch torchvision NMS to CPU (auto|true|false; auto for *.engine).',
+        ),
+        DeclareLaunchArgument(
+            'infer_rate',
+            default_value='0',
+            description='Cap inference Hz (0 = unlimited); debug video keeps camera rate.',
         ),
         DeclareLaunchArgument(
             'allowed_classes',

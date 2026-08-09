@@ -1,2 +1,6 @@
 msg/PresentCurrent.idl
 msg/PresentCurrent.msg
+srv/GpsGoal.idl
+srv/GpsGoal.srv
+srv/GpsGoal_Request.msg
+srv/GpsGoal_Response.msg

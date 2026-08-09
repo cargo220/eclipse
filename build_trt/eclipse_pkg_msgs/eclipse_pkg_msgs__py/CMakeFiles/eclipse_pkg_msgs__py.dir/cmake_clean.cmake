@@ -5,6 +5,9 @@ file(REMOVE_RECURSE
   "../rosidl_generator_py/eclipse_pkg_msgs/msg/__init__.py"
   "../rosidl_generator_py/eclipse_pkg_msgs/msg/_present_current.py"
   "../rosidl_generator_py/eclipse_pkg_msgs/msg/_present_current_s.c"
+  "../rosidl_generator_py/eclipse_pkg_msgs/srv/__init__.py"
+  "../rosidl_generator_py/eclipse_pkg_msgs/srv/_gps_goal.py"
+  "../rosidl_generator_py/eclipse_pkg_msgs/srv/_gps_goal_s.c"
   "CMakeFiles/eclipse_pkg_msgs__py"
 )
 

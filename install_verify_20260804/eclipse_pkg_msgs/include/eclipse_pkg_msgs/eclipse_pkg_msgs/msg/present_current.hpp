@@ -1,1 +1,0 @@
-/workspaces/eclipse-test-2/build_verify_20260804/eclipse_pkg_msgs/rosidl_generator_cpp/eclipse_pkg_msgs/msg/present_current.hpp

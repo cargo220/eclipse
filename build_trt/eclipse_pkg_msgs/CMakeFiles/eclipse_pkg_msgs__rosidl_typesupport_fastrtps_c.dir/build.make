@@ -78,11 +78,18 @@ rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/msg/detail/present_current__rosid
 rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/msg/detail/present_current__rosidl_typesupport_fastrtps_c.h: /opt/ros/humble/share/rosidl_typesupport_fastrtps_c/resource/srv__rosidl_typesupport_fastrtps_c.h.em
 rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/msg/detail/present_current__rosidl_typesupport_fastrtps_c.h: /opt/ros/humble/share/rosidl_typesupport_fastrtps_c/resource/srv__type_support_c.cpp.em
 rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/msg/detail/present_current__rosidl_typesupport_fastrtps_c.h: rosidl_adapter/eclipse_pkg_msgs/msg/PresentCurrent.idl
+rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/msg/detail/present_current__rosidl_typesupport_fastrtps_c.h: rosidl_adapter/eclipse_pkg_msgs/srv/GpsGoal.idl
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --blue --bold --progress-dir=/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Generating C type support for eProsima Fast-RTPS"
 	/usr/bin/python3 /opt/ros/humble/lib/rosidl_typesupport_fastrtps_c/rosidl_typesupport_fastrtps_c --generator-arguments-file /workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_typesupport_fastrtps_c__arguments.json
 
 rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/msg/detail/present_current__type_support_c.cpp: rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/msg/detail/present_current__rosidl_typesupport_fastrtps_c.h
 	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/msg/detail/present_current__type_support_c.cpp
+
+rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/srv/detail/gps_goal__rosidl_typesupport_fastrtps_c.h: rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/msg/detail/present_current__rosidl_typesupport_fastrtps_c.h
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/srv/detail/gps_goal__rosidl_typesupport_fastrtps_c.h
+
+rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/srv/detail/gps_goal__type_support_c.cpp: rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/msg/detail/present_current__rosidl_typesupport_fastrtps_c.h
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/srv/detail/gps_goal__type_support_c.cpp
 
 CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/msg/detail/present_current__type_support_c.cpp.o: CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/flags.make
 CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/msg/detail/present_current__type_support_c.cpp.o: rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/msg/detail/present_current__type_support_c.cpp
@@ -98,14 +105,30 @@ CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/rosidl_typesuppor
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/msg/detail/present_current__type_support_c.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/msg/detail/present_current__type_support_c.cpp -o CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/msg/detail/present_current__type_support_c.cpp.s
 
+CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/srv/detail/gps_goal__type_support_c.cpp.o: CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/flags.make
+CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/srv/detail/gps_goal__type_support_c.cpp.o: rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/srv/detail/gps_goal__type_support_c.cpp
+CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/srv/detail/gps_goal__type_support_c.cpp.o: CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/srv/detail/gps_goal__type_support_c.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/srv/detail/gps_goal__type_support_c.cpp.o -MF CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/srv/detail/gps_goal__type_support_c.cpp.o.d -o CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/srv/detail/gps_goal__type_support_c.cpp.o -c /workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/srv/detail/gps_goal__type_support_c.cpp
+
+CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/srv/detail/gps_goal__type_support_c.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/srv/detail/gps_goal__type_support_c.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/srv/detail/gps_goal__type_support_c.cpp > CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/srv/detail/gps_goal__type_support_c.cpp.i
+
+CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/srv/detail/gps_goal__type_support_c.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/srv/detail/gps_goal__type_support_c.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/srv/detail/gps_goal__type_support_c.cpp -o CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/srv/detail/gps_goal__type_support_c.cpp.s
+
 # Object files for target eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c
 eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c_OBJECTS = \
-"CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/msg/detail/present_current__type_support_c.cpp.o"
+"CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/msg/detail/present_current__type_support_c.cpp.o" \
+"CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/srv/detail/gps_goal__type_support_c.cpp.o"
 
 # External object files for target eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c
 eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c_EXTERNAL_OBJECTS =
 
 libeclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.so: CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/msg/detail/present_current__type_support_c.cpp.o
+libeclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.so: CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/srv/detail/gps_goal__type_support_c.cpp.o
 libeclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.so: CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/build.make
 libeclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.so: /opt/ros/humble/lib/librosidl_typesupport_fastrtps_cpp.so
 libeclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.so: /opt/ros/humble/lib/librosidl_typesupport_fastrtps_c.so
@@ -115,7 +138,7 @@ libeclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.so: /opt/ros/humble/lib/librm
 libeclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.so: /opt/ros/humble/lib/librosidl_runtime_c.so
 libeclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.so: /opt/ros/humble/lib/librcutils.so
 libeclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.so: CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Linking CXX shared library libeclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.so"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Linking CXX shared library libeclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.so"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.
@@ -128,6 +151,8 @@ CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/clean:
 
 CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/depend: rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/msg/detail/present_current__rosidl_typesupport_fastrtps_c.h
 CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/depend: rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/msg/detail/present_current__type_support_c.cpp
+CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/depend: rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/srv/detail/gps_goal__rosidl_typesupport_fastrtps_c.h
+CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/depend: rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs/srv/detail/gps_goal__type_support_c.cpp
 	cd /workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /workspaces/eclipse-test-2/src/eclipse_pkg_msgs /workspaces/eclipse-test-2/src/eclipse_pkg_msgs /workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs /workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs /workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : CMakeFiles/eclipse_pkg_msgs__rosidl_typesupport_fastrtps_c.dir/depend
 

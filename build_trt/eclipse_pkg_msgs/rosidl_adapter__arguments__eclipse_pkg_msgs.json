@@ -1,6 +1,7 @@
 {
   "package_name": "eclipse_pkg_msgs",
   "non_idl_tuples": [
-    "/workspaces/eclipse-test-2/src/eclipse_pkg_msgs:msg/PresentCurrent.msg"
+    "/workspaces/eclipse-test-2/src/eclipse_pkg_msgs:msg/PresentCurrent.msg",
+    "/workspaces/eclipse-test-2/src/eclipse_pkg_msgs:srv/GpsGoal.srv"
   ]
 }

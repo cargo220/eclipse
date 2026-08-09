@@ -1,0 +1,56 @@
+<!--
+  TARS recovery BT for NavigateThroughPoses.
+
+  This project never actually sends NavigateThroughPoses goals
+  (gps_waypoint_commander.py only uses NavigateToPose), but bt_navigator
+  preloads/validates the default BT for BOTH action types on activation.
+  Leaving this pointed at Nav2's stock
+  navigate_through_poses_w_replanning_and_recovery.xml (Humble) made
+  bt_navigator activation fail at boot, because that tree's RecoveryActions
+  use <Spin> and <BackUp>, whose action servers no longer exist now that
+  behavior_server's behavior_plugins was trimmed to ["wait"] only. That
+  failed lifecycle transition made lifecycle_manager_navigation abort the
+  whole Nav2 bringup, so NavigateToPose goals were rejected too even though
+  its own custom tree (tars_navigate_w_recovery.xml) never used Spin/BackUp.
+  (Found 2026-08-09 during a field GPS-goal test: goal accepted by
+  gps_waypoint_commander but rejected by Nav2; traced to this lifecycle
+  bringup abort in the logs.)
+
+  Same no-motion-recovery policy as tars_navigate_w_recovery.xml: Wait 5s
+  -> clear costmaps, no Spin/BackUp until motion recovery is validated on
+  the real platform. Structurally mirrors the stock through-poses tree
+  otherwise (RateController-gated replanning, RemovePassedGoals, per-stage
+  RecoveryNode costmap clears) so it stays a drop-in default.
+-->
+
+<root main_tree_to_execute="MainTree">
+  <BehaviorTree ID="MainTree">
+    <RecoveryNode number_of_retries="6" name="NavigateRecovery">
+      <PipelineSequence name="NavigateWithReplanning">
+        <RateController hz="0.333">
+          <RecoveryNode number_of_retries="1" name="ComputePathThroughPoses">
+            <ReactiveSequence>
+              <RemovePassedGoals input_goals="{goals}" output_goals="{goals}" radius="0.7"/>
+              <ComputePathThroughPoses goals="{goals}" path="{path}" planner_id="GridBased"/>
+            </ReactiveSequence>
+            <ClearEntireCostmap name="ClearGlobalCostmap-Context" service_name="global_costmap/clear_entirely_global_costmap"/>
+          </RecoveryNode>
+        </RateController>
+        <RecoveryNode number_of_retries="1" name="FollowPath">
+          <FollowPath path="{path}" controller_id="FollowPath"/>
+          <ClearEntireCostmap name="ClearLocalCostmap-Context" service_name="local_costmap/clear_entirely_local_costmap"/>
+        </RecoveryNode>
+      </PipelineSequence>
+      <ReactiveFallback name="RecoveryFallback">
+        <GoalUpdated/>
+        <SequenceStar name="RecoveryActions">
+          <Wait wait_duration="5.0"/>
+          <ClearEntireCostmap name="ClearLocalCostmap"
+            service_name="local_costmap/clear_entirely_local_costmap"/>
+          <ClearEntireCostmap name="ClearGlobalCostmap"
+            service_name="global_costmap/clear_entirely_global_costmap"/>
+        </SequenceStar>
+      </ReactiveFallback>
+    </RecoveryNode>
+  </BehaviorTree>
+</root>

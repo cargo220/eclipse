@@ -5,7 +5,7 @@ import pytest
 pytest.importorskip("rclpy")
 pytest.importorskip("eclipse_pkg_msgs")
 
-from eclipse_pkg.dyxel_sync import (
+from eclipse_pkg.wheel_odometry import (
     differential_drive_twist,
     integrate_pose,
 )

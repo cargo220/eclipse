@@ -3,7 +3,7 @@ set -euo pipefail
 
 WORKSPACE="${ECLIPSE_WORKSPACE:-/home/tars/eclipse-test-2}"
 IMAGE="${ECLIPSE_DOCKER_IMAGE:-eclipse-test-2:humble}"
-CONTAINER="${ECLIPSE_CONTAINER_NAME:-eclipse_test2_launch_live}"
+CONTAINER="${ECLIPSE_CONTAINER_NAME:-eclipse_test3_launch_live}"
 DOMAIN_ID="${ROS_DOMAIN_ID:-27}"
 ENABLE_FRONT_CAMERA="${ENABLE_FRONT_CAMERA:-false}"
 FRONT_CAMERA_DEVICE="${FRONT_CAMERA_DEVICE:-/dev/video4}"

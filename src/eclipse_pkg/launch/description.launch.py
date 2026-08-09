@@ -110,6 +110,7 @@ def generate_launch_description():
                 'ntrip_user': 'tars260223',
                 'ntrip_pass': 'ngii',
                 'mountpoint': 'VRS-RTCM32',
+                'heading_min_speed_mps': 0.15,
             }],
         ),
 
@@ -171,6 +172,8 @@ def generate_launch_description():
             name='ekf_filter_node',
             output='screen',
             parameters=[ekf_config_path],
+            respawn=True,
+            respawn_delay=2.0,
         ),
 
         Node(
@@ -181,10 +184,18 @@ def generate_launch_description():
             parameters=[navsat_config_path],
             remappings=[
                 ('/imu', '/imu/data'),
-                ('/gps/fix', '/gps/fix'),
+                # gps_fix_gate_node (tars_autonomy.launch.py) withholds raw
+                # /gps/fix until heading_calibration_node has corrected EKF
+                # yaw, so this node's one-shot orientation datum lock uses
+                # the calibrated yaw instead of the arbitrary boot-time IMU
+                # yaw. See gps_fix_gate_node.py docstring for the full
+                # reasoning.
+                ('/gps/fix', '/gps/fix_gated'),
                 ('/odometry/filtered', '/odometry/filtered'),
                 ('/odometry/gps', '/odometry/gps_raw'),
             ],
+            respawn=True,
+            respawn_delay=2.0,
         ),
 
         Node(

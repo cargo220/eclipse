@@ -67,6 +67,9 @@ include CMakeFiles/eclipse_pkg_msgs.dir/compiler_depend.make
 include CMakeFiles/eclipse_pkg_msgs.dir/progress.make
 
 CMakeFiles/eclipse_pkg_msgs: /workspaces/eclipse-test-2/src/eclipse_pkg_msgs/msg/PresentCurrent.msg
+CMakeFiles/eclipse_pkg_msgs: /workspaces/eclipse-test-2/src/eclipse_pkg_msgs/srv/GpsGoal.srv
+CMakeFiles/eclipse_pkg_msgs: rosidl_cmake/srv/GpsGoal_Request.msg
+CMakeFiles/eclipse_pkg_msgs: rosidl_cmake/srv/GpsGoal_Response.msg
 
 eclipse_pkg_msgs: CMakeFiles/eclipse_pkg_msgs
 eclipse_pkg_msgs: CMakeFiles/eclipse_pkg_msgs.dir/build.make

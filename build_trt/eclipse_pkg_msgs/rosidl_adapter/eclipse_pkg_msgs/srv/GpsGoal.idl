@@ -1,0 +1,19 @@
+// generated from rosidl_adapter/resource/srv.idl.em
+// with input from eclipse_pkg_msgs/srv/GpsGoal.srv
+// generated code does not contain a copyright notice
+
+
+module eclipse_pkg_msgs {
+  module srv {
+    struct GpsGoal_Request {
+      double latitude;
+
+      double longitude;
+    };
+    struct GpsGoal_Response {
+      boolean accepted;
+
+      string message;
+    };
+  };
+};

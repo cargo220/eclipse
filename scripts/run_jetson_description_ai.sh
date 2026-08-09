@@ -22,7 +22,7 @@ set -euo pipefail
 
 WORKSPACE="${ECLIPSE_WORKSPACE:-/home/tars/eclipse-test-2}"
 IMAGE="${ECLIPSE_DOCKER_IMAGE:-eclipse-test-2:humble}"
-CONTAINER="${ECLIPSE_CONTAINER_NAME:-eclipse_test2_description_ai_live}"
+CONTAINER="${ECLIPSE_CONTAINER_NAME:-eclipse_test3_description_ai_live}"
 DOMAIN_ID="${ROS_DOMAIN_ID:-27}"
 LAUNCH_FILE="description_ai.launch.py"
 ENABLE_FRONT_CAMERA="${ENABLE_FRONT_CAMERA:-false}"

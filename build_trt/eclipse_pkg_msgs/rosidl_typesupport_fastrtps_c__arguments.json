@@ -3,7 +3,8 @@
   "output_dir": "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_typesupport_fastrtps_c/eclipse_pkg_msgs",
   "template_dir": "/opt/ros/humble/share/rosidl_typesupport_fastrtps_c/resource",
   "idl_tuples": [
-    "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_adapter/eclipse_pkg_msgs:msg/PresentCurrent.idl"
+    "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_adapter/eclipse_pkg_msgs:msg/PresentCurrent.idl",
+    "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_adapter/eclipse_pkg_msgs:srv/GpsGoal.idl"
   ],
   "target_dependencies": [
     "/opt/ros/humble/lib/rosidl_typesupport_fastrtps_c/rosidl_typesupport_fastrtps_c",
@@ -14,6 +15,7 @@
     "/opt/ros/humble/share/rosidl_typesupport_fastrtps_c/resource/msg__type_support_c.cpp.em",
     "/opt/ros/humble/share/rosidl_typesupport_fastrtps_c/resource/srv__rosidl_typesupport_fastrtps_c.h.em",
     "/opt/ros/humble/share/rosidl_typesupport_fastrtps_c/resource/srv__type_support_c.cpp.em",
-    "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_adapter/eclipse_pkg_msgs/msg/PresentCurrent.idl"
+    "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_adapter/eclipse_pkg_msgs/msg/PresentCurrent.idl",
+    "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_adapter/eclipse_pkg_msgs/srv/GpsGoal.idl"
   ]
 }

@@ -3,10 +3,12 @@
   "output_dir": "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_generator_rs/eclipse_pkg_msgs",
   "template_dir": "/opt/ros/humble/share/rosidl_generator_rs/cmake/../resource",
   "idl_tuples": [
-    "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_adapter/eclipse_pkg_msgs:msg/PresentCurrent.idl"
+    "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_adapter/eclipse_pkg_msgs:msg/PresentCurrent.idl",
+    "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_adapter/eclipse_pkg_msgs:srv/GpsGoal.idl"
   ],
   "ros_interface_files": [
-    "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_adapter/eclipse_pkg_msgs/msg/PresentCurrent.idl"
+    "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_adapter/eclipse_pkg_msgs/msg/PresentCurrent.idl",
+    "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_adapter/eclipse_pkg_msgs/srv/GpsGoal.idl"
   ],
   "target_dependencies": [
     "/opt/ros/humble/share/rosidl_generator_rs/cmake/../../../lib/rosidl_generator_rs/rosidl_generator_rs",
@@ -22,7 +24,9 @@
     "/opt/ros/humble/share/rosidl_generator_rs/cmake/../resource/templates/srv_idiomatic.rs.em",
     "/opt/ros/humble/share/rosidl_generator_rs/cmake/../resource/templates/srv_rmw.rs.em",
     "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_adapter/eclipse_pkg_msgs/msg/PresentCurrent.idl",
-    "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_adapter/eclipse_pkg_msgs/msg/PresentCurrent.idl"
+    "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_adapter/eclipse_pkg_msgs/srv/GpsGoal.idl",
+    "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_adapter/eclipse_pkg_msgs/msg/PresentCurrent.idl",
+    "/workspaces/eclipse-test-2/build_trt/eclipse_pkg_msgs/rosidl_adapter/eclipse_pkg_msgs/srv/GpsGoal.idl"
   ],
   "package_version": "0.0.0"
 }
