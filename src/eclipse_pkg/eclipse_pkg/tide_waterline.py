@@ -12,6 +12,7 @@ try:
         shape as shapely_shape,
     )
     from shapely.ops import transform as shapely_transform
+    from shapely.ops import triangulate as shapely_triangulate
     from shapely.ops import unary_union as shapely_unary_union
 except ImportError:
     ShapelyLineString = None
@@ -20,6 +21,7 @@ except ImportError:
     shapely_box = None
     shapely_shape = None
     shapely_transform = None
+    shapely_triangulate = None
     shapely_unary_union = None
 
 from eclipse_pkg.tide_plan import (
@@ -50,7 +52,7 @@ DEFAULT_COAST_EDGE_CLEAR_M = 30.0
 DEFAULT_PERIMETER_RATIO = 0.10
 DEFAULT_PERIMETER_MIN_BAND_M = 15.0
 # 짧은 잔편(2011/2026 어긋남·작은 구멍)을 점으로 만들지 않음.
-DEFAULT_PERIMETER_MIN_LINE_M = 400.0
+DEFAULT_PERIMETER_MIN_LINE_M = 550.0
 DEFAULT_KEEPOUT_GEOJSON_NAME = 'keepout_jebu_perimeter.geojson'
 _ATTACH_M = 80.0
 _PROBE_M = 20.0
@@ -1034,8 +1036,22 @@ def mudflat_perimeter_keepout(
         except (TypeError, ValueError):
             pass
     rings = _rings_all(keep, min_area=min_area_m2 or 0.0)
+    return filter_keepout_rings(rings, min_line)
+
+
+def filter_keepout_rings(rings, min_line_m=None):
+    """짧은 링을 버린다. 기준은 bbox 긴 변."""
+    try:
+        min_line = float(min_line_m) if min_line_m is not None else (
+            DEFAULT_PERIMETER_MIN_LINE_M)
+    except (TypeError, ValueError):
+        min_line = DEFAULT_PERIMETER_MIN_LINE_M
+    if min_line <= 0.0:
+        return list(rings or ())
     kept = []
-    for ring in rings:
+    for ring in rings or ():
+        if not ring or len(ring) < 3:
+            continue
         xs = [pt[0] for pt in ring]
         ys = [pt[1] for pt in ring]
         if max(max(xs) - min(xs), max(ys) - min(ys)) >= min_line:
@@ -1186,3 +1202,163 @@ def resolve_keepout_geojson_path(param_path='', site=''):
         if os.path.isfile(item):
             return item
     return ''
+
+
+def rings_to_polygons(rings):
+    """링 좌표 → 유효 Polygon 목록."""
+    polys = []
+    for ring in rings or ():
+        if not ring or len(ring) < 3 or ShapelyPolygon is None:
+            continue
+        try:
+            poly = ShapelyPolygon(ring)
+        except (TypeError, ValueError):
+            continue
+        valid = _valid_polygon(poly)
+        if valid is not None:
+            polys.append(valid)
+    return polys
+
+
+def point_on_mudflat(xy, mud_polys):
+    """점이 갯벌 면 안(경계 포함)이면 True. 면이 없으면 None."""
+    point_xy = _xy_pair(xy)
+    if point_xy is None or ShapelyPoint is None:
+        return None
+    polys = []
+    for item in mud_polys or ():
+        valid = _valid_polygon(item)
+        if valid is not None:
+            polys.append(valid)
+    if not polys:
+        return None
+    query = ShapelyPoint(point_xy[0], point_xy[1])
+    return any(poly.covers(query) for poly in polys)
+
+
+def keepout_grow_span_m(
+        keepout_rings, coast_geoms, fallback_m=400.0, max_m=5000.0):
+    """keepout 꼭짓점 → 해안 거리의 중앙값. α=1 일 때 성장 거리."""
+    try:
+        fallback = float(fallback_m)
+    except (TypeError, ValueError):
+        fallback = 400.0
+    try:
+        cap = float(max_m)
+    except (TypeError, ValueError):
+        cap = 5000.0
+    coast = _coast_union(coast_geoms)
+    if coast is None or getattr(coast, 'is_empty', True):
+        return fallback
+    dists = []
+    for ring in keepout_rings or ():
+        if not ring:
+            continue
+        step = max(1, len(ring) // 40)
+        for point in ring[::step]:
+            xy = _xy_pair(point)
+            if xy is None or ShapelyPoint is None:
+                continue
+            try:
+                dist = float(coast.distance(ShapelyPoint(xy[0], xy[1])))
+            except (TypeError, ValueError):
+                continue
+            if math.isfinite(dist) and 0.0 < dist <= cap:
+                dists.append(dist)
+    if not dists:
+        return fallback
+    dists.sort()
+    # 넓은 갯벌이 만조에 해안까지 차 보이게 90백분위.
+    return dists[int(0.90 * (len(dists) - 1))]
+
+
+def grow_keepout_toward_coast(
+        keepout_rings, mud_polys, alpha, grow_m):
+    """구운 keepout 을 갯벌 안에서 해안 쪽으로 α 만큼 키운다.
+
+    wet = K.buffer(α · grow_m) ∩ M.
+    TideLayer 입력으로 쓰지 않는다. 수위선·접근 범위 시각화용.
+    """
+    if shapely_unary_union is None or ShapelyPolygon is None:
+        return []
+    try:
+        weight = max(0.0, min(1.0, float(alpha)))
+        reach = max(0.0, float(grow_m))
+    except (TypeError, ValueError):
+        return []
+    keep_polys = rings_to_polygons(keepout_rings)
+    if not keep_polys:
+        return []
+    keep = keep_polys[0] if len(keep_polys) == 1 else shapely_unary_union(
+        keep_polys)
+    if keep is None or keep.is_empty:
+        return []
+    try:
+        grown = keep if reach == 0.0 or weight == 0.0 else keep.buffer(
+            weight * reach)
+    except (TypeError, ValueError):
+        return []
+    mud = []
+    for item in mud_polys or ():
+        valid = _valid_polygon(item)
+        if valid is not None:
+            mud.append(valid)
+    if mud:
+        mud_union = mud[0] if len(mud) == 1 else shapely_unary_union(mud)
+        if mud_union is not None and not mud_union.is_empty:
+            try:
+                grown = grown.intersection(mud_union)
+            except (TypeError, ValueError):
+                return []
+    return _rings_all(grown)
+
+
+def fill_triangles_from_rings(rings):
+    """닫힌 링을 채울 삼각형 꼭짓점 목록. 3개씩 (x, y).
+
+    Delaunay 뒤 중심이 면 안인 삼각형만 남긴다.
+    """
+    if shapely_triangulate is None or ShapelyPolygon is None:
+        return []
+    points = []
+    for ring in rings or ():
+        if not ring or len(ring) < 3:
+            continue
+        try:
+            poly = ShapelyPolygon(ring)
+        except (TypeError, ValueError):
+            continue
+        valid = _valid_polygon(poly)
+        if valid is None:
+            continue
+        try:
+            tol_m = 20.0 if getattr(valid, 'area', 0.0) > 400.0 else 2.0
+            simplified = valid.simplify(tol_m, preserve_topology=True)
+        except (TypeError, ValueError):
+            simplified = valid
+        valid = _valid_polygon(simplified) or valid
+        parts = [valid]
+        if valid.geom_type == 'MultiPolygon':
+            parts = [
+                part for part in valid.geoms
+                if part.geom_type == 'Polygon' and part.area > 0.0]
+        for part in parts:
+            try:
+                triangles = shapely_triangulate(part)
+            except (TypeError, ValueError):
+                continue
+            for tri in triangles:
+                if tri is None or tri.is_empty or getattr(tri, 'area', 0.0) <= 0.0:
+                    continue
+                try:
+                    inside = part.covers(tri.centroid)
+                except (TypeError, ValueError):
+                    continue
+                if not inside:
+                    continue
+                coords = list(tri.exterior.coords)[:3]
+                if len(coords) < 3:
+                    continue
+                for x_val, y_val in coords:
+                    points.append((float(x_val), float(y_val)))
+    return points

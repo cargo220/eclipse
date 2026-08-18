@@ -15,15 +15,18 @@ tide_ops:
     tide_level_m: 0.0                    # absolute 모드 임계 조위(m) — 기준 미확정, 현장 기준 확립 후 설정
     rise_m: 0.0                          # rise_from_session_start 모드 허용 상승량(m) — 기준 미확정
   retreat:
-    mode: dynamic                        # dynamic | fixed
-    ground_elevation_m: null             # 현장 캘리브레이션 전까지 null → fixed 임계로 폴백
+    mode: dynamic                        # dynamic | fixed. ground 없으면 조수선 성장 모델
+    ground_elevation_m: null             # 있으면 옛 공식과 공간 시각 중 이른 쪽
     safety_margin_m: 0.3
-    retreat_distance_m: 300              # 임시값(위치추정 연동 전)
-    # 조정가능 — 조석 철수 시간 계산용 (실차 최대 0.2245 와 별개 보수 가정일 수 있음)
-    robot_max_speed_mps: 1.0             # 조정가능 참고값 — 철수 시간 계산에는 사용하지 않음
-    robot_avg_speed_mps: 0.6             # 조정가능: 보수적 복귀 속도(철수 시간 계산에 사용)
+    retreat_distance_m: 300              # 지상고 경로 폴백. 공간 모델은 gps_home 거리
+    # 조정가능 — 실차 상한 0.2245. 계산은 min(avg, max)
+    robot_max_speed_mps: 0.2245
+    robot_avg_speed_mps: 0.15            # 갯벌 복귀 가정. 상한보다 작게
     time_buffer_min: 10
-  safety_margin_min: 30                  # 철수 판단 시각 = 임계 초과 예상 시각 - 이 마진(분)
+    spatial_margin_m: 20.0               # 마른 폭에서 빼는 여유
+    min_work_m: 15.0                     # 이보다 접근 범위가 작으면 대기/철수
+    fallback_mud_width_m: 400.0          # keepout↔C 광선 실패 시 단면 폭
+  safety_margin_min: 30                  # 옛 compute_window 마진. 공간 모델은 안 씀
   cache_dir: "datasets/tide_cache"       # 운용일 캐시 디렉터리. 파일명은 tide_{station}_{오늘}_{내일}.json
                                          # 노드는 기동 시(그리고 날짜가 바뀌면) 당일+내일만 fetch. 키는 DATA_GO_KR_SERVICE_KEY.
   retreat_topic: "/mission/retreat"      # tide_watch 노드 철수 명령 토픽 (std_msgs/Bool, 1회 발행)

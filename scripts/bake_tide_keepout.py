@@ -271,7 +271,7 @@ def parse_args(argv=None):
     parser.add_argument('--coast-clear-m', type=float, default=30.0)
     parser.add_argument('--inset-ratio', type=float, default=0.10)
     parser.add_argument(
-        '--min-line-m', type=float, default=400.0,
+        '--min-line-m', type=float, default=550.0,
         help='이보다 짧은 변은 점으로 남으니 버린다')
     parser.add_argument('--mudflat', default='',
                         help='2011 갯벌 shapefile. 기본은 전국 WGIS, 없으면 사이트 클립')

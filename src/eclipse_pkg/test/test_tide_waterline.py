@@ -28,6 +28,10 @@ from eclipse_pkg.tide_waterline import (
     load_mudflat_polygons,
     local_domain,
     mudflat_perimeter_keepout,
+    fill_triangles_from_rings,
+    grow_keepout_toward_coast,
+    keepout_grow_span_m,
+    point_on_mudflat,
     rings_5186_to_map,
     seaward_edge_keepout,
     seaward_mudflat_width,
@@ -456,3 +460,37 @@ def test_perimeter_drops_short_specks():
     assert poly.contains(Point(0.0, 190.0))
     # 짧은 조각 근처 점은 긴 바깥 변만 남으므로 안쪽은 비어 있다.
     assert not poly.contains(Point(60.0, 80.0))
+
+
+def test_keepout_grows_toward_coast_with_alpha():
+    mud = _strip_mudflat()
+    coast = _strip_coast()
+    keepout = [[
+        (-80.0, 160.0), (80.0, 160.0),
+        (80.0, 190.0), (-80.0, 190.0),
+    ]]
+    grow_m = keepout_grow_span_m(keepout, coast, fallback_m=200.0)
+    assert grow_m == pytest.approx(175.0, abs=20.0)
+    low = _as_poly(grow_keepout_toward_coast(keepout, mud, 0.0, grow_m))
+    high = _as_poly(grow_keepout_toward_coast(keepout, mud, 1.0, grow_m))
+    assert low.contains(Point(0.0, 175.0))
+    assert not low.contains(Point(0.0, 40.0))
+    assert high.contains(Point(0.0, 80.0))
+    assert high.area > low.area
+    assert point_on_mudflat((0.0, 80.0), mud) is True
+    assert point_on_mudflat((0.0, -20.0), mud) is False
+
+
+def test_fill_triangles_cover_square():
+    ring = [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)]
+    tris = fill_triangles_from_rings([ring])
+    assert len(tris) >= 6
+    assert len(tris) % 3 == 0
+    inside = Point(5.0, 5.0)
+    covered = False
+    for i in range(0, len(tris), 3):
+        tri = Polygon([tris[i], tris[i + 1], tris[i + 2]])
+        if tri.covers(inside):
+            covered = True
+            break
+    assert covered is True

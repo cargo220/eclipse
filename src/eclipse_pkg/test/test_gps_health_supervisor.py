@@ -13,6 +13,7 @@ this topic exists at all (see 2026-08-12 incident in tars_history.md).
 from eclipse_pkg.gps_health_supervisor import (
     GATED_FIX_STALE_SEC,
     evaluate_navigation_readiness,
+    should_start_tide_return,
 )
 
 
@@ -167,3 +168,12 @@ def test_stage_ids_are_distinct_per_chain_link():
         )
         seen.add(stage)
     assert len(seen) == len(cases)
+
+
+def test_tide_return_only_from_ok_with_home():
+    assert should_start_tide_return('OK', True, False, True) is True
+    assert should_start_tide_return('OK', True, True, True) is False
+    assert should_start_tide_return('OK', True, False, False) is False
+    assert should_start_tide_return('OK', False, False, True) is False
+    assert should_start_tide_return('LOST_WAIT', True, False, True) is False
+    assert should_start_tide_return('RETURN_HOME', True, False, True) is False

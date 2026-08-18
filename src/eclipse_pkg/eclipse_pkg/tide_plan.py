@@ -61,14 +61,20 @@ DEFAULT_OPS = {
     'enable_gps_station_select': True,
     'retreat': {
         'mode': 'dynamic',
-        'ground_elevation_m': None,  # 현장 캘리브레이션 전까지 null → fixed 임계로 폴백
+        'ground_elevation_m': None,  # 있으면 옛 공식과 공간 시각 중 이른 쪽
         'safety_margin_m': 0.3,
-        'retreat_distance_m': 300,  # 임시값(위치추정 연동 전)
-        'robot_max_speed_mps': 1.0,  # 참고값(철수 시간 계산은 avg 사용)
-        'robot_avg_speed_mps': 0.6,
+        'retreat_distance_m': 300,  # 지상고 경로 폴백. 공간 모델은 gps_home
+        'robot_max_speed_mps': 0.2245,
+        'robot_avg_speed_mps': 0.15,
         'time_buffer_min': 10,
+        'spatial_margin_m': 20.0,
+        'min_work_m': 15.0,
+        'fallback_mud_width_m': 400.0,
     },
 }
+
+# 플랫폼 선속도 상한. 철수 시간은 이 값을 넘기지 않는다.
+PLATFORM_MAX_SPEED_MPS = 0.2245
 
 _TIME_FORMATS = (
     '%Y-%m-%d %H:%M',
@@ -1954,7 +1960,7 @@ def plan_dynamic_retreat(config, points, session_start, ground_override=None, di
         ground,
         retreat_cfg.get('safety_margin_m', 0.3),
         distance,
-        retreat_cfg.get('robot_avg_speed_mps', 0.6),  # 보수적 복귀 속도
+        retreat_cfg.get('robot_avg_speed_mps', 0.15),
         retreat_cfg.get('time_buffer_min', 10),
         rate,
     )
@@ -1993,6 +1999,346 @@ def format_dynamic_retreat(info):
         lines.append(f"위험 도달 시각: {_format_time(info['danger_crossing'])} (위험 조위 상승 통과)")
     else:
         lines.append('위험 도달 시각: 예보 구간 내 위험 조위 미도달')
+    return '\n'.join(lines)
+
+
+def clamp_retreat_speed_mps(avg_mps, max_mps=None):
+    """복귀 속도를 플랫폼 상한으로 자른다."""
+    avg = float(avg_mps)
+    if avg <= 0.0 or not math.isfinite(avg):
+        raise ValueError(f'robot_speed_mps는 0보다 커야 합니다: {avg_mps}')
+    if max_mps is None:
+        cap = PLATFORM_MAX_SPEED_MPS
+    else:
+        try:
+            cap = float(max_mps)
+        except (TypeError, ValueError):
+            cap = PLATFORM_MAX_SPEED_MPS
+    if not math.isfinite(cap) or cap <= 0.0:
+        return avg
+    return min(avg, cap)
+
+
+def wet_progress(dist_to_keepout_m, dist_to_coast_m):
+    """조수선 성장 좌표. keepout(바다쪽)=0, 해안선=1."""
+    try:
+        keepout_d = max(0.0, float(dist_to_keepout_m))
+        coast_d = max(0.0, float(dist_to_coast_m))
+    except (TypeError, ValueError):
+        return None
+    if not (math.isfinite(keepout_d) and math.isfinite(coast_d)):
+        return None
+    span = keepout_d + coast_d
+    if span <= 0.0:
+        return None
+    return keepout_d / span
+
+
+def local_mud_span_m(dist_to_keepout_m, dist_to_coast_m, fallback_m=None):
+    """그 단면의 C↔keepout 폭. 둘 다 있으면 합, 없으면 폴백."""
+    try:
+        keepout_d = float(dist_to_keepout_m)
+        coast_d = float(dist_to_coast_m)
+    except (TypeError, ValueError):
+        keepout_d = None
+        coast_d = None
+    if keepout_d is not None and coast_d is not None:
+        if math.isfinite(keepout_d) and math.isfinite(coast_d):
+            span = max(0.0, keepout_d) + max(0.0, coast_d)
+            if span > 0.0:
+                return span
+    if fallback_m is None:
+        return None
+    try:
+        fallback = float(fallback_m)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(fallback) or fallback <= 0.0:
+        return None
+    return fallback
+
+
+def dry_width_m(span_m, alpha, spatial_margin_m=0.0):
+    """지금 C에서 바다쪽으로 아직 마른 폭."""
+    try:
+        width = (1.0 - float(alpha)) * float(span_m) - float(spatial_margin_m)
+    except (TypeError, ValueError):
+        return 0.0
+    if not math.isfinite(width):
+        return 0.0
+    return max(0.0, width)
+
+
+def water_inland_speed_mps(span_m, rise_rate_m_per_hour, t_low, t_high):
+    """조수선이 C 쪽으로 자라는 속도(m/s). 하강·평탄이면 0."""
+    try:
+        level_span = float(t_high) - float(t_low)
+        width = float(span_m)
+        rate = float(rise_rate_m_per_hour)
+    except (TypeError, ValueError):
+        return 0.0
+    if level_span <= 0.0 or width <= 0.0 or rate <= 0.0:
+        return 0.0
+    if not all(math.isfinite(v) for v in (level_span, width, rate)):
+        return 0.0
+    return (width * rate / level_span) / 3600.0
+
+
+def accessible_from_coast_m(
+        span_m, alpha, robot_speed_mps, water_speed_mps,
+        time_buffer_min, spatial_margin_m=0.0):
+    """지금 C에서 나가도 육지로 돌아올 수 있는 최대 거리."""
+    dry = dry_width_m(span_m, alpha, spatial_margin_m)
+    speed = float(robot_speed_mps)
+    if speed <= 0.0:
+        raise ValueError(
+            f'robot_speed_mps는 0보다 커야 합니다: {robot_speed_mps}')
+    water = max(0.0, float(water_speed_mps))
+    buffer_s = float(time_buffer_min) * 60.0
+    if water <= 0.0:
+        return dry
+    numer = dry - buffer_s * water
+    if numer <= 0.0:
+        return 0.0
+    return numer / (1.0 + water / speed)
+
+
+def alpha_at_accessible(
+        span_m, x_m, robot_speed_mps, water_speed_mps,
+        time_buffer_min, spatial_margin_m=0.0):
+    """accessible_from_coast_m 이 x_m 이 되는 alpha."""
+    try:
+        span = float(span_m)
+        target = max(0.0, float(x_m))
+        margin = float(spatial_margin_m)
+        water = max(0.0, float(water_speed_mps))
+        buffer_s = float(time_buffer_min) * 60.0
+        speed = float(robot_speed_mps)
+    except (TypeError, ValueError):
+        return None
+    if span <= 0.0 or speed <= 0.0 or not math.isfinite(span):
+        return None
+    need = target * (1.0 + water / speed) + margin + buffer_s * water
+    return max(0.0, min(1.0, 1.0 - (need / span)))
+
+
+def tide_level_from_alpha(alpha, t_low, t_high):
+    """alpha → 조위(m)."""
+    if alpha is None or t_low is None or t_high is None:
+        return None
+    try:
+        return float(t_low) + float(alpha) * (float(t_high) - float(t_low))
+    except (TypeError, ValueError):
+        return None
+
+
+def empty_tide_access(reason='unknown'):
+    """GPS/캐시가 없을 때 쓰는 접근 스냅샷."""
+    return {
+        'phase': 'unknown',
+        'reason': reason,
+        'should_leave': False,
+        'on_mud': False,
+        'has_fix': False,
+        'span_m': None,
+        'alpha': None,
+        'wet_progress': None,
+        'dry_width_m': None,
+        'accessible_from_coast_m': None,
+        'distance_to_exit_m': None,
+        'remaining_dry_m': None,
+        'seconds_to_exit': None,
+        'seconds_to_retreat': None,
+        'enter_time': None,
+        'retreat_decision_time': None,
+        'enter_level_m': None,
+        'retreat_level_m': None,
+        'robot_speed_mps': None,
+        'water_inland_mps': None,
+        'tide_level_m': None,
+        't_low': None,
+        't_high': None,
+    }
+
+
+def plan_tide_access(
+        points, when,
+        span_m,
+        dist_to_exit_m,
+        on_mud,
+        robot_speed_mps,
+        time_buffer_min=10.0,
+        spatial_margin_m=20.0,
+        min_work_m=15.0,
+        dist_to_keepout_m=None,
+        dist_to_coast_m=None,
+        has_fix=True,
+        max_speed_mps=None):
+    """keepout→C 조수선 성장으로 접근 범위와 철수 시각을 계산한다.
+
+    띠를 옮기지 않는다. 점의 wet_progress = d_K/(d_K+d_C) 가 현재
+    alpha 이상이면 아직 마른 쪽이다. 복귀 거리는 gps_home(또는 C).
+    """
+    info = empty_tide_access('ok')
+    info['on_mud'] = bool(on_mud)
+    info['has_fix'] = bool(has_fix)
+    try:
+        speed = clamp_retreat_speed_mps(robot_speed_mps, max_speed_mps)
+    except ValueError:
+        info['reason'] = 'speed_invalid'
+        return info
+    info['robot_speed_mps'] = speed
+
+    if not points or when is None:
+        info['reason'] = 'no_cache'
+        return info
+
+    t_low, t_high = tide_range_today(points, when)
+    level = interpolate_tide(points, when)
+    alpha = tide_alpha(level, t_low, t_high)
+    info['t_low'] = t_low
+    info['t_high'] = t_high
+    info['tide_level_m'] = level
+    info['alpha'] = alpha
+    if level is None or t_low is None or t_high is None:
+        info['reason'] = 'no_cache'
+        return info
+
+    span = local_mud_span_m(dist_to_keepout_m, dist_to_coast_m, span_m)
+    if span is None:
+        info['reason'] = 'no_span'
+        return info
+    info['span_m'] = span
+    info['wet_progress'] = wet_progress(dist_to_keepout_m, dist_to_coast_m)
+
+    try:
+        exit_m = max(0.0, float(dist_to_exit_m))
+    except (TypeError, ValueError):
+        exit_m = 0.0
+    if not math.isfinite(exit_m):
+        exit_m = 0.0
+    info['distance_to_exit_m'] = exit_m
+
+    rate = rise_rate_m_per_hour(points, when)
+    if rate is None:
+        rate = 0.0
+    water = water_inland_speed_mps(span, rate, t_low, t_high)
+    info['water_inland_mps'] = water
+    info['dry_width_m'] = dry_width_m(span, alpha, spatial_margin_m)
+    xmax = accessible_from_coast_m(
+        span, alpha, speed, water, time_buffer_min, spatial_margin_m)
+    info['accessible_from_coast_m'] = xmax
+    robot_x = exit_m if on_mud else 0.0
+    info['remaining_dry_m'] = max(0.0, info['dry_width_m'] - robot_x)
+    info['seconds_to_exit'] = exit_m / speed
+
+    leave_alpha = alpha_at_accessible(
+        span, robot_x, speed, water, time_buffer_min, spatial_margin_m)
+    enter_alpha = alpha_at_accessible(
+        span, float(min_work_m), speed, water, time_buffer_min,
+        spatial_margin_m)
+    info['retreat_level_m'] = tide_level_from_alpha(leave_alpha, t_low, t_high)
+    info['enter_level_m'] = tide_level_from_alpha(enter_alpha, t_low, t_high)
+    if info['retreat_level_m'] is not None:
+        info['retreat_decision_time'] = crossing_time(
+            points, info['retreat_level_m'],
+            direction='rising', after_dt=when)
+        if level >= info['retreat_level_m'] and (
+                info['retreat_decision_time'] is None
+                or info['retreat_decision_time'] > when):
+            info['retreat_decision_time'] = when
+    if info['enter_level_m'] is not None:
+        info['enter_time'] = crossing_time(
+            points, info['enter_level_m'],
+            direction='falling', after_dt=when)
+
+    if info['retreat_decision_time'] is not None:
+        info['seconds_to_retreat'] = (
+            info['retreat_decision_time'] - when).total_seconds()
+
+    if not has_fix:
+        info['phase'] = 'unknown'
+        info['reason'] = 'no_gps'
+        info['should_leave'] = False
+        return info
+
+    try:
+        work_min = float(min_work_m)
+    except (TypeError, ValueError):
+        work_min = 15.0
+    flooded = info['dry_width_m'] <= 0.0
+    past_xmax = bool(on_mud) and exit_m >= xmax
+    wet_now = (
+        info['wet_progress'] is not None
+        and alpha >= info['wet_progress']
+        and bool(on_mud)
+    )
+    if flooded:
+        info['phase'] = 'flooded'
+        info['should_leave'] = bool(on_mud)
+        info['reason'] = 'flooded'
+    elif past_xmax or wet_now:
+        info['phase'] = 'leave_now'
+        info['should_leave'] = True
+        info['reason'] = 'past_xmax' if past_xmax else 'wet'
+    elif xmax < work_min and on_mud:
+        info['phase'] = 'leave_now'
+        info['should_leave'] = True
+        info['reason'] = 'past_xmax'
+    elif xmax < work_min:
+        info['phase'] = 'wait_ebb'
+        info['should_leave'] = False
+        info['reason'] = 'wait_ebb'
+    else:
+        info['phase'] = 'accessible'
+        info['should_leave'] = False
+        info['reason'] = 'ok'
+
+    if (
+        info['retreat_decision_time'] is not None
+        and when >= info['retreat_decision_time']
+        and on_mud
+        and not info['should_leave']
+    ):
+        info['phase'] = 'leave_now'
+        info['should_leave'] = True
+        info['reason'] = 'retreat_time'
+    return info
+
+
+def earlier_retreat_time(access_time, ground_time):
+    """공간 모델과 지상고 모델 시각 중 이른 쪽. 둘 다 없으면 None."""
+    times = [item for item in (access_time, ground_time) if item is not None]
+    if not times:
+        return None
+    return min(times)
+
+
+def format_tide_access(info):
+    """plan_tide_access 결과를 한국어 요약으로."""
+    lines = ['=== 조수선 성장 접근 범위 ===']
+    phase = info.get('phase') or 'unknown'
+    reason = info.get('reason') or ''
+    lines.append(f"단계: {phase} ({reason})")
+    if info.get('span_m') is not None:
+        lines.append(
+            f"단면 폭 {info['span_m']:.0f} m | "
+            f"마른 폭 {info.get('dry_width_m') or 0.0:.0f} m | "
+            f"접근 {info.get('accessible_from_coast_m') or 0.0:.0f} m"
+        )
+    if info.get('distance_to_exit_m') is not None:
+        lines.append(
+            f"복귀 거리 {info['distance_to_exit_m']:.0f} m"
+            f" (속도 {info.get('robot_speed_mps') or 0.0:.3f} m/s)"
+        )
+    if info.get('retreat_decision_time') is not None:
+        lines.append(
+            f"철수 시각: {_format_time(info['retreat_decision_time'])}"
+        )
+    else:
+        lines.append('철수 시각: 예보 구간 내 없음')
+    if info.get('enter_time') is not None:
+        lines.append(f"진입 시각: {_format_time(info['enter_time'])}")
     return '\n'.join(lines)
 
 
@@ -2150,7 +2496,29 @@ def _cmd_plan(args, config):
     if dyn_info['enabled']:
         print(format_dynamic_retreat(dyn_info))
     elif str((config.get('retreat') or {}).get('mode', 'fixed')) == 'dynamic':
-        print(f"동적 철수 비활성: {dyn_info['reason']} — 고정 임계 방식으로 계산함")
+        print(f"동적 철수 비활성: {dyn_info['reason']} — 조수선 성장 모델로 계산함")
+
+    retreat_cfg = config.get('retreat') or {}
+    access = plan_tide_access(
+        points, session_start,
+        span_m=args.mud_width if args.mud_width is not None else retreat_cfg.get(
+            'fallback_mud_width_m', 400.0),
+        dist_to_exit_m=(
+            args.distance_m if args.distance_m is not None else 0.0),
+        on_mud=bool(args.on_mud),
+        robot_speed_mps=retreat_cfg.get('robot_avg_speed_mps', 0.15),
+        time_buffer_min=retreat_cfg.get('time_buffer_min', 10),
+        spatial_margin_m=retreat_cfg.get('spatial_margin_m', 20.0),
+        min_work_m=retreat_cfg.get('min_work_m', 15.0),
+        has_fix=True,
+        max_speed_mps=retreat_cfg.get('robot_max_speed_mps'),
+    )
+    if dyn_info['enabled']:
+        access['retreat_decision_time'] = earlier_retreat_time(
+            access.get('retreat_decision_time'),
+            dyn_info.get('retreat_crossing'),
+        )
+    print(format_tide_access(access))
     return 0
 
 
@@ -2188,7 +2556,15 @@ def _build_parser():
     )
     plan_parser.add_argument(
         '--distance-m', type=float, default=None,
-        help='복귀 거리(m) 오버라이드 (retreat.retreat_distance_m)',
+        help='복귀 거리(m). gps_home 또는 C까지. 공간 모델·지상고 경로 공통',
+    )
+    plan_parser.add_argument(
+        '--mud-width', type=float, default=None,
+        help='C↔keepout 단면 폭(m). 없으면 retreat.fallback_mud_width_m',
+    )
+    plan_parser.add_argument(
+        '--on-mud', action='store_true',
+        help='로봇이 갯벌 위에 있다고 가정 (기본: 육지)',
     )
     return parser
 

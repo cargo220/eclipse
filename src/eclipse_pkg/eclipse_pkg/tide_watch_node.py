@@ -1,6 +1,7 @@
 """캐시된 조석예보 시계열 기반으로 조석 상태를 감시하고 철수 결정을 발행하는 노드."""
 
 import json
+import math
 import os
 import threading
 from datetime import datetime
@@ -10,7 +11,7 @@ import rclpy
 import shapefile as pyshp
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, ReliabilityPolicy, DurabilityPolicy
-from geometry_msgs.msg import Point, PoseWithCovarianceStamped
+from geometry_msgs.msg import Point, PoseStamped, PoseWithCovarianceStamped
 from visualization_msgs.msg import Marker, MarkerArray
 from sensor_msgs.msg import NavSatFix
 from tf2_ros import Buffer, TransformException, TransformListener
@@ -22,12 +23,16 @@ from std_msgs.msg import Bool, String
 from eclipse_pkg.tide_plan import (
     apply_tide_clock_offset,
     compute_window,
+    crossing_time,
     dynamic_retreat_level,
+    earlier_retreat_time,
     empty_activity_window,
+    empty_tide_access,
     ensure_operational_cache,
     interpolate_tide,
     intersect_bboxes,
     load_cache,
+    plan_tide_access,
     resolve_config,
     resolve_strtree_nearest,
     resolve_strtree_query,
@@ -49,8 +54,10 @@ from eclipse_pkg.tide_waterline import (
     DEFAULT_RADIUS_M,
     DEFAULT_STATION_M,
     bbox_of_polygons,
+    filter_keepout_rings,
     load_keepout_geojson,
     load_mudflat_polygons,
+    point_on_mudflat,
     resolve_keepout_geojson_path,
     rings_5186_to_map,
     seaward_edge_keepout,
@@ -58,7 +65,7 @@ from eclipse_pkg.tide_waterline import (
 
 
 class TideWatchNode(Node):
-    """조석 상태를 주기 발행하고, 철수 판단 시각 도달 시 철수 명령을 1회 발행한다."""
+    """조석 상태를 발행하고 갯벌 바깥 keepout 만 TideLayer 에 넣는다."""
 
     def __init__(self):
         super().__init__('tide_watch_node')
@@ -117,6 +124,7 @@ class TideWatchNode(Node):
         self.points = []
         self.dynamic_info = None
         self.retreat_sent = False
+        self._access = empty_tide_access('uninitialized')
         self.window = empty_activity_window(datetime.now())
         self._tide_interp = {
             'tide_level_m': None,
@@ -129,8 +137,13 @@ class TideWatchNode(Node):
         self.status_topic = str(self.ops_config.get('status_topic') or '/mission/tide_status')
         self.retreat_topic = str(self.ops_config.get('retreat_topic') or '/mission/retreat')
         self.status_pub = self.create_publisher(String, self.status_topic, 10)
-        self.retreat_pub = self.create_publisher(Bool, self.retreat_topic, 10)
-        self.retreat_sent = False  # 철수 명령은 1회 발행 후 래치(재발행 없음)
+        retreat_qos = QoSProfile(
+            reliability=ReliabilityPolicy.RELIABLE,
+            durability=DurabilityPolicy.TRANSIENT_LOCAL,
+            depth=1)
+        self.retreat_pub = self.create_publisher(
+            Bool, self.retreat_topic, retreat_qos)
+        self.retreat_sent = False
 
         # GPS 구독 (관측소 자동 선택 + 해안선 조회). EKF 입력과 분리 가능.
         gps_qos = QoSProfile(
@@ -143,6 +156,14 @@ class TideWatchNode(Node):
         self._current_lat = None
         self._current_lon = None
         self._current_station_code = self.ops_config.get('station_code', 'DT_0068')
+        self._home_x = None
+        self._home_y = None
+        home_qos = QoSProfile(
+            reliability=ReliabilityPolicy.RELIABLE,
+            durability=DurabilityPolicy.TRANSIENT_LOCAL,
+            depth=1)
+        self.create_subscription(
+            PoseStamped, '/mission/home_pose', self._home_pose_callback, home_qos)
 
         # map 자세는 /odometry/filtered 를 매 메시지 역직렬화하지 않는다.
         # 띠·바다방향 타이머에서만 TF 를 조회한다.
@@ -202,12 +223,16 @@ class TideWatchNode(Node):
                 'mudflat_shapefile 미설정 — 해측 띠는 비움')
 
         self._baked_rings_5186 = []
+        self._grow_m = float(
+            (self.ops_config.get('retreat') or {}).get(
+                'fallback_mud_width_m', 400.0))
         keepout_path = resolve_keepout_geojson_path(
             str(self.get_parameter('keepout_geojson').value or ''),
             site=str(self.get_parameter('keepout_site').value or ''))
         if keepout_path:
             try:
-                self._baked_rings_5186 = load_keepout_geojson(keepout_path)
+                self._baked_rings_5186 = filter_keepout_rings(
+                    load_keepout_geojson(keepout_path))
                 self.get_logger().info(
                     f'구운 keepout: {len(self._baked_rings_5186)} rings '
                     f'({keepout_path})')
@@ -216,12 +241,19 @@ class TideWatchNode(Node):
         else:
             self.get_logger().warn('keepout_geojson 없음 — 해측 띠는 라이브/빈 값')
 
-        # 해측 띠. TideLayer 입력은 MarkerArray 하나.
+        # 해측 갯벌 경계. TideLayer 입력은 MarkerArray 하나.
         water_qos = QoSProfile(
             durability=DurabilityPolicy.TRANSIENT_LOCAL,
             depth=1)
         self.water_markers_pub = self.create_publisher(
             MarkerArray, '/tide/water_polygon_markers', water_qos)
+        wipe_pub = self.create_publisher(
+            MarkerArray, '/tide/waterline_markers', water_qos)
+        wipe = Marker()
+        wipe.action = Marker.DELETEALL
+        wipe_arr = MarkerArray()
+        wipe_arr.markers.append(wipe)
+        wipe_pub.publish(wipe_arr)
 
         # Foxglove-only 바다 방향 (PoseWithCovarianceStamped, /imu/mag_heading 과 동일)
         heading_qos = QoSProfile(
@@ -349,16 +381,16 @@ class TideWatchNode(Node):
             self._fetch_in_progress = False
 
     def _gps_callback(self, msg):
-        """GPS fix 수신 시 가장 가까운 관측소를 자동 선택한다."""
+        """GPS 위치를 저장하고, 켜져 있으면 최근접 관측소를 고른다."""
         from eclipse_pkg.tide_plan import find_nearest_station
-        if not self.get_parameter('enable_gps_station_select').value:
-            return
         lat = msg.latitude
         lon = msg.longitude
         if not (-90 <= lat <= 90 and -180 <= lon <= 180):
             return
         self._current_lat = lat
         self._current_lon = lon
+        if not self.get_parameter('enable_gps_station_select').value:
+            return
         nearest = find_nearest_station(lat, lon)
         if nearest and nearest['code'] != self._current_station_code:
             self._current_station_code = nearest['code']
@@ -366,6 +398,14 @@ class TideWatchNode(Node):
                 f'GPS 기반 관측소 변경: {self._current_station_code} '
                 f'({nearest["name"]}, {nearest["distance_m"]}m)'
             )
+
+    def _home_pose_callback(self, msg):
+        """gps_health_supervisor 가 잡은 gps_home."""
+        try:
+            self._home_x = float(msg.pose.position.x)
+            self._home_y = float(msg.pose.position.y)
+        except (TypeError, ValueError, AttributeError):
+            return
 
     def _coast_anchor(self, lat, lon):
         """GPS → EPSG:5186 로봇점 P, 최근접 해안선점 C, 바다 방향 C-P."""
@@ -487,26 +527,38 @@ class TideWatchNode(Node):
         with self._cache_lock:
             if self._ops_date is not None and now.date() != self._ops_date:
                 self._start_refresh(now)
-            self._refresh_tide_interp(self._tide_lookup_when(now))
+            lookup_when = self._tide_lookup_when(now)
+            self._refresh_tide_interp(lookup_when)
+            self._access = self._compute_access(lookup_when)
             status_payload = self._build_status(now)
-            retreat_at = self.window['retreat_decision_time']
-            should_retreat = (
-                retreat_at is not None
-                and now >= retreat_at
-                and not self.retreat_sent
-            )
+            should_leave = bool(self._access.get('should_leave'))
             self._publish_water_polygon(now)
 
         status_msg = String()
         status_msg.data = json.dumps(status_payload, ensure_ascii=False)
         self.status_pub.publish(status_msg)
 
-        if should_retreat:
+        if should_leave and not self.retreat_sent:
             retreat_msg = Bool()
             retreat_msg.data = True
             self.retreat_pub.publish(retreat_msg)
             self.retreat_sent = True
-            self.get_logger().warn(f'철수 판단 시각 도달: {self.retreat_topic} 발행 완료 (True 1회, 이후 래치)')
+            self.get_logger().warn(
+                f'철수: {self.retreat_topic} True '
+                f"({self._access.get('reason')})"
+            )
+        elif (
+            not should_leave
+            and self.retreat_sent
+            and self._access.get('phase') == 'accessible'
+        ):
+            retreat_msg = Bool()
+            retreat_msg.data = False
+            self.retreat_pub.publish(retreat_msg)
+            self.retreat_sent = False
+            self.get_logger().info(
+                f'철수 해제: {self.retreat_topic} False (accessible)'
+            )
 
     def _coastline_polylines_near(self, px, py, radius_m):
         """P 창 ∩ 갯벌 외곽 bbox 안 해안선 조각. 전국선은 순회하지 않는다."""
@@ -629,27 +681,34 @@ class TideWatchNode(Node):
         self._publish_edge_markers(rings)
 
     def _publish_edge_markers(self, rings):
-        """끊긴 띠를 전부 MarkerArray 로. Foxglove 3D type=MarkerArray."""
+        """해측 keepout 마커. TideLayer 입력."""
+        self._publish_ring_markers(
+            self.water_markers_pub, rings, 'tide_edge',
+            (0.25, 0.55, 1.0, 0.95))
+
+    def _publish_ring_markers(self, pub, rings, ns, color):
+        """끊긴 띠를 MarkerArray 로. Foxglove 3D type=MarkerArray."""
         arr = MarkerArray()
         wipe = Marker()
         wipe.action = Marker.DELETEALL
         arr.markers.append(wipe)
         stamp = self.get_clock().now().to_msg()
+        red, green, blue, alpha = color
         for index, ring in enumerate(rings or ()):
             if len(ring) < 3:
                 continue
             marker = Marker()
             marker.header.stamp = stamp
             marker.header.frame_id = 'map'
-            marker.ns = 'tide_edge'
+            marker.ns = ns
             marker.id = index
             marker.type = Marker.LINE_STRIP
             marker.action = Marker.ADD
             marker.scale.x = 6.0
-            marker.color.r = 0.25
-            marker.color.g = 0.55
-            marker.color.b = 1.0
-            marker.color.a = 0.95
+            marker.color.r = float(red)
+            marker.color.g = float(green)
+            marker.color.b = float(blue)
+            marker.color.a = float(alpha)
             marker.pose.orientation.w = 1.0
             for x_val, y_val in ring:
                 pt = Point()
@@ -663,7 +722,7 @@ class TideWatchNode(Node):
             close.z = 0.0
             marker.points.append(close)
             arr.markers.append(marker)
-        self.water_markers_pub.publish(arr)
+        pub.publish(arr)
 
     def _publish_sea_heading(self):
         """바다 방향을 PoseWithCovarianceStamped 로 발행한다.
@@ -691,20 +750,106 @@ class TideWatchNode(Node):
         pose.pose.covariance[35] = 1e-3
         self.sea_heading_pub.publish(pose)
 
+    def _distance_to_keepout(self, px, py):
+        """EPSG:5186 점에서 구운 keepout 까지 거리."""
+        if not self._baked_rings_5186:
+            return None
+        query = ShapelyPoint(px, py)
+        best = None
+        for ring in self._baked_rings_5186:
+            if not ring or len(ring) < 2:
+                continue
+            try:
+                coords = list(ring)
+                if coords[0] != coords[-1]:
+                    coords.append(coords[0])
+                dist = float(query.distance(LineString(coords)))
+            except (TypeError, ValueError):
+                continue
+            if best is None or dist < best:
+                best = dist
+        return best
+
+    def _compute_access(self, now):
+        """조수선 성장 + gps_home 복귀 거리로 접근 범위를 계산한다."""
+        retreat_cfg = self.ops_config.get('retreat') or {}
+        has_fix = (
+            self._current_lat is not None and self._current_lon is not None)
+        dist_keepout = None
+        dist_coast = None
+        on_mud = False
+        exit_m = 0.0
+        if has_fix and self._gps_to_5186 is not None:
+            try:
+                px, py = self._gps_to_5186.transform(
+                    self._current_lon, self._current_lat)
+            except Exception:
+                px = py = None
+            if px is not None:
+                dist_keepout = self._distance_to_keepout(px, py)
+                anchor = self._coast_anchor(
+                    self._current_lat, self._current_lon)
+                if anchor is not None:
+                    dist_coast = math.hypot(anchor['dx'], anchor['dy'])
+                mud = point_on_mudflat((px, py), self._mudflat_polys)
+                on_mud = bool(mud)
+        self._refresh_map_pose()
+        if (
+            self._home_x is not None
+            and self._home_y is not None
+            and self._has_map_pose
+        ):
+            exit_m = math.hypot(
+                self._robot_x - self._home_x,
+                self._robot_y - self._home_y)
+        elif on_mud and dist_coast is not None:
+            exit_m = dist_coast
+        access = plan_tide_access(
+            self.points, now,
+            span_m=self._grow_m,
+            dist_to_exit_m=exit_m,
+            on_mud=on_mud,
+            robot_speed_mps=retreat_cfg.get('robot_avg_speed_mps', 0.15),
+            time_buffer_min=retreat_cfg.get('time_buffer_min', 10),
+            spatial_margin_m=retreat_cfg.get('spatial_margin_m', 20.0),
+            min_work_m=retreat_cfg.get('min_work_m', 15.0),
+            dist_to_keepout_m=dist_keepout,
+            dist_to_coast_m=dist_coast,
+            has_fix=has_fix,
+            max_speed_mps=retreat_cfg.get('robot_max_speed_mps'),
+        )
+        if self.dynamic_info is not None:
+            ground_time = crossing_time(
+                self.points, self.dynamic_info['retreat_level_m'],
+                direction='rising', after_dt=now)
+            merged = earlier_retreat_time(
+                access.get('retreat_decision_time'), ground_time)
+            access['retreat_decision_time'] = merged
+            if merged is not None and merged == ground_time:
+                access['reason'] = 'ground_earlier'
+        if access.get('retreat_decision_time') is not None:
+            access['seconds_to_retreat'] = (
+                access['retreat_decision_time'] - now).total_seconds()
+        return access
+
     def _build_status(self, now):
         """현재 시각 기준 조석 상태 JSON dict를 만든다."""
         interp = self._tide_interp
+        access = self._access or empty_tide_access()
         crossing = self.window['crossing_time']
-        retreat_at = self.window['retreat_decision_time']
+        retreat_at = access.get('retreat_decision_time')
         tide_when = interp.get('tide_when')
         offset_h = float(
             self.get_parameter('tide_clock_offset_hours').value or 0.0)
+
+        def _fmt(value):
+            return value.strftime('%Y-%m-%d %H:%M') if value else None
+
         return {
             'stamp': now.strftime('%Y-%m-%d %H:%M:%S'),
             'tide_when': (
                 tide_when.strftime('%Y-%m-%d %H:%M:%S') if tide_when else None),
             'clock_offset_hours': offset_h,
-            # 현재 조위: 오늘 캐시를 시각에 대해 선형 보간.
             'tide_level_m': interp.get('tide_level_m'),
             't_low': interp.get('t_low'),
             't_high': interp.get('t_high'),
@@ -712,17 +857,30 @@ class TideWatchNode(Node):
             'cache_ok': self._cache_ok,
             'cache_reason': self._cache_reason,
             'cache_path': self._cache_path,
-            # 임계 초과 예상 시각
             'crossing_time': crossing.strftime('%Y-%m-%d %H:%M') if crossing else None,
-            'retreat_decision_time': retreat_at.strftime('%Y-%m-%d %H:%M') if retreat_at else None,
-            # 철수 판단 시각까지 남은 초
-            'seconds_to_retreat': None if retreat_at is None else (retreat_at - now).total_seconds(),
+            'retreat_decision_time': _fmt(retreat_at),
+            'enter_time': _fmt(access.get('enter_time')),
+            'seconds_to_retreat': access.get('seconds_to_retreat'),
             'safe_all_day': self.window['safe_all_day'],
             'retreat_published': self.retreat_sent,
-            # 동적 철수 정보(fixed 폴백 시 None)
-            'retreat_level_m': self.dynamic_info['retreat_level_m'] if self.dynamic_info else None,
-            'danger_level_m': self.dynamic_info['danger_level_m'] if self.dynamic_info else None,
-            'rise_rate_m_per_hour': self.dynamic_info['rise_rate_m_per_hour'] if self.dynamic_info else None,
+            'retreat_level_m': access.get('retreat_level_m'),
+            'danger_level_m': (
+                self.dynamic_info['danger_level_m']
+                if self.dynamic_info else None),
+            'rise_rate_m_per_hour': rise_rate_m_per_hour(self.points, now)
+            if self.points else None,
+            'water_inland_mps': access.get('water_inland_mps'),
+            'phase': access.get('phase'),
+            'on_mud': access.get('on_mud'),
+            'mud_width_m': access.get('span_m'),
+            'dry_width_m': access.get('dry_width_m'),
+            'accessible_from_coast_m': access.get('accessible_from_coast_m'),
+            'distance_to_exit_m': access.get('distance_to_exit_m'),
+            'remaining_dry_m': access.get('remaining_dry_m'),
+            'seconds_to_exit': access.get('seconds_to_exit'),
+            'retreat_reason': access.get('reason'),
+            'robot_speed_mps': access.get('robot_speed_mps'),
+            'wet_progress': access.get('wet_progress'),
         }
 
 

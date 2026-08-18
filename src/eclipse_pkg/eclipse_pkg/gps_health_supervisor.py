@@ -28,7 +28,12 @@ from nav2_msgs.action import NavigateToPose
 from rclpy.action import ActionClient
 from rclpy.duration import Duration
 from rclpy.node import Node
-from rclpy.qos import HistoryPolicy, QoSProfile, ReliabilityPolicy
+from rclpy.qos import (
+    DurabilityPolicy,
+    HistoryPolicy,
+    QoSProfile,
+    ReliabilityPolicy,
+)
 from rclpy.time import Time
 from sensor_msgs.msg import NavSatFix
 from std_msgs.msg import Bool, Empty, String
@@ -135,6 +140,18 @@ def evaluate_navigation_readiness(
     return 'READY', 'READY: map->base_link available on a calibrated datum'
 
 
+def should_start_tide_return(
+        phase_name, retreat_true, already_sent, home_available):
+    """조석 철수 True 가 gps_home 복귀를 시작해야 하면 True.
+
+    GPS 상실 FSM(LOST_*/RETURN_HOME/FAILED) 중에는 건드리지 않는다.
+    복귀 목표를 이미 보냈으면 다시 보내지 않는다.
+    """
+    if not retreat_true or already_sent or not home_available:
+        return False
+    return str(phase_name) == 'OK'
+
+
 class Phase(Enum):
     OK = auto()
     LOST_WAIT = auto()
@@ -163,6 +180,8 @@ class GpsHealthSupervisor(Node):
         self.declare_parameter('recover_service', '/gps/recover')
         self.declare_parameter('cancel_service', '/navigation/cancel')
         self.declare_parameter('gated_fix_stale_sec', GATED_FIX_STALE_SEC)
+        self.declare_parameter('retreat_topic', '/mission/retreat')
+        self.declare_parameter('home_pose_topic', '/mission/home_pose')
 
         self.stale_sec = float(self.get_parameter('stale_sec').value)
         self.wait_sec = float(self.get_parameter('wait_sec').value)
@@ -237,13 +256,29 @@ class GpsHealthSupervisor(Node):
         self._home_pose = None
         self._home_locked = False
         self._return_goal_sent = False
+        self._pending_tide_home = False
         self._recover_future = None
+
+        latch_qos = QoSProfile(
+            reliability=ReliabilityPolicy.RELIABLE,
+            durability=DurabilityPolicy.TRANSIENT_LOCAL,
+            history=HistoryPolicy.KEEP_LAST,
+            depth=1,
+        )
+        self.home_pose_topic = str(
+            self.get_parameter('home_pose_topic').value)
+        self.retreat_topic = str(self.get_parameter('retreat_topic').value)
+        self._home_pose_pub = self.create_publisher(
+            PoseStamped, self.home_pose_topic, latch_qos)
+        self.create_subscription(
+            Bool, self.retreat_topic, self._tide_retreat_cb, latch_qos)
 
         if math.isfinite(self.home_x) and math.isfinite(self.home_y):
             self._home_pose = self._make_home_pose(
                 self.home_x, self.home_y, self.home_yaw
             )
             self._home_locked = True
+            self._publish_home_pose()
             self.get_logger().info(
                 f'Home from parameters: ({self.home_x:.2f}, {self.home_y:.2f}) '
                 f'in {self.home_frame}'
@@ -343,9 +378,61 @@ class GpsHealthSupervisor(Node):
         )
         self._home_pose = self._make_home_pose(t.x, t.y, yaw)
         self._home_locked = True
+        self._publish_home_pose()
         self.get_logger().info(
             f'Home captured at good GPS: ({t.x:.2f}, {t.y:.2f}) yaw={math.degrees(yaw):.1f}deg'
         )
+
+    def _publish_home_pose(self):
+        """tide_watch 가 복귀 거리를 재도록 gps_home 을 발행한다."""
+        if self._home_pose is None:
+            return
+        msg = PoseStamped()
+        msg.header.stamp = self.get_clock().now().to_msg()
+        msg.header.frame_id = self._home_pose.header.frame_id
+        msg.pose = self._home_pose.pose
+        self._home_pose_pub.publish(msg)
+
+    def _tide_retreat_cb(self, msg):
+        """조석 철수 True → 현재 목표 취소 후 gps_home 으로 NavigateToPose."""
+        if not bool(getattr(msg, 'data', False)):
+            if self._phase in (Phase.OK, Phase.FAILED):
+                self._return_goal_sent = False
+            return
+        if not should_start_tide_return(
+            self._phase.name,
+            True,
+            self._return_goal_sent,
+            self._home_pose is not None,
+        ):
+            if self._home_pose is None:
+                self.get_logger().error(
+                    'tide retreat True but gps_home is missing'
+                )
+            return
+        self.get_logger().warn(
+            'tide retreat — cancel nav, return to gps_home'
+        )
+        self._pending_tide_home = True
+        if self.cancel_client.service_is_ready():
+            future = self.cancel_client.call_async(Trigger.Request())
+            future.add_done_callback(self._after_tide_cancel)
+            return
+        self._pending_tide_home = False
+        self._send_return_home()
+
+    def _after_tide_cancel(self, future):
+        try:
+            result = future.result()
+            self.get_logger().info(
+                f'tide cancel: {getattr(result, "message", result)}'
+            )
+        except Exception as exc:
+            self.get_logger().warn(f'tide cancel failed: {exc}')
+        if not getattr(self, '_pending_tide_home', False):
+            return
+        self._pending_tide_home = False
+        self._send_return_home()
 
     def _make_home_pose(self, x: float, y: float, yaw: float) -> PoseStamped:
         pose = PoseStamped()
@@ -426,9 +513,9 @@ class GpsHealthSupervisor(Node):
         goal.pose = self._home_pose
         goal.pose.header.stamp = self.get_clock().now().to_msg()
         self.get_logger().warn(
-            'GPS still lost after soft recover — best-effort return to operating base '
+            'return to gps_home '
             f'({goal.pose.pose.position.x:.2f}, {goal.pose.pose.position.y:.2f}) '
-            f'frame={goal.pose.header.frame_id} (localization may be degraded)'
+            f'frame={goal.pose.header.frame_id}'
         )
         self._publish_stop(False)
         self._publish_autonomy(True)
