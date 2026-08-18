@@ -12,6 +12,10 @@ RUN apt-get update \
         ros-humble-realsense2-camera \
         ros-humble-diagnostic-updater \
         ros-humble-vision-msgs \
+        python3-pyproj \
+        python3-shapely \
+        python3-pip \
+    && pip install pyshp \
     && rm -rf /var/lib/apt/lists/*
 
 COPY docker/ros_entrypoint.sh /ros_entrypoint.sh

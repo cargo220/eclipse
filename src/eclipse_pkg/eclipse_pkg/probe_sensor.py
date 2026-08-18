@@ -3,12 +3,51 @@ import time
 
 import rclpy
 from rclpy.node import Node
-from std_msgs.msg import Float32
+from std_msgs.msg import Bool, Float32
 
 try:
     import serial
 except ImportError:  # pragma: no cover - handled at runtime on the robot.
     serial = None
+
+
+# Drop a partial line that never terminates rather than growing forever. One
+# probe line is ~30 bytes, so this tolerates a long burst of noise before
+# resetting.
+MAX_RX_BUFFER_BYTES = 4096
+
+
+def extract_complete_lines(buffer, chunk, max_buffer=MAX_RX_BUFFER_BYTES):
+    """Split a serial byte stream into whole lines, keeping the remainder.
+
+    Pure function so the framing can be tested without a serial port.
+
+    Returns ``(lines, remaining_buffer)`` where ``lines`` are decoded and
+    stripped, and ``remaining_buffer`` holds the bytes after the last newline
+    — i.e. a partial line still in flight, which must be carried into the next
+    read instead of being parsed.
+
+    This exists because ``Serial.readline()`` with a short timeout returns
+    whatever arrived when the timeout expires, newline or not. With
+    serial_timeout=0.02 that split single probe lines in two: the head was
+    rejected as malformed and the tail showed up on the next tick as its own
+    "malformed" line (e.g. "4,114.68,OK"). Live logs showed ~1% of lines lost
+    this way, which matters because probe_angle is a training-dataset feature.
+    """
+    buffer = buffer + chunk
+    if len(buffer) > max_buffer:
+        # Keep only the tail after the last newline; if there is none, drop it.
+        cut = buffer.rfind(b'\n')
+        buffer = buffer[cut + 1:] if cut >= 0 else b''
+
+    lines = []
+    while True:
+        index = buffer.find(b'\n')
+        if index < 0:
+            break
+        raw, buffer = buffer[:index], buffer[index + 1:]
+        lines.append(raw.decode('utf-8', errors='ignore').strip())
+    return lines, buffer
 
 
 class ProbeSensorNode(Node):
@@ -26,6 +65,7 @@ class ProbeSensorNode(Node):
         self.declare_parameter('ground_max_deg', 25.0)
         self.declare_parameter('mudflat_max_deg', 70.0)
         self.declare_parameter('water_min_deg', 100.0)
+        self.declare_parameter('connected_publish_period', 1.0)
 
         self.port = self.get_parameter('port').value
         self.baudrate = int(self.get_parameter('baudrate').value)
@@ -36,15 +76,25 @@ class ProbeSensorNode(Node):
         self.ground_max_deg = float(self.get_parameter('ground_max_deg').value)
         self.mudflat_max_deg = float(self.get_parameter('mudflat_max_deg').value)
         self.water_min_deg = float(self.get_parameter('water_min_deg').value)
+        self.connected_publish_period = float(
+            self.get_parameter('connected_publish_period').value
+        )
         self._validate_parameters()
 
         self.raw_pub = self.create_publisher(Float32, self._topic('raw'), 10)
         self.voltage_pub = self.create_publisher(Float32, self._topic('voltage'), 10)
         self.angle_pub = self.create_publisher(Float32, self._topic('angle'), 10)
+        # ora-3 리뷰 P1-7 수리 (추가 전용): 시리얼 연결 상태를 그래프에 공개.
+        # 전환 시점 즉시 발행 + 주기 재발행으로 늦은 구독자도 상태를 얻고
+        # 발행 침묵으로 노드 죽음을 구별할 수 있게 한다.
+        self.connected_pub = self.create_publisher(Bool, self._topic('connected'), 10)
 
         self._ser = None
         self._connected = None
         self._last_connect_attempt = 0.0
+        self._last_connected_publish_at = 0.0
+        # Bytes of an incomplete line carried between timer ticks.
+        self._rx_buffer = b''
 
         self._connect_serial()
 
@@ -69,6 +119,10 @@ class ProbeSensorNode(Node):
         if self.reconnect_period <= 0.0:
             self.get_logger().warn('reconnect_period must be > 0. Using 2.0')
             self.reconnect_period = 2.0
+
+        if self.connected_publish_period <= 0.0:
+            self.get_logger().warn('connected_publish_period must be > 0. Using 1.0')
+            self.connected_publish_period = 1.0
 
         if not self.ground_max_deg <= self.mudflat_max_deg < self.water_min_deg:
             self.get_logger().warn(
@@ -105,6 +159,8 @@ class ProbeSensorNode(Node):
             self.get_logger().warn(f'Probe Arduino not connected yet: {exc}')
 
     def _timer_callback(self):
+        self._maybe_publish_connected()
+
         if self._ser is None:
             self._set_connected(False)
             if time.monotonic() - self._last_connect_attempt >= self.reconnect_period:
@@ -112,22 +168,31 @@ class ProbeSensorNode(Node):
             return
 
         try:
-            line = self._ser.readline().decode('utf-8', errors='ignore').strip()
+            # Read what is buffered rather than readline(): with a 20 ms
+            # timeout readline() hands back unterminated fragments, which is
+            # what produced the "malformed probe line" losses. Fall back to a
+            # 1-byte read so an idle port still honours serial_timeout instead
+            # of spinning.
+            pending = getattr(self._ser, 'in_waiting', 0) or 1
+            chunk = self._ser.read(pending)
         except Exception as exc:
             self.get_logger().warn(f'Probe serial read failed: {exc}')
             self._close_serial()
             return
 
-        if not line or line.startswith('#'):
-            return
+        lines, self._rx_buffer = extract_complete_lines(self._rx_buffer, chunk)
 
-        sample = self._parse_line(line)
-        if sample is None:
-            self.get_logger().warn(f'Ignoring malformed probe line: {line}')
-            return
+        for line in lines:
+            if not line or line.startswith('#'):
+                continue
 
-        raw, voltage, angle_deg, _arduino_state = sample
-        self._publish_sample(raw, voltage, angle_deg)
+            sample = self._parse_line(line)
+            if sample is None:
+                self.get_logger().warn(f'Ignoring malformed probe line: {line}')
+                continue
+
+            raw, voltage, angle_deg, _arduino_state = sample
+            self._publish_sample(raw, voltage, angle_deg)
 
     def _parse_line(self, line):
         parts = [part.strip() for part in line.split(',')]
@@ -199,6 +264,22 @@ class ProbeSensorNode(Node):
             return
 
         self._connected = connected
+        if self._connected:
+            self.get_logger().info('Probe connected status: True')
+        else:
+            self.get_logger().warn('Probe connected status: False')
+        self._publish_connected()
+
+    def _publish_connected(self):
+        msg = Bool()
+        msg.data = bool(self._connected)
+        self.connected_pub.publish(msg)
+        self._last_connected_publish_at = time.monotonic()
+
+    def _maybe_publish_connected(self):
+        """주기 상태 재발행: 전환이 없어도 구독자가 최신 상태를 받게 한다."""
+        if time.monotonic() - self._last_connected_publish_at >= self.connected_publish_period:
+            self._publish_connected()
 
     def _close_serial(self, publish_status=True):
         if self._ser is not None:
@@ -207,6 +288,9 @@ class ProbeSensorNode(Node):
             except Exception:
                 pass
         self._ser = None
+        # Drop any half-received line: after a reconnect it would splice onto
+        # the first fresh bytes and corrupt that sample.
+        self._rx_buffer = b''
         if publish_status:
             self._set_connected(False)
         else:

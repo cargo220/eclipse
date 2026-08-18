@@ -141,11 +141,16 @@ def generate_launch_description():
             'imgsz': ParameterValue(imgsz, value_type=int),
             'allowed_classes': LaunchConfiguration('allowed_classes'),
             'denied_classes': LaunchConfiguration('denied_classes'),
+            'class_names': LaunchConfiguration('class_names'),
+            'class_thresholds': LaunchConfiguration('class_thresholds'),
             'force_cpu_nms': ParameterValue(
                 LaunchConfiguration('force_cpu_nms'), value_type=str
             ),
             'infer_rate': ParameterValue(
                 LaunchConfiguration('infer_rate'), value_type=float
+            ),
+            'debug_rate': ParameterValue(
+                LaunchConfiguration('debug_rate'), value_type=float
             ),
         }],
     )
@@ -249,17 +254,42 @@ def generate_launch_description():
         DeclareLaunchArgument(
             'infer_rate',
             default_value='0',
-            description='Cap inference Hz (0 = unlimited); debug video keeps camera rate.',
+            description='Cap inference Hz (0 = unlimited); independent of debug_rate.',
+        ),
+        DeclareLaunchArgument(
+            'debug_rate',
+            default_value='0',
+            description='Cap debug image publish Hz (0 = unlimited/camera rate).',
         ),
         DeclareLaunchArgument(
             'allowed_classes',
             default_value='person',
-            description='Comma-separated COCO names to keep (empty = all).',
+            description=(
+                'Comma-separated class names to keep (empty = all). '
+                'Rescue default is person. merged5: person,shell '
+                'and set class_names.'
+            ),
         ),
         DeclareLaunchArgument(
             'denied_classes',
             default_value='',
-            description='Comma-separated COCO names to drop.',
+            description='Comma-separated class names to drop.',
+        ),
+        DeclareLaunchArgument(
+            'class_names',
+            default_value='',
+            description=(
+                'Ordered names for engines without metadata '
+                '(empty = COCO-80 fallback). merged5: person,shell.'
+            ),
+        ),
+        DeclareLaunchArgument(
+            'class_thresholds',
+            default_value='',
+            description=(
+                'Per-class score cuts, e.g. person:0.65,shell:0.3 '
+                '(empty = use threshold for every class).'
+            ),
         ),
         DeclareLaunchArgument(
             'enable_3d',

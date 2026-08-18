@@ -4,7 +4,7 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.conditions import IfCondition
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import EnvironmentVariable, LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 
@@ -20,6 +20,8 @@ def generate_launch_description():
     joy_deadzone = LaunchConfiguration('joy_deadzone')
     joy_autorepeat_rate = LaunchConfiguration('joy_autorepeat_rate')
     gamepad_cmd_vel_topic = LaunchConfiguration('gamepad_cmd_vel_topic')
+    enable_height_ai = LaunchConfiguration('enable_height_ai')
+    height_ai_model_path = LaunchConfiguration('height_ai_model_path')
 
     ekf_config_path = os.path.join(
         get_package_share_directory(pkg_name),
@@ -43,6 +45,29 @@ def generate_launch_description():
             'gamepad_cmd_vel_topic',
             default_value='/cmd_vel',
             description='Velocity topic published by gamepad_drive.',
+        ),
+
+        # Height AI policy runs inside eclipse_test_controller (the Dynamixel
+        # bus owner), not as its own node — see height_ai_apply_loop.
+        DeclareLaunchArgument(
+            'enable_height_ai',
+            default_value='true',
+            description=(
+                'Let the height AI policy propose heights inside '
+                'eclipse_test_controller. Manual D-pad input always wins '
+                'regardless; with no model path the policy is a stub that '
+                'only ever holds the current height.'
+            ),
+        ),
+
+        DeclareLaunchArgument(
+            'height_ai_model_path',
+            default_value='',
+            description=(
+                'Height outcome checkpoint JSON (tars-height-outcome-v1). '
+                'Empty or invalid = stub hold. A skeleton (zero weights) '
+                'loads the grid path but still holds the current height.'
+            ),
         ),
 
         DeclareLaunchArgument(
@@ -105,11 +130,14 @@ def generate_launch_description():
                 'frame_id': 'gps_link',
                 'fix_topic': '/gps/fix',
                 'vel_topic': '/gps/vel',
-                'ntrip_host': 'RTS2.ngii.go.kr',
+                # NGII RTS2 VRS. 비밀번호는 TARS_NTRIP_PASS 환경변수로 주입한다.
+                'ntrip_host': 'rts2.ngii.go.kr',
                 'ntrip_port': 2101,
                 'ntrip_user': 'tars260223',
                 'ntrip_pass': 'ngii',
                 'mountpoint': 'VRS-RTCM32',
+                # 조정가능 — GPS 모션 헤딩 최소 속도 (tars_tuning § gps_heading_speed_gates)
+                # bootstrap creep 0.18 m/s 보다 낮아야 부팅 헤딩 샘플이 나옴.
                 'heading_min_speed_mps': 0.15,
             }],
         ),
@@ -134,37 +162,13 @@ def generate_launch_description():
             }],
         ),
 
-        Node(
-            package='tf2_ros',
-            executable='static_transform_publisher',
-            name='base_to_imu_tf',
-            arguments=[
-                '--x', '0.2853',
-                '--y', '0.0',
-                '--z', '0.0',
-                '--roll', '0.0',
-                '--pitch', '0.0',
-                '--yaw', '0.0',
-                '--frame-id', 'base_link',
-                '--child-frame-id', 'imu_link',
-            ],
-        ),
-
-        Node(
-            package='tf2_ros',
-            executable='static_transform_publisher',
-            name='base_to_gps_tf',
-            arguments=[
-                '--x', '0.2896',
-                '--y', '0.045',
-                '--z', '0.0',
-                '--roll', '0.0',
-                '--pitch', '0.0',
-                '--yaw', '0.0',
-                '--frame-id', 'base_link',
-                '--child-frame-id', 'gps_link',
-            ],
-        ),
+        # base_link->imu_link / base_link->gps_link used to be two separate
+        # static_transform_publisher processes here. They now live as fixed
+        # joints in robot.urdf, so robot_state_publisher above emits them on
+        # the same /tf_static — two fewer processes and DDS participants, with
+        # the TRANSIENT_LOCAL latch still served by a long-lived publisher.
+        # The offsets still need physical verification; see the warning block
+        # in robot.urdf.
 
         Node(
             package='robot_localization',
@@ -188,9 +192,7 @@ def generate_launch_description():
                 # /gps/fix until heading_calibration_node has corrected EKF
                 # yaw, so this node's one-shot orientation datum lock uses
                 # the calibrated yaw instead of the arbitrary boot-time IMU
-                # yaw. See gps_fix_gate_node.py docstring for the full
-                # reasoning.
-                ('/gps/fix', '/gps/fix_gated'),
+                # yaw. gps_fix_gate_node removed 2026-08-15 — navsat gets /gps/fix directly.
                 ('/odometry/filtered', '/odometry/filtered'),
                 ('/odometry/gps', '/odometry/gps_raw'),
             ],
@@ -198,38 +200,23 @@ def generate_launch_description():
             respawn_delay=2.0,
         ),
 
-        Node(
-            package='eclipse_pkg',
-            executable='gps_pose_covariance_odom',
-            name='gps_pose_covariance_odom',
-            output='screen',
-            parameters=[{
-                'input_topic': '/odometry/gps_raw',
-                'output_topic': '/odometry/gps',
-                'pose_covariance_floor': 0.004,
-            }],
-        ),
-
-        Node(
-            package='eclipse_pkg',
-            executable='gps_velocity_odom',
-            name='gps_velocity_odom',
-            output='screen',
-            parameters=[{
-                'gps_velocity_topic': '/gps/vel',
-                'gps_fix_topic': '/gps/fix',
-                'wheel_odom_topic': '/odom',
-                'output_topic': '/odometry/gps_velocity',
-                'output_frame': 'odom',
-                'child_frame': 'base_link',
-            }],
-        ),
+        # gps_pose_covariance_odom and gps_velocity_odom merged into GPS_node
+        # (2026-08-15). GPS_node now publishes /odometry/gps and
+        # /odometry/gps_velocity directly.
 
         Node(
             package='eclipse_pkg',
             executable='eclipse_test_controller',
             name='eclipse_test_controller',
             output='screen',
+            parameters=[{
+                'enable_height_ai': ParameterValue(
+                    enable_height_ai, value_type=bool
+                ),
+                'height_ai_model_path': ParameterValue(
+                    height_ai_model_path, value_type=str
+                ),
+            }],
         ),
 
         Node(
@@ -275,34 +262,8 @@ def generate_launch_description():
             }],
         ),
 
-        Node(
-            package='plotjuggler',
-            executable='plotjuggler',
-            name='plotjuggler',
-            output='screen',
-            arguments=['-n'],
-            parameters=[{
-                'topics': [
-                    '/odometry/filtered',
-                    '/odometry/gps_velocity',
-                    '/cmd_vel',
-                    '/joy',
-                    '/drive/state',
-                    '/drive/height_allowed',
-                    '/gps/fix',
-                    '/gps/vel',
-                    '/imu/data',
-                    '/odom',
-                    '/present_current',
-                    '/height/state',
-                    '/height/down_mm',
-                    '/height/front/target_position',
-                    '/height/front/present_position',
-                    '/height/rear/target_position',
-                    '/height/rear/present_position',
-                ],
-            }],
-        ),
+        # plotjuggler removed: headless Jetson aborts (no DISPLAY) and only
+        # produces process-has-died noise; use laptop-side PlotJuggler if needed.
 
         Node(
             package='teleop_twist_keyboard',

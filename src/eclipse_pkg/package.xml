@@ -16,7 +16,6 @@
   <depend>tf2_ros</depend>
   <depend>tf2_geometry_msgs</depend>
   <depend>cv_bridge</depend>
-  <depend>plotjuggler</depend>
   <depend>robot_localization</depend>
   <depend>geographic_msgs</depend>
   <exec_depend>joy</exec_depend>

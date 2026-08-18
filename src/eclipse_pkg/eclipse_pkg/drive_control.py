@@ -13,11 +13,14 @@ DRIVE_STATE_TURNING = 'TURNING'  # 조향 입력이 큰 회전 상태
 
 @dataclass(frozen=True)
 class DriveControlConfig:
-    max_linear_speeds: tuple[float, ...] = (0.2245,)  # 180 mm 바퀴, 기어비 0.8에서 모터 130 tick
-    max_angular_speed: float = 0.6  # 최대 조향 각속도
-    max_linear_accel: float = 0.10  # 선속도 증가 제한
-    max_linear_decel: float = 0.25  # 선속도 감소 제한
-    max_angular_accel: float = 1.0  # 각속도 변화 제한
+    # 조정가능 — 수동/상한 속도·가감속 (tars_tuning.yaml § speeds / velocity_smoother)
+    # 선가속/감속은 수동이 자율 smoother(0.30/0.40)보다 보수적(0.10/0.25).
+    # 각가속은 smoother wz 축(0.7)과 맞춤 (예전 1.0은 갯벌에 여유 과다).
+    max_linear_speeds: tuple[float, ...] = (0.2245,)  # 조정가능: 최대 선속도(m/s). 180mm 바퀴·기어 0.8·모터 130 tick 근사
+    max_angular_speed: float = 0.6  # 조정가능: 최대 각속도(rad/s)
+    max_linear_accel: float = 0.10  # 조정가능: 선가속 상한 (m/s²)
+    max_linear_decel: float = 0.25  # 조정가능: 선감속 상한 (m/s²)
+    max_angular_accel: float = 0.7  # 조정가능: 각가속 상한 (rad/s²), velocity_smoother 와 정합
     accel_deadband: float = 0.05  # 액셀 무시 구간
     brake_deadband: float = 0.05  # 브레이크 무시 구간
     steer_deadband: float = 0.08  # 조향 스틱 무시 구간
@@ -71,6 +74,40 @@ def apply_navigation_stop(
     if stop_latched:
         return 0.0, 0.0
     return linear_velocity, angular_velocity
+
+
+def scale_to_wheel_limit(
+    left_ticks: float,
+    right_ticks: float,
+    limit_ticks: float,
+) -> tuple[float, float, float]:
+    """Shrink both wheel commands together when either exceeds the limit.
+
+    Returns ``(left, right, scale)``.
+
+    A differential drive turns according to the RATIO of its two wheel speeds.
+    If only the faster wheel gets clipped — which is what the motor firmware
+    does on its own — that ratio changes, so the robot silently drives a
+    different arc than the one commanded: it under-rotates AND under-travels,
+    Nav2 sees the resulting path error and steers harder, and the two can
+    chase each other. Scaling both wheels by the same factor keeps the ratio,
+    so the arc is preserved and only the speed along it drops.
+
+    This matters at ordinary speeds, not just extreme ones: with a 0.2245 m/s
+    wheel limit, commanding 0.22 m/s along a gentle 2 m-radius curve already
+    asks the outer wheel for 0.2463 m/s. Nav2's regulated pure pursuit only
+    slows for curves tighter than regulated_linear_scaling_min_radius (0.9 m),
+    so the gentle-curve case is exactly the one nothing else guards.
+
+    ``limit_ticks <= 0`` means the limit is unknown (the startup read from the
+    Dynamixel failed and stored 0); nothing is scaled in that case, because
+    inventing a limit would be worse than leaving the firmware to clip.
+    """
+    peak = max(abs(left_ticks), abs(right_ticks))
+    if limit_ticks <= 0.0 or peak <= limit_ticks:
+        return left_ticks, right_ticks, 1.0
+    scale = limit_ticks / peak
+    return left_ticks * scale, right_ticks * scale, scale
 
 
 def axis_value(values: Sequence[float], index: int, default: float = 0.0) -> float:

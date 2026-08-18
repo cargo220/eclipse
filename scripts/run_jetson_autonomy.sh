@@ -7,6 +7,11 @@
 #   ./scripts/run_jetson_autonomy.sh                        # autonomy only
 #   ENABLE_YOLO_TRT=true ./scripts/run_jetson_autonomy.sh   # autonomy + YOLO TRT
 #   ENABLE_FOXGLOVE=false ./scripts/run_jetson_autonomy.sh
+#   TIDE_GPS_TOPIC=/gps/fix_tide_sim ./scripts/run_jetson_autonomy.sh
+#     # tide_watch only; does NOT feed EKF. Then: ros2 run eclipse_pkg tide_sim_gps
+#   ./scripts/run_jetson_autonomy.sh jebu                   # keepout map name
+#   ./scripts/run_jetson_autonomy.sh start jebu
+#   KEEPOUT_SITE=test ./scripts/run_jetson_autonomy.sh
 #   ./scripts/run_jetson_autonomy.sh stop                   # stop all
 #   ./scripts/run_jetson_autonomy.sh status                 # show containers
 set -euo pipefail
@@ -18,6 +23,11 @@ CONTAINER="${ECLIPSE_CONTAINER_NAME:-eclipse_test3_autonomy_live}"
 DOMAIN_ID="${ROS_DOMAIN_ID:-27}"
 ENABLE_YOLO="${ENABLE_YOLO:-false}"
 ENABLE_FOXGLOVE="${ENABLE_FOXGLOVE:-true}"
+# tide_watch GPS source. Default is the real receiver. Never point this
+# at a fake publisher on /gps/fix — that contaminates EKF/navsat.
+TIDE_GPS_TOPIC="${TIDE_GPS_TOPIC:-/gps/fix}"
+# 구운 맵 이름만. config/keepout_<이름>_perimeter.geojson
+KEEPOUT_SITE="${KEEPOUT_SITE:-jebu}"
 
 # --- YOLO TRT sidecar ---
 ENABLE_YOLO_TRT="${ENABLE_YOLO_TRT:-false}"
@@ -32,8 +42,12 @@ else
 fi
 YOLO_IMGSZ="${YOLO_IMGSZ:-320}"
 YOLO_FORCE_CPU_NMS="${YOLO_FORCE_CPU_NMS:-false}"
-YOLO_INFER_RATE="${YOLO_INFER_RATE:-12}"
+YOLO_INFER_RATE="${YOLO_INFER_RATE:-15}"
+# Cap /yolo/debug_image publish Hz (0 = match camera). Live baseline ~27 Hz.
+YOLO_DEBUG_RATE="${YOLO_DEBUG_RATE:-12}"
 YOLO_ALLOWED_CLASSES="${YOLO_ALLOWED_CLASSES:-person}"
+YOLO_CLASS_NAMES="${YOLO_CLASS_NAMES:-}"
+YOLO_CLASS_THRESHOLDS="${YOLO_CLASS_THRESHOLDS:-}"
 YOLO_ENABLE_3D="${YOLO_ENABLE_3D:-true}"
 YOLO_THRESHOLD="${YOLO_THRESHOLD:-0.3}"
 REBUILD_PKG="${REBUILD_ECLIPSE_PKG:-false}"
@@ -46,7 +60,26 @@ DEBUG_MAX_WIDTH="${DEBUG_MAX_WIDTH:-320}"
 DEBUG_MAX_HEIGHT="${DEBUG_MAX_HEIGHT:-180}"
 JPEG_QUALITY="${JPEG_QUALITY:-65}"
 
+# 조석 API 키: 워크스페이스가 아니라 호스트 env 파일에서만 읽는다.
+TIDE_ENV_FILE="${TIDE_ENV_FILE:-$HOME/.config/tars/data_go_kr.env}"
+if [ -f "$TIDE_ENV_FILE" ]; then
+  set -a
+  # shellcheck disable=SC1090
+  source "$TIDE_ENV_FILE"
+  set +a
+fi
+
 CMD="${1:-start}"
+if [ "$CMD" = "start" ] && [ -n "${2:-}" ]; then
+  KEEPOUT_SITE="$2"
+elif [ "$CMD" != "start" ] && [ "$CMD" != "stop" ] && [ "$CMD" != "status" ]; then
+  KEEPOUT_SITE="$CMD"
+  CMD="start"
+fi
+if [[ "$KEEPOUT_SITE" == */* ]] || [ "$KEEPOUT_SITE" = "." ] || [ "$KEEPOUT_SITE" = ".." ]; then
+  echo "KEEPOUT_SITE 는 맵 이름만 넣는다. 경로 금지: $KEEPOUT_SITE" >&2
+  exit 2
+fi
 
 # ---------- subcommands ----------
 ROSBRIDGE_CONTAINER="${ECLIPSE_ROSBRIDGE_CONTAINER:-eclipse_test3_rosbridge}"
@@ -98,6 +131,19 @@ echo "ROS_DOMAIN_ID:   $DOMAIN_ID"
 echo "enable_yolo:     $ENABLE_YOLO"
 echo "enable_foxglove: $ENABLE_FOXGLOVE"
 echo "enable_yolo_trt: $ENABLE_YOLO_TRT"
+echo "keepout_site:    $KEEPOUT_SITE"
+KEEPOUT_FILE="$WORKSPACE/src/eclipse_pkg/config/keepout_${KEEPOUT_SITE}_perimeter.geojson"
+if [ ! -f "$KEEPOUT_FILE" ]; then
+  echo "keepout 맵이 없다: $KEEPOUT_FILE" >&2
+  echo "있는 이름:" >&2
+  ls -1 "$WORKSPACE/src/eclipse_pkg/config"/keepout_*_perimeter.geojson 2>/dev/null \
+    | sed -e 's#.*/keepout_##' -e 's#_perimeter.geojson##' >&2 || true
+  echo "먼저 개발 PC에서 --install 하고 젯슨에 그 geojson 을 넘겨라." >&2
+  exit 1
+fi
+if [ "$ENABLE_YOLO_TRT" = true ] && [[ "$YOLO_MODEL" == *merged5* ]] && [ -z "$YOLO_CLASS_NAMES" ]; then
+  echo "WARN: merged5 engine without YOLO_CLASS_NAMES=person,shell — class 1 becomes bicycle and is dropped when allowed=person" >&2
+fi
 
 # NOTE: No cleanup trap needed - all containers run detached.
 # Use './scripts/run_jetson_autonomy.sh stop' to stop everything.
@@ -129,8 +175,11 @@ if [ "$ENABLE_YOLO_TRT" = true ]; then
     -e YOLO_IMGSZ="$YOLO_IMGSZ" \
     -e YOLO_FORCE_CPU_NMS="$YOLO_FORCE_CPU_NMS" \
     -e YOLO_INFER_RATE="$YOLO_INFER_RATE" \
+    -e YOLO_DEBUG_RATE="$YOLO_DEBUG_RATE" \
     -e REBUILD_ECLIPSE_PKG="$REBUILD_PKG" \
     -e YOLO_ALLOWED_CLASSES="$YOLO_ALLOWED_CLASSES" \
+    -e YOLO_CLASS_NAMES="$YOLO_CLASS_NAMES" \
+    -e YOLO_CLASS_THRESHOLDS="$YOLO_CLASS_THRESHOLDS" \
     -e YOLO_ENABLE_3D="$YOLO_ENABLE_3D" \
     -e YOLO_THRESHOLD="$YOLO_THRESHOLD" \
     -e H264_UDP_ENABLE="$H264_UDP_ENABLE" \
@@ -195,8 +244,11 @@ if [ "$ENABLE_YOLO_TRT" = true ]; then
         imgsz:="${YOLO_IMGSZ}" \
         force_cpu_nms:="${YOLO_FORCE_CPU_NMS}" \
         infer_rate:="${YOLO_INFER_RATE}" \
+        debug_rate:="${YOLO_DEBUG_RATE}" \
         enable_3d:="${YOLO_ENABLE_3D}" \
         allowed_classes:="${YOLO_ALLOWED_CLASSES}" \
+        class_names:="${YOLO_CLASS_NAMES}" \
+        class_thresholds:="${YOLO_CLASS_THRESHOLDS}" \
         threshold:="${YOLO_THRESHOLD}" \
         h264_udp_enable:="${H264_UDP_ENABLE}" \
         h264_udp_host:="${H264_UDP_HOST}" \
@@ -221,6 +273,11 @@ docker run -d --rm --name "$CONTAINER" \
   -e ROS_DOMAIN_ID="$DOMAIN_ID" \
   -e ENABLE_YOLO="$MAIN_ENABLE_YOLO" \
   -e ENABLE_FOXGLOVE="$ENABLE_FOXGLOVE" \
+  -e TIDE_GPS_TOPIC="$TIDE_GPS_TOPIC" \
+  -e KEEPOUT_SITE="$KEEPOUT_SITE" \
+  -e TZ="${TZ:-Asia/Seoul}" \
+  -e DATA_GO_KR_SERVICE_KEY="${DATA_GO_KR_SERVICE_KEY:-}" \
+  -e DATA_GO_KR_TIDEBED_KEY="${DATA_GO_KR_TIDEBED_KEY:-}" \
   -v /dev:/dev \
   -v "$WORKSPACE":/workspaces/eclipse-test-2 \
   "$IMAGE" \
@@ -235,7 +292,9 @@ docker run -d --rm --name "$CONTAINER" \
 
     exec ros2 launch eclipse_pkg tars_autonomy.launch.py \
       enable_yolo:="$ENABLE_YOLO" \
-      enable_foxglove:="$ENABLE_FOXGLOVE"
+      enable_foxglove:="$ENABLE_FOXGLOVE" \
+      tide_gps_topic:="$TIDE_GPS_TOPIC" \
+      keepout_site:="$KEEPOUT_SITE"
   '
 
 exec docker logs -f "$CONTAINER"

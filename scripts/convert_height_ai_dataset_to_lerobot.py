@@ -108,6 +108,12 @@ ACTION_FEATURE_NAMES = [
     "height_command_executed",
 ]
 
+# 액션 코드북. 계약 정본은 라이브 컨트롤러(eclipse_ai_controller)가 실제로
+# 발행하는 문자열이다 (ora-3 리뷰 P0-1 수리):
+# - "dataset_random_probe": 현 컨트롤러가 발행하는 실측 액션명. 수집 실데이터
+#   (20260731~20260806) 전 레코드가 이 이름을 쓴다.
+# - "height_dataset_random_probe_move": dyxel_sync 시대 레거시 이름. 현 컨트롤러는
+#   발행하지 않지만 과거 로그 변환 호환을 위해 코드북에 남긴다.
 ACTION_NAMES = [
     "height_pause_low_speed",
     "height_pause_manual_drive",
@@ -119,11 +125,18 @@ ACTION_NAMES = [
     "height_post_recovery_hold",
     "height_reset_search",
     "height_dataset_random_probe_move",
+    "dataset_random_probe",
     "unknown",
 ]
 
 ACTION_NAME_TO_CODE = {name: index for index, name in enumerate(ACTION_NAMES)}
 
+# 높이 FSM(ai_height_state) 상태 코드. ora-3 리뷰 P0-2 수리:
+# 현 컨트롤러 스냅샷의 height_state는 부모의 고정 모드 문자열
+# ("FIXED_45MM"/"MANUAL_HEIGHT")이라 FSM 정보가 없다. 진짜 FSM 상태는
+# ai_height_state(IDLE/DATASET_MOVING/DATASET_MEASURING)다.
+# 아래 표의 키는 FSM 상태를 위한 것이며, 변환 시 ai_height_state 우선,
+# 레거시(height_state만 있던 dyxel 로그)는 height_state 폴백으로 읽는다.
 HEIGHT_STATE_CODES = {
     "IDLE": 0.0,
     "HOLD": 1.0,
@@ -210,7 +223,16 @@ def state_vector(source_state: dict[str, Any], stats: ConversionStats) -> list[f
     vector: list[float] = []
     for name in STATE_FEATURE_NAMES:
         if name == "height_state_code":
-            value = height_state_code(source_state.get("height_state"))
+            # ora-3 P0-2: FSM 진실은 ai_height_state. height_state(부모 고정값
+            # FIXED_45MM/MANUAL_HEIGHT)는 레거시 로그만 쓰므로 폴백으로만 읽는다.
+            value = height_state_code(source_state.get("ai_height_state"))
+            if value is None:
+                value = height_state_code(source_state.get("height_state"))
+        elif name == "height_dataset_target_down_mm":
+            value = json_safe_number(source_state.get(name))
+            if value is None:
+                # 라이브 random-probe 스냅샷 키는 dataset_target_down_mm이다.
+                value = json_safe_number(source_state.get("dataset_target_down_mm"))
         else:
             value = json_safe_number(source_state.get(name))
         if value is None:

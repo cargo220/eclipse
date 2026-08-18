@@ -31,10 +31,12 @@ from eclipse_pkg.eclipse_test_controller import (
     HEIGHT_STATE_MANUAL,
 )
 from eclipse_pkg.eclipse_ai_config import (
+    AI_BASELINE_READ_WARN_INTERVAL_SEC,
     CONTROL_DT,
     DXL_HEIGHT_FRONT_ID,
     DXL_HEIGHT_IDS,
     DXL_HEIGHT_REAR_ID,
+    HEIGHT_BUS_OFFLINE_WARN_INTERVAL_SEC,
     HEIGHT_CONTROL_DT,
     HEIGHT_DATASET_COOLDOWN_SEC,
     HEIGHT_DATASET_MAX_MM,
@@ -51,11 +53,16 @@ from eclipse_pkg.eclipse_ai_config import (
     HEIGHT_TRACTION_TRIM_RATIO,
     MIN_CMD_VEL,
     MIN_TRACTION_WHEEL_SPEED,
+    PROBE_ANGLE_STALE_SEC,
     PROBE_CONTACT_ANGLE,
     PROBE_CONTACT_TOLERANCE,
 )
 from eclipse_pkg.ai_dataset_logger import HeightAiDatasetLogger
-from eclipse_pkg.height_table import clamp_height_down_mm, height_ticks_for_down_mm
+from eclipse_pkg.height_table import (
+    clamp_height_down_mm,
+    height_down_mm_for_ticks,
+    height_ticks_for_down_mm,
+)
 from std_msgs.msg import Float32, String
 
 
@@ -77,11 +84,16 @@ class EclipseAiController(EclipseTestController):
         # --- 적응높이 FSM 상태 (부모의 height_state와 분리) ---
         self.ai_height_state = HEIGHT_STATE_IDLE  # 현재 FSM 상태
         self.dataset_target_down_mm = None  # 현재 탐사 목표 높이
+        self.dataset_base_down_mm = None  # 마지막으로 실측한 현재 높이 기준선 (ora-3 P0-3)
         self.dataset_move_start_time = None  # 높이 이동 시작 시각 (monotonic)
         self.dataset_measure_start_time = None  # 측정 시작 시각 (ROS clock)
         self.dataset_last_result_time = 0.0  # 마지막 결과 기록 시각 (monotonic, 쿨다운용)
         self.dataset_score_samples = []  # 측정 윈도우 트랙션 샘플
         self.dataset_ekf_samples = []  # 측정 윈도우 EKF 속도 샘플
+
+        # --- 게이트 차단 로그 스로틀 (monotonic) ---
+        self.height_bus_offline_last_warn_time = 0.0
+        self.baseline_read_last_warn_time = 0.0
 
         # --- 트랙션 샘플 버퍼 (dyxel_sync L1008-1056 이식) ---
         self.traction_sample_ready = False  # 유효한 트랙션 샘플 존재 여부
@@ -93,6 +105,9 @@ class EclipseAiController(EclipseTestController):
         # --- 프로브 구독 (부모에 없음, dyxel_sync L323 이식) ---
         self.probe_angle = 0.0  # probe 현재 각도
         self.has_probe_angle = False  # /probe/angle 수신 여부
+        # 마지막 /probe/angle 수신 시각 (monotonic). 스테일 판정으로 죽은 센서가
+        # 게이트를 영원히 여는 fail-open을 차단한다 (ora-3 P0-5).
+        self.probe_angle_recv_time = None
         self.probe_angle_subscription = self.create_subscription(
             Float32,
             "/probe/angle",
@@ -203,13 +218,28 @@ class EclipseAiController(EclipseTestController):
             self.ai_height_state = HEIGHT_STATE_IDLE
 
     def height_control_allowed(self):
-        """게이트 체크: 속도, EKF, 프로브, 쿨다운, 모터 안전.
+        """게이트 체크: 버스, 속도, EKF, 프로브, 쿨다운, 모터 안전.
 
         dyxel_sync height_control_loop 게이트 (L905-953) 이식.
         모든 조건을 만족해야 True를 반환한다.
         """
         # 모터 안전 fault → 탐사 불가
         if self.motor_safety_fault:
+            return False
+
+        # 높이 버스 offline → 탐사 차단 (ora-3 P1-4).
+        # 부모가 버스를 offline 래치하면 FSM이 쓰기→타임아웃→재시도를 무한 반복하며
+        # 죽은 버스에 5초 주기 명령을 보내게 된다. 여기서 막아야 fail-closed.
+        # 부모의 주기 프로브가 버스를 되살리면(_height_bus_note_success) 자동으로 풀린다.
+        if self.height_bus_offline:
+            now = time.monotonic()
+            since_warn = now - self.height_bus_offline_last_warn_time
+            if since_warn >= HEIGHT_BUS_OFFLINE_WARN_INTERVAL_SEC:
+                self.height_bus_offline_last_warn_time = now
+                self.get_logger().warn(
+                    "AI 탐사 게이트 차단: 높이 버스 offline "
+                    "(부모 프로브가 버스를 되살릴 때까지 탐사 중단)"
+                )
             return False
 
         # 속도 게이트: 저속/정지 시 탐사 skip
@@ -223,6 +253,9 @@ class EclipseAiController(EclipseTestController):
         # 프로브 접촉 요구
         if HEIGHT_REQUIRE_PROBE_CONTACT:
             if not self.has_probe_angle:
+                return False
+            # 스테일 데이터는 미수신과 동일 취급 (ora-3 P0-5, fail-closed)
+            if not self.probe_angle_is_fresh():
                 return False
             if not self.is_probe_contact_detected():
                 return False
@@ -238,20 +271,41 @@ class EclipseAiController(EclipseTestController):
     # FSM 상태 핸들러 (dyxel_sync L1056-1206 이식)
     # ------------------------------------------------------------------
     def height_start_dataset_random_probe(self):
-        """IDLE: 무작위 높이 선택 → 이동 명령 → action 로깅 → DATASET_MOVING.
+        """IDLE에서 실측 기준선 갱신 후 무작위 탐사 사이클을 시작한다.
 
         dyxel_sync height_start_dataset_random_probe (L1120-1170) 이식.
         후보 기반 선택 대신 단순 무작위 범위 선택을 사용한다.
+
+        계약 포인트 (ora-3 리뷰 P0-3/P0-4 수리):
+        - 기준선은 fixed_height_down_mm(상시 45mm 고정값)이 아니라 에피소드 시작
+          시점에 서보에서 실측한 현재 높이로 갱신한다. 실측 불가 시 거짓 기준선을
+          남기지 않고 탐사를 포기한다 (fail-closed).
+        - action 로깅은 dataset_target_down_mm 상태 갱신 "이전"에 한다. 그래야
+          action 스냅샷이 이동 전 상태를 담고, result 시점 스냅샷과의 높이 delta가
+          진실이 된다 (이전 순서로는 delta가 항등 0으로 퇴화).
         """
         # 최신 트랙션 샘플 확인
         if self.height_current_traction_sample() is None:
             return
 
+        # P0-3: 실제 현 높이 실측 → 기준선 갱신
+        actual_down_mm = self.measure_actual_down_mm()
+        if actual_down_mm is None:
+            now = time.monotonic()
+            if now - self.baseline_read_last_warn_time >= AI_BASELINE_READ_WARN_INTERVAL_SEC:
+                self.baseline_read_last_warn_time = now
+                self.get_logger().warn(
+                    "AI 탐사 포기: 현재 높이 실측 실패 "
+                    "(높이 서보 읽기 불가 — 거짓 기준선 로깅 방지)"
+                )
+            return
+        self.dataset_base_down_mm = actual_down_mm
+
         # 무작위 높이 선택
         target_down_mm = clamp_height_down_mm(
             random.uniform(HEIGHT_DATASET_MIN_MM, HEIGHT_DATASET_MAX_MM)
         )
-        source_down_mm = self.fixed_height_down_mm
+        source_down_mm = actual_down_mm
         delta_down_mm = target_down_mm - source_down_mm
         abs_delta_mm = abs(delta_down_mm)
         if abs_delta_mm <= 1e-9:
@@ -259,23 +313,11 @@ class EclipseAiController(EclipseTestController):
         else:
             direction = 1.0 if delta_down_mm > 0.0 else -1.0
 
-        # 상태 갱신
-        self.dataset_target_down_mm = target_down_mm
-        self.dataset_move_start_time = time.monotonic()
-        self.dataset_measure_start_time = None
-        self.dataset_score_samples = []
-        self.dataset_ekf_samples = []
-
-        # 높이 이동 명령 (non-blocking, FSM이 도달 대기)
+        # 높이 이동 명령 (non-blocking, FSM이 도달 대기).
+        # 서보 목표만 쓰고 스냅샷 필드는 바꾸지 않으므로 로깅 순서와 무관하다.
         self.write_height_down_mm(target_down_mm)
-        self.ai_height_state = HEIGHT_STATE_DATASET_MOVING
 
-        self.get_logger().info(
-            f"AI 탐사 시작: target={target_down_mm:.1f} mm "
-            f"(source={source_down_mm:.1f}, delta={delta_down_mm:+.1f})"
-        )
-
-        # AI action 로깅
+        # AI action 로깅 — P0-4: 상태 갱신 전에 기록해 delta 진실 보장
         self.record_height_ai_action(
             "dataset_random_probe",
             target_down_mm=target_down_mm,
@@ -289,6 +331,38 @@ class EclipseAiController(EclipseTestController):
             height_command_name="dataset_random_probe",
             height_command_source="runtime_random",
         )
+
+        # 상태 갱신 (로깅 이후)
+        self.dataset_target_down_mm = target_down_mm
+        self.dataset_move_start_time = time.monotonic()
+        self.dataset_measure_start_time = None
+        self.dataset_score_samples = []
+        self.dataset_ekf_samples = []
+        self.ai_height_state = HEIGHT_STATE_DATASET_MOVING
+
+        self.get_logger().info(
+            f"AI 탐사 시작: target={target_down_mm:.1f} mm "
+            f"(source={source_down_mm:.1f}, delta={delta_down_mm:+.1f})"
+        )
+
+    def measure_actual_down_mm(self):
+        """높이 서보 실측 위치를 읽어 down 거리(mm)로 역변환한다.
+
+        ora-3 P0-3 수리의 기준선 소스: 고정값이 아닌 실제 위치를 쓴다.
+        읽기 실패(버스 offline 래치 포함) 시 None을 반환하며, 호출 측은
+        거짓 기준선을 피하기 위해 탐사를 포기해야 한다 (fail-closed).
+        """
+        positions = {}
+        for dxl_id in (DXL_HEIGHT_FRONT_ID, DXL_HEIGHT_REAR_ID):
+            pos = self.read_height_position_strict(dxl_id, "AI 탐사 기준선 실측")
+            if pos is None:
+                return None
+            positions[dxl_id] = pos
+        down_mm = height_down_mm_for_ticks(
+            positions[DXL_HEIGHT_FRONT_ID],
+            positions[DXL_HEIGHT_REAR_ID],
+        )
+        return clamp_height_down_mm(down_mm)
 
     def height_do_dataset_moving(self):
         """DATASET_MOVING: 높이 도달 대기 → DATASET_MEASURING.
@@ -340,7 +414,8 @@ class EclipseAiController(EclipseTestController):
 
         dyxel_sync height_do_dataset_measuring (L1182-1206) 이식.
         RESULT_WINDOW_SEC 동안 샘플을 모은 후 trimmed-mean 트랙션을 계산하고,
-        AI result를 로깅한 뒤 IDLE로 복귀한다.
+        그 평균을 result_state.window_avg_* 에 실어 AI result를 로깅한 뒤
+        IDLE로 복귀한다.
         """
         current_time = self.get_clock().now()
 
@@ -364,14 +439,21 @@ class EclipseAiController(EclipseTestController):
         # 측정 완료: trimmed-mean 트랙션 계산
         avg_score = self.height_average_traction(self.dataset_score_samples)
         avg_ekf_speed = self.height_average_traction(self.dataset_ekf_samples)
+        sample_count = len(self.dataset_score_samples)
         self.get_logger().info(
             f"AI 탐사 측정 완료: target={self.dataset_target_down_mm:.1f} mm "
             f"traction={avg_score:.3f} ekf_speed={avg_ekf_speed:.3f} "
-            f"samples={len(self.dataset_score_samples)}"
+            f"samples={sample_count}"
         )
 
-        # AI result 로깅
-        self.record_height_ai_result_if_due()
+        # 윈도우 평균을 result_state 에 실어 outcome delta 가 순시값이 아니라
+        # 측정 구간 평균을 쓰게 한다. 샘플 0이면 키를 안 넣어 순시 폴백.
+        result_state = self.height_ai_state_snapshot()
+        if sample_count > 0:
+            result_state["window_avg_traction_efficiency"] = avg_score
+            result_state["window_avg_ekf_speed"] = avg_ekf_speed
+            result_state["window_sample_count"] = sample_count
+        self.record_height_ai_result_if_due(result_state)
 
         # 상태 reset → IDLE
         self.dataset_score_samples = []
@@ -452,13 +534,25 @@ class EclipseAiController(EclipseTestController):
         부모 EclipseTestController의 속성 이름에 맞게 적응.
         AI 로거의 _build_outcome이 delta를 계산하는 데 필요한 키 포함:
           ekf_speed, wheel_odom_speed, traction_efficiency,
-          current_std_avg, height_current_down_mm, probe_angle
+          current_std_avg, height_current_down_mm, probe_angle.
+        측정 종료 시 record_height_ai_result_if_due가 window_avg_* 를
+        이 스냅샷 위에 덮어 outcome after 값으로 쓴다.
         """
         current_std_avg = (self.std_l + self.std_r) / 2.0
-        current_down_mm = (
-            self.dataset_target_down_mm
-            if self.dataset_target_down_mm is not None
-            else self.fixed_height_down_mm
+        # height_current_down_mm 우선순위: 진행 중 목표 → 마지막 실측 기준선 → 초기 고정값.
+        # ora-3 P0-3: 실측 기준선이 있으면 고정값(45mm)을 현재 높이로 속이지 않는다.
+        # (기록 경로에서 dataset_base_down_mm은 action 로깅 직전에 항상 갱신되므로
+        # 학습 데이터에 남는 값은 실측 우선순위로 결정된다.)
+        if self.dataset_target_down_mm is not None:
+            current_down_mm = self.dataset_target_down_mm
+        elif self.dataset_base_down_mm is not None:
+            current_down_mm = self.dataset_base_down_mm
+        else:
+            current_down_mm = self.fixed_height_down_mm
+        probe_age_sec = (
+            time.monotonic() - self.probe_angle_recv_time
+            if self.probe_angle_recv_time is not None
+            else None
         )
         return {
             # 주행 명령
@@ -482,7 +576,13 @@ class EclipseAiController(EclipseTestController):
             "probe_required": HEIGHT_REQUIRE_PROBE_CONTACT,
             "has_probe_angle": self.has_probe_angle,
             "probe_angle": self.probe_angle,
+            "probe_angle_age_sec": probe_age_sec,
+            "probe_angle_fresh": self.probe_angle_is_fresh(),
+            "probe_angle_stale_sec": PROBE_ANGLE_STALE_SEC,
             "probe_contact_detected": self.is_probe_contact_detected(),
+            # 높이 버스/기준선 관측성 (ora-3 P0-3/P1-4)
+            "height_bus_offline": self.height_bus_offline,
+            "dataset_base_down_mm": self.dataset_base_down_mm,
             # 전류
             "current_std_l": self.std_l,
             "current_std_r": self.std_r,
@@ -514,16 +614,18 @@ class EclipseAiController(EclipseTestController):
             metadata,
         )
 
-    def record_height_ai_result_if_due(self):
+    def record_height_ai_result_if_due(self, state=None):
         """지연 시간이 경과한 pending action의 result를 기록.
 
         dyxel_sync record_height_ai_result_if_due (L890-893) 이식.
+        state를 넘기면 그 dict를 result_state로 쓴다. 측정 핸들러가
+        윈도우 평균을 실어 넘길 때 사용한다. 없으면 순시 스냅샷.
         """
         if self.ai_dataset_logger is None:
             return
-        self.ai_dataset_logger.safe_record_result_if_due(
-            self.height_ai_state_snapshot(),
-        )
+        if state is None:
+            state = self.height_ai_state_snapshot()
+        self.ai_dataset_logger.safe_record_result_if_due(state)
 
     def flush_height_ai_dataset_logger(self, reason):
         """모든 pending result를 즉시 flush하고 로거를 닫음.
@@ -543,16 +645,32 @@ class EclipseAiController(EclipseTestController):
     # 프로브 (dyxel_sync L427-430, L998-999 이식)
     # ------------------------------------------------------------------
     def probe_angle_callback(self, msg):
-        """프로브 각도 수신 콜백."""
+        """프로브 각도 수신 콜백. 수신 시각을 기록해 스테일 판정의 근거로 쓴다."""
         self.probe_angle = float(msg.data)
         self.has_probe_angle = True
+        self.probe_angle_recv_time = time.monotonic()
+
+    def probe_angle_is_fresh(self):
+        """마지막 /probe/angle 수신이 PROBE_ANGLE_STALE_SEC 이내인지 판정.
+
+        ora-3 P0-5: Float32에는 헤더 스탬프가 없어 수신 측에서 수신 시각을
+        기록해야만 staleness 검사가 가능하다. 시리얼이 죽으면 마지막 각도가
+        동결되고, 접촉 판정권이면 게이트가 영원히 통과하던 fail-open을 차단한다.
+        """
+        if self.probe_angle_recv_time is None:
+            return False
+        return (time.monotonic() - self.probe_angle_recv_time) <= PROBE_ANGLE_STALE_SEC
 
     def is_probe_contact_detected(self):
         """프로브 바닥 접촉 판정.
 
         dyxel_sync is_probe_contact_detected (L998-999) 이식.
+        스테일 데이터는 접촉 무효 — 죽은 센서 값으로 "접촉 검증됨" 라벨이
+        데이터셋에 남는 것을 막는다 (ora-3 P0-5, fail-closed).
         """
         if not self.has_probe_angle:
+            return False
+        if not self.probe_angle_is_fresh():
             return False
         diff = abs(self.probe_angle - PROBE_CONTACT_ANGLE)
         diff = min(diff, 360.0 - diff)

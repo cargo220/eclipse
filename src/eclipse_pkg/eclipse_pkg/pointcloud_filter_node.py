@@ -13,6 +13,11 @@ t=(0.270, 0.000, 0.050), q=(-0.5, 0.5, -0.5, 0.5)):
     base_z = -cam_y + 0.050
 so the robot-frame ROI is a simple axis-aligned box in camera
 coordinates (no per-point rotation).
+
+Hot path note (2026-08-10 py-spy on Jetson): ~40% of process samples were in
+``np.unique`` during voxel downsample. Replaced with sort + first-of-run
+mask (same one-point-per-voxel occupancy for costmaps; which representative
+point is kept may differ from ``unique``'s first-original-order rule).
 """
 from __future__ import annotations
 
@@ -28,6 +33,9 @@ _XYZ_OUT_FIELDS = [
     PointField(name='z', offset=8, datatype=PointField.FLOAT32, count=1),
 ]
 
+# Structured output avoids np.stack + astype intermediate allocations.
+_XYZ_DTYPE = np.dtype([('x', '<f4'), ('y', '<f4'), ('z', '<f4')])
+
 
 def _best_effort_qos(depth: int = 1) -> QoSProfile:
     return QoSProfile(
@@ -37,15 +45,49 @@ def _best_effort_qos(depth: int = 1) -> QoSProfile:
     )
 
 
+def _voxel_first_indices(
+    x: np.ndarray,
+    y: np.ndarray,
+    z: np.ndarray,
+    inv: float,
+) -> np.ndarray:
+    """Indices of one representative point per voxel cell.
+
+    Quantization matches the previous ``(coord * inv).astype(int)`` truncate
+    toward zero. Keys are packed int64 so a single 1-D sort is enough.
+    """
+    # int32 quantize first (cheaper), then widen for packing.
+    kx = (x * inv).astype(np.int32, copy=False)
+    ky = (y * inv).astype(np.int32, copy=False)
+    kz = (z * inv).astype(np.int32, copy=False)
+    # +32768 keeps common ROI ranges non-negative inside 17-bit fields.
+    keys = (
+        ((kx.astype(np.int64) + 32768) << 34)
+        | ((ky.astype(np.int64) + 32768) << 17)
+        | (kz.astype(np.int64) + 32768)
+    )
+    # sort + first-of-run: typically much faster than np.unique(..., return_index)
+    # for large N (py-spy hotspot on Jetson Xavier).
+    order = np.argsort(keys, kind='quicksort')
+    ks = keys[order]
+    n = ks.size
+    if n == 1:
+        return order
+    first = np.empty(n, dtype=bool)
+    first[0] = True
+    np.not_equal(ks[1:], ks[:-1], out=first[1:])
+    return order[first]
+
+
 class PointCloudFilterNode(Node):
     def __init__(self) -> None:
         super().__init__('pointcloud_filter_node')
         # Robot-frame (base_link) ROI the costmaps care about.
         self.declare_parameter('x_min', -0.30)
-        self.declare_parameter('x_max', 2.60)
+        self.declare_parameter('x_max', 5.0)
         self.declare_parameter('y_max', 2.50)
-        self.declare_parameter('z_min', -0.35)
-        self.declare_parameter('z_max', 0.60)
+        self.declare_parameter('z_min', -2.0)
+        self.declare_parameter('z_max', 2.0)
         self.declare_parameter('voxel_size', 0.05)
         # 0 = no gating; >0 caps processed input frames per second.
         self.declare_parameter('max_rate', 15.0)
@@ -61,6 +103,9 @@ class PointCloudFilterNode(Node):
         y_max = dv('y_max')
         z_min, z_max = dv('z_min'), dv('z_max')
         self._voxel = dv('voxel_size')
+        if self._voxel <= 0.0:
+            raise ValueError('voxel_size must be > 0')
+        self._inv = 1.0 / self._voxel
         rate = dv('max_rate')
         self._min_dt = 1.0 / rate if rate > 0.0 else 0.0
         self._last_t = -1.0
@@ -86,7 +131,8 @@ class PointCloudFilterNode(Node):
             f'pc filter ready: {sv} -> {ov} voxel={self._voxel} '
             f'cam_box cz[{self._cz_min:.2f},{self._cz_max:.2f}] '
             f'cx[{-self._cx_max:.2f},{self._cx_max:.2f}] '
-            f'cy[{self._cy_min:.2f},{self._cy_max:.2f}]'
+            f'cy[{self._cy_min:.2f},{self._cy_max:.2f}] '
+            f'(voxel via sort+first, not np.unique)'
         )
 
     def _on_cloud(self, msg: PointCloud2) -> None:
@@ -169,19 +215,15 @@ class PointCloudFilterNode(Node):
         out.is_dense = True
 
         if x.size:
-            inv = 1.0 / self._voxel
-            # Pack quantized coords into one int64 key -> fast 1-D unique.
-            kx = (x * inv).astype(np.int64) + 32768
-            ky = (y * inv).astype(np.int64) + 32768
-            kz = (z * inv).astype(np.int64) + 32768
-            keys = (kx << 34) | (ky << 17) | kz
-            _, idx = np.unique(keys, return_index=True)
-            xo, yo, zo = x[idx], y[idx], z[idx]
-            out.width = int(xo.size)
-            out.row_step = 12 * out.width
-            out.data = (
-                np.stack([xo, yo, zo], axis=1).astype(np.float32).tobytes()
-            )
+            idx = _voxel_first_indices(x, y, z, self._inv)
+            n_out = int(idx.size)
+            packed = np.empty(n_out, dtype=_XYZ_DTYPE)
+            packed['x'] = x[idx]
+            packed['y'] = y[idx]
+            packed['z'] = z[idx]
+            out.width = n_out
+            out.row_step = 12 * n_out
+            out.data = packed.tobytes()
         else:
             out.width = 0
             out.row_step = 0

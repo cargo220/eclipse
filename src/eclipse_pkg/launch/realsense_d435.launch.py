@@ -115,7 +115,9 @@ def generate_launch_description():
         ),
         DeclareLaunchArgument(
             'depth_profile',
-            default_value='424x240x20',
+            # Lower FPS than color: costmap does not need 30 Hz depth clouds.
+            # Color stays 320x240x30 for YOLO. (2026-08-10 load tuning)
+            default_value='424x240x15',
             description='depth_module.depth_profile (WxHxFPS).',
         ),
         realsense_launch,

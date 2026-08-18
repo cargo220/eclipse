@@ -10,11 +10,15 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 import json
+import logging
 import math
 import os
+import sys
 import time
 from typing import Any, Callable
 
+
+LOGGER = logging.getLogger("height_ai_dataset_logger")
 
 ENV_ENABLE = "TARS_AI_DATASET_LOG"
 ENV_DIR = "TARS_AI_DATASET_DIR"
@@ -85,6 +89,8 @@ class HeightAiDatasetLogger:
         self._next_action_id = 1
         self._pending: list[PendingHeightAction] = []
 
+        self._disable_announced = False  # 영구 비활성 알림을 1회만 내보내기 위한 플래그
+
         if self.enabled:
             self._open()
 
@@ -100,8 +106,8 @@ class HeightAiDatasetLogger:
     def safe_record_state(self, state: dict[str, Any], context: str) -> None:
         try:
             self.record_state(state, context)
-        except Exception:
-            self._disable_after_error()
+        except Exception as exc:
+            self._disable_after_error(f"record_state({context}) failed: {exc!r}")
 
     def safe_record_episode_metadata(
         self,
@@ -117,8 +123,8 @@ class HeightAiDatasetLogger:
                 metadata=metadata,
                 record_type=record_type,
             )
-        except Exception:
-            self._disable_after_error()
+        except Exception as exc:
+            self._disable_after_error(f"record_episode_metadata({record_type}) failed: {exc!r}")
 
     def safe_record_action(
         self,
@@ -128,21 +134,21 @@ class HeightAiDatasetLogger:
     ) -> int | None:
         try:
             return self.record_action(action, state, metadata)
-        except Exception:
-            self._disable_after_error()
+        except Exception as exc:
+            self._disable_after_error(f"record_action({action}) failed: {exc!r}")
             return None
 
     def safe_record_result_if_due(self, state: dict[str, Any]) -> None:
         try:
             self.record_result_if_due(state)
-        except Exception:
-            self._disable_after_error()
+        except Exception as exc:
+            self._disable_after_error(f"record_result_if_due failed: {exc!r}")
 
     def safe_flush_pending_results(self, state: dict[str, Any], reason: str) -> None:
         try:
             self.flush_pending_results(state, reason)
-        except Exception:
-            self._disable_after_error()
+        except Exception as exc:
+            self._disable_after_error(f"flush_pending_results({reason}) failed: {exc!r}")
 
     def record_state(self, state: dict[str, Any], context: str) -> None:
         if not self.enabled:
@@ -151,7 +157,7 @@ class HeightAiDatasetLogger:
             {
                 "schema_version": SCHEMA_VERSION,
                 "record_type": "state",
-                "timestamp_sec": self._now(),
+                **self._now_record_fields(),
                 "context": context,
                 "state": _json_safe(state),
             }
@@ -178,7 +184,7 @@ class HeightAiDatasetLogger:
             {
                 "schema_version": SCHEMA_VERSION,
                 "record_type": record_type,
-                "timestamp_sec": self._now(),
+                **self._now_record_fields(),
                 "metadata": safe_metadata,
             }
         )
@@ -196,7 +202,8 @@ class HeightAiDatasetLogger:
         self._next_action_id += 1
         source_state = _json_safe(state)
         safe_metadata = _json_safe(metadata or {})
-        now_sec = self._now()
+        now_fields = self._now_record_fields()
+        now_sec = now_fields["timestamp_sec"]
 
         self._pending.append(
             PendingHeightAction(
@@ -211,7 +218,7 @@ class HeightAiDatasetLogger:
             {
                 "schema_version": SCHEMA_VERSION,
                 "record_type": "action",
-                "timestamp_sec": now_sec,
+                **now_fields,
                 "action_id": action_id,
                 "action": action,
                 "state": source_state,
@@ -224,12 +231,15 @@ class HeightAiDatasetLogger:
         if not self.enabled or not self._pending:
             return
 
-        now_sec = self._now()
+        now_fields = self._now_record_fields()
+        now_sec = now_fields["timestamp_sec"]
         result_state = _json_safe(state)
         remaining: list[PendingHeightAction] = []
         for pending in self._pending:
             if now_sec - pending.started_at_sec >= self.config.result_delay_sec:
-                self._write_result_record(pending, result_state, now_sec, reason="delay_elapsed")
+                self._write_result_record(
+                    pending, result_state, now_fields, reason="delay_elapsed"
+                )
             else:
                 remaining.append(pending)
         self._pending = remaining
@@ -238,10 +248,10 @@ class HeightAiDatasetLogger:
         if not self.enabled or not self._pending:
             return
 
-        now_sec = self._now()
+        now_fields = self._now_record_fields()
         result_state = _json_safe(state)
         for pending in self._pending:
-            self._write_result_record(pending, result_state, now_sec, reason=reason)
+            self._write_result_record(pending, result_state, now_fields, reason=reason)
         self._pending = []
 
     def _open(self) -> None:
@@ -253,26 +263,41 @@ class HeightAiDatasetLogger:
             filename = f"height_ai_dataset_{time.strftime('%Y%m%d_%H%M%S')}.jsonl"
             self.path = output_dir / filename
             self._file = self.path.open("a", encoding="utf-8")
-        except OSError:
-            self.enabled = False
-            self.path = None
-            self._file = None
+        except OSError as exc:
+            self._disable_after_error(
+                f"dataset file open failed under {self.config.output_dir}: {exc}"
+            )
 
     def _now(self) -> float:
         return float(self.clock())
+
+    def _now_record_fields(self) -> dict[str, Any]:
+        """레코드 타임스탬프 필드: monotonic 호환 + monotonic ns + 벽시계 ns.
+
+        ora-3 리뷰 P1-2 수리: 기존 timestamp_sec는 부팅 기준 monotonic이라
+        rosbag/plotjuggler 등 외부 시간축과 정합이 원천 불가했다. 벽시계를
+        time_ns 정수로 함께 기록해 외부 정합 경로를 만든다.
+        timestamp_sec(monotonic)는 기존 컨버터/스크립트 호환을 위해 유지한다.
+        """
+        mono_sec = self._now()
+        return {
+            "timestamp_sec": mono_sec,
+            "timestamp_monotonic_ns": int(round(mono_sec * 1_000_000_000)),
+            "wall_time_ns": time.time_ns(),
+        }
 
     def _write_result_record(
         self,
         pending: PendingHeightAction,
         result_state: dict[str, Any],
-        now_sec: float,
+        now_fields: dict[str, Any],
         reason: str,
     ) -> None:
         self._write_record(
             {
                 "schema_version": SCHEMA_VERSION,
                 "record_type": "result",
-                "timestamp_sec": now_sec,
+                **now_fields,
                 "action_id": pending.action_id,
                 "action": pending.action,
                 "source_state": pending.source_state,
@@ -295,9 +320,28 @@ class HeightAiDatasetLogger:
         if self.config.flush_each_write:
             self._file.flush()
 
-    def _disable_after_error(self) -> None:
+    def _disable_after_error(self, reason: str) -> None:
+        """치명 오류로 로거를 영구 비활성화한다.
+
+        ora-3 리뷰 P1-1 수리: 이전에는 로그 한 줄 없이 조용히 비활성화되어
+        디스크 풀/권한 오류 시 세션 전체가 기록 0건으로 끝나도 운영자가 알 수
+        없었다. 최초 1회 반드시 stderr + ERROR 로그로 알린다 (ROS 무의존).
+        """
+        if not self._disable_announced:
+            self._disable_announced = True
+            message = f"height AI dataset logger permanently disabled: {reason}"
+            LOGGER.error(message)
+            print(f"[height_ai_dataset_logger] ERROR: {message}", file=sys.stderr, flush=True)
         self.enabled = False
         self.close()
+
+
+# result_state 에 측정 윈도우 평균이 있으면 해당 키의 after 값으로 쓴다.
+# 없으면 기존처럼 순시 스냅샷을 쓴다 (shutdown flush, 옛 로그).
+_OUTCOME_AFTER_WINDOW_KEYS = {
+    "ekf_speed": "window_avg_ekf_speed",
+    "traction_efficiency": "window_avg_traction_efficiency",
+}
 
 
 def _build_outcome(source_state: dict[str, Any], result_state: dict[str, Any]) -> dict[str, Any]:
@@ -311,7 +355,12 @@ def _build_outcome(source_state: dict[str, Any], result_state: dict[str, Any]) -
         "probe_angle",
     ):
         before = _as_number(source_state.get(key))
-        after = _as_number(result_state.get(key))
+        window_key = _OUTCOME_AFTER_WINDOW_KEYS.get(key)
+        after = None
+        if window_key is not None:
+            after = _as_number(result_state.get(window_key))
+        if after is None:
+            after = _as_number(result_state.get(key))
         if before is None or after is None:
             continue
         outcome[f"delta_{key}"] = after - before

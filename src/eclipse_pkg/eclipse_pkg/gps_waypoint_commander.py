@@ -7,13 +7,18 @@ import rclpy
 from rclpy.duration import Duration
 from rclpy.node import Node
 from rclpy.action import ActionClient
-from rclpy.qos import QoSProfile, ReliabilityPolicy, HistoryPolicy
+from rclpy.qos import (
+    DurabilityPolicy,
+    HistoryPolicy,
+    QoSProfile,
+    ReliabilityPolicy,
+)
 from rclpy.time import Time
 
 from geographic_msgs.msg import GeoPoint
-from geometry_msgs.msg import PoseStamped
+from geometry_msgs.msg import PointStamped, PoseStamped
 from nav2_msgs.action import NavigateToPose
-from robot_localization.srv import FromLL
+from robot_localization.srv import FromLL, ToLL
 from sensor_msgs.msg import NavSatFix
 from std_msgs.msg import Bool
 from std_srvs.srv import Trigger
@@ -37,6 +42,31 @@ def gps_fix_ready_for_navigation(fix_status, minimum_status):
     if fix_status is None:
         return False
     return int(fix_status) >= int(minimum_status)
+
+
+def build_toll_request(goal_pose):
+    """Build a robot_localization ToLL request from a map-frame goal pose."""
+    request = ToLL.Request()
+    request.map_point = goal_pose.pose.position
+    return request
+
+
+def geodetic_roundtrip_error(origin_point, roundtrip_point):
+    """Planar map error after a map -> lat/lon -> map conversion.
+
+    Structure borrowed from the collaborator's workspace (~/ewooni_docker_4),
+    where every goal had to pass a ToLL -> FromLL round-trip check. Here the
+    same idea comes for free on the /clicked_point path: the click already
+    gives us a map point, so converting it out to lat/lon and back and
+    comparing tells us whether the geodetic datum currently agrees with the
+    map frame. A large error means navsat_transform's datum has drifted away
+    from the map the operator is clicking on, so the lat/lon we would act on
+    is not the place that was clicked.
+    """
+    return math.hypot(
+        float(roundtrip_point.x) - float(origin_point.x),
+        float(roundtrip_point.y) - float(origin_point.y),
+    )
 
 
 class GpsWaypointCommander(Node):
@@ -121,9 +151,41 @@ class GpsWaypointCommander(Node):
             self.gps_goal_callback,
         )
 
+        # navsat_transform_node가 제공하는 map -> 위경도 변환 서비스.
+        # Foxglove 패널에 목표 위경도를 확인용으로 표시하기 위해서만 쓰이며,
+        # 이 서비스가 준비되지 않아도 내비게이션 자체는 막지 않는다.
+        self.toll_client = self.create_client(ToLL, 'toLL')
+        goal_latlon_qos = QoSProfile(
+            reliability=ReliabilityPolicy.RELIABLE,
+            durability=DurabilityPolicy.TRANSIENT_LOCAL,
+            history=HistoryPolicy.KEEP_LAST,
+            depth=1,
+        )
+        self.goal_latlon_pub = self.create_publisher(
+            GeoPoint, '/goal_pose/latlon', goal_latlon_qos
+        )
+
+        # Foxglove 3D 패널의 "점 찍기" 도구(/clicked_point)를 위경도 목표 경로로
+        # 보낸다. 이 토픽은 tars_autonomy.launch.py 의 foxglove_bridge
+        # client_topic_whitelist 에 들어 있어 Foxglove 가 발행할 수 있었지만,
+        # 2026-08-12 이전에는 구독자가 하나도 없어 클릭해도 아무 일이 없었다.
+        # /goal_pose 처럼 map 좌표를 바로 쓰지 않고 /toLL -> /fromLL 을 왕복시키는
+        # 이유는 두 가지다: (1) 목표가 map 로컬 좌표가 아니라 실제 위경도로
+        # 표현되어 datum 이 바뀌어도 같은 땅을 가리키고, (2) 왕복 오차가 곧
+        # "지금 이 map 프레임이 위경도와 일치하는가"의 검사가 된다.
+        # 조정가능 — 왕복 허용 오차(m).
+        self.declare_parameter('clicked_point_roundtrip_max_error_m', 1.0)
+        self._roundtrip_max_error_m = float(
+            self.get_parameter('clicked_point_roundtrip_max_error_m').value
+        )
+        self.create_subscription(
+            PointStamped, '/clicked_point', self.clicked_point_callback, 10
+        )
+
         self.get_logger().info(
             'GPS Waypoint Commander initialized. '
-            'Waiting for /goal_pose from Foxglove...'
+            'Waiting for /goal_pose (direct map goal) or /clicked_point '
+            '(routed through lat/lon) from Foxglove...'
         )
 
     def gps_fix_callback(self, msg):
@@ -146,6 +208,97 @@ class GpsWaypointCommander(Node):
         )
         self._send_nav2_goal(msg)
 
+    def clicked_point_callback(self, msg: PointStamped):
+        """Turn a Foxglove point click into a lat/lon goal.
+
+        The click arrives as a map-frame point. We resolve it to a proper map
+        goal first (this also derives the heading from base_link toward the
+        point), then convert that point to lat/lon with /toLL and hand it to
+        the same pipeline /navigation/gps_goal uses. The original map point is
+        carried along so the /fromLL result can be checked against it.
+        """
+        self.get_logger().info(
+            'Received clicked point from Foxglove! '
+            f'[X: {msg.point.x:.2f}, Y: {msg.point.y:.2f}, '
+            f'frame: {msg.header.frame_id}]'
+        )
+        probe = PoseStamped()
+        probe.header = copy.deepcopy(msg.header)
+        probe.pose.position = copy.deepcopy(msg.point)
+        probe.pose.orientation.w = 1.0
+
+        map_goal = self._prepare_map_goal(probe)
+        if map_goal is None:
+            return
+
+        if not self.toll_client.service_is_ready():
+            self.get_logger().error(
+                'Rejecting clicked point: /toLL service is not available, so '
+                'the click cannot be expressed as lat/lon.'
+            )
+            return
+
+        origin_point = copy.deepcopy(map_goal.pose.position)
+        future = self.toll_client.call_async(build_toll_request(map_goal))
+        future.add_done_callback(
+            lambda done, origin=origin_point:
+            self._clicked_point_toll_callback(done, origin)
+        )
+
+    def _clicked_point_toll_callback(self, future, origin_point):
+        try:
+            ll_point = future.result().ll_point
+        except Exception as exc:
+            self.get_logger().error(
+                f'/toLL failed for clicked point: {exc}'
+            )
+            return
+
+        self.goal_latlon_pub.publish(ll_point)
+        self.get_logger().info(
+            'Clicked point resolved to lat/lon: '
+            f'{ll_point.latitude:.7f}, {ll_point.longitude:.7f} — '
+            'dispatching through the GPS goal path.'
+        )
+        self._dispatch_latlon_goal(
+            ll_point.latitude,
+            ll_point.longitude,
+            expected_map_point=origin_point,
+            source='clicked point',
+        )
+
+    def _dispatch_latlon_goal(
+        self,
+        latitude,
+        longitude,
+        expected_map_point=None,
+        source='GPS goal',
+    ):
+        """Convert lat/lon to a map goal via /fromLL and dispatch it.
+
+        Shared by /navigation/gps_goal and the /clicked_point path so both
+        reach Nav2 through exactly one route. expected_map_point, when given,
+        enables the round-trip error check in _fromll_done_callback.
+        """
+        if not self.fromll_client.service_is_ready():
+            self.get_logger().error(
+                f'/fromLL service not available; dropping {source}.'
+            )
+            return False
+
+        ll_request = FromLL.Request()
+        ll_request.ll_point = GeoPoint(
+            latitude=float(latitude),
+            longitude=float(longitude),
+            altitude=0.0,
+        )
+        future = self.fromll_client.call_async(ll_request)
+        future.add_done_callback(
+            lambda done, expected=expected_map_point, label=source:
+            self._fromll_done_callback(done, expected, label)
+        )
+        return True
+
     def gps_goal_callback(self, request, response):
         # 2026-08-09 Lee 승인: 필드 테스트 중 RTK Fixed가 잡히지 않아
         # (DGNSS, hacc 수 m) 위경도 목표 경로만 한시적으로 GPS_MIN_GOOD_FIX_STATUS
@@ -164,20 +317,12 @@ class GpsWaypointCommander(Node):
             self.get_logger().error(response.message)
             return response
 
-        if not self.fromll_client.service_is_ready():
+        if not self._dispatch_latlon_goal(
+            request.latitude, request.longitude, source='GPS goal'
+        ):
             response.accepted = False
             response.message = '/fromLL service not available.'
-            self.get_logger().error(response.message)
             return response
-
-        ll_request = FromLL.Request()
-        ll_request.ll_point = GeoPoint(
-            latitude=request.latitude,
-            longitude=request.longitude,
-            altitude=0.0,
-        )
-        future = self.fromll_client.call_async(ll_request)
-        future.add_done_callback(self._fromll_done_callback)
 
         response.accepted = True
         response.message = (
@@ -186,12 +331,35 @@ class GpsWaypointCommander(Node):
         )
         return response
 
-    def _fromll_done_callback(self, future):
+    def _fromll_done_callback(
+        self, future, expected_map_point=None, source='GPS goal'
+    ):
         try:
             result = future.result()
         except Exception as exc:
-            self.get_logger().error(f'/fromLL call failed: {exc}')
+            self.get_logger().error(
+                f'/fromLL call failed for {source}: {exc}'
+            )
             return
+
+        if expected_map_point is not None:
+            error_m = geodetic_roundtrip_error(
+                expected_map_point, result.map_point
+            )
+            if error_m > self._roundtrip_max_error_m:
+                # Fail closed. The operator clicked a spot on the map; if the
+                # map <-> lat/lon round trip lands somewhere else, acting on
+                # that lat/lon drives to a different place than was clicked.
+                self.get_logger().error(
+                    f'Rejecting {source}: ToLL -> FromLL round-trip moved the '
+                    f'goal by {error_m:.2f} m (limit '
+                    f'{self._roundtrip_max_error_m:.2f} m). The map frame and '
+                    'the geodetic datum disagree — check navsat_transform.'
+                )
+                return
+            self.get_logger().info(
+                f'Round-trip check passed for {source}: {error_m:.2f} m.'
+            )
 
         goal = PoseStamped()
         goal.header.frame_id = 'map'
@@ -199,7 +367,7 @@ class GpsWaypointCommander(Node):
         goal.pose.position = result.map_point
         goal.pose.orientation.w = 1.0
         self.get_logger().info(
-            'Converted lat/lon to map goal via /fromLL: '
+            f'Converted lat/lon to map goal via /fromLL ({source}): '
             f'X={goal.pose.position.x:.2f}, Y={goal.pose.position.y:.2f}'
         )
         self._send_nav2_goal(goal, min_fix_status=GPS_MIN_GOOD_FIX_STATUS)
@@ -219,6 +387,8 @@ class GpsWaypointCommander(Node):
         goal_pose = self._prepare_map_goal(msg)
         if goal_pose is None:
             return
+
+        self._request_goal_latlon(goal_pose)
 
         # Wait for Action Server to be ready
         if not self.nav_client.wait_for_server(timeout_sec=2.0):
@@ -348,6 +518,32 @@ class GpsWaypointCommander(Node):
             self.get_logger().warning(
                 'Nav2 did not find an active goal to cancel.'
             )
+
+    def _request_goal_latlon(self, goal_pose: PoseStamped) -> None:
+        """Look up and publish the goal's lat/lon for Foxglove display only.
+
+        Purely informational: failures or an unready service must never
+        block navigation, so this only logs a warning and returns.
+        """
+        if not self.toll_client.service_is_ready():
+            self.get_logger().warning(
+                '/toLL service not ready; skipping goal lat/lon display.'
+            )
+            return
+        future = self.toll_client.call_async(build_toll_request(goal_pose))
+        future.add_done_callback(self._goal_latlon_response_callback)
+
+    def _goal_latlon_response_callback(self, future) -> None:
+        try:
+            ll_point = future.result().ll_point
+        except Exception as exc:
+            self.get_logger().warning(f'/toLL request failed: {exc}')
+            return
+        self.goal_latlon_pub.publish(ll_point)
+        self.get_logger().info(
+            'Goal lat/lon: '
+            f'{ll_point.latitude:.7f}, {ll_point.longitude:.7f}'
+        )
 
     def _publish_autonomy_active(self, active: bool) -> None:
         msg = Bool()

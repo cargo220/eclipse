@@ -59,6 +59,26 @@ def test_covariance_config_matches_named_constants():
     assert covariance.max_cov == config.MAX_COV
 
 
+def test_control_dt_scales_sample_buffers_to_wall_time_windows():
+    """BUFFER_SIZE / terrain samples / baseline alpha track CONTROL_DT."""
+    assert config.CONTROL_DT > 0.0
+    assert config.BUFFER_SIZE == max(
+        4, int(round(config.CURRENT_BUFFER_WINDOW_SEC / config.CONTROL_DT))
+    )
+    assert config.CURRENT_TERRAIN_SAMPLES == max(
+        2, int(round(config.CURRENT_TERRAIN_WINDOW_SEC / config.CONTROL_DT))
+    )
+    # At 0.125 s (8 Hz wheel loop): buffer ~1.25 s → 10 samples; terrain ~0.5 s → 4 samples.
+    assert config.BUFFER_SIZE >= 4
+    assert config.CURRENT_TERRAIN_SAMPLES >= 2
+    # Wall-time EMA strength ≈ reference 8 Hz * 0.01.
+    rate_alpha = (1.0 / config.CONTROL_DT) * config.CURRENT_BASELINE_ALPHA
+    ref_rate_alpha = (1.0 / config._REF_CONTROL_DT) * config._REF_BASELINE_ALPHA
+    assert math.isclose(rate_alpha, ref_rate_alpha, rel_tol=1e-6)
+    # Freshness window for AI traction samples stays at least one wheel period.
+    assert config.CONTROL_DT <= 0.5
+
+
 def test_gps_good_wheel_odom_covariance_constants_are_current_trial_values():
     assert config.GPS_MIN_GOOD_FIX_STATUS == 1
     assert config.GPS_GOOD_WHEEL_ODOM_COV == 0.015

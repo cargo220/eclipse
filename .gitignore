@@ -42,3 +42,20 @@ arduino/**/arduino_secrets.h
 /src/eclipse_pkg/eclipse_pkg/person_park_node.py
 /src/eclipse_pkg/eclipse_pkg/person_park_logic.py
 /src/eclipse_pkg/test/test_person_park_logic.py
+
+# Jetson overlay build trees (not /build /install)
+/build_trt/
+/install_trt/
+/log_trt/
+
+# Local backups and leftover copies
+/_backups/
+*.bak
+*.bak-*
+
+# Runtime data / bags / engines
+/datasets/
+/models/
+/weights/*.engine
+/rosbag_*/
+/tmp_chk_*.py

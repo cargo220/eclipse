@@ -1,26 +1,6 @@
 <!--
-  TARS recovery BT for NavigateThroughPoses.
-
-  This project never actually sends NavigateThroughPoses goals
-  (gps_waypoint_commander.py only uses NavigateToPose), but bt_navigator
-  preloads/validates the default BT for BOTH action types on activation.
-  Leaving this pointed at Nav2's stock
-  navigate_through_poses_w_replanning_and_recovery.xml (Humble) made
-  bt_navigator activation fail at boot, because that tree's RecoveryActions
-  use <Spin> and <BackUp>, whose action servers no longer exist now that
-  behavior_server's behavior_plugins was trimmed to ["wait"] only. That
-  failed lifecycle transition made lifecycle_manager_navigation abort the
-  whole Nav2 bringup, so NavigateToPose goals were rejected too even though
-  its own custom tree (tars_navigate_w_recovery.xml) never used Spin/BackUp.
-  (Found 2026-08-09 during a field GPS-goal test: goal accepted by
-  gps_waypoint_commander but rejected by Nav2; traced to this lifecycle
-  bringup abort in the logs.)
-
-  Same no-motion-recovery policy as tars_navigate_w_recovery.xml: Wait 5s
-  -> clear costmaps, no Spin/BackUp until motion recovery is validated on
-  the real platform. Structurally mirrors the stock through-poses tree
-  otherwise (RateController-gated replanning, RemovePassedGoals, per-stage
-  RecoveryNode costmap clears) so it stays a drop-in default.
+  NavigateThroughPoses preload mirror — 분기·임계는 tars_navigate_w_recovery.xml 과 동일.
+  COSTMAP 만 local+global clear (through-poses 레거시). UNKNOWN 은 clear 없음.
 -->
 
 <root main_tree_to_execute="MainTree">
@@ -36,20 +16,50 @@
             <ClearEntireCostmap name="ClearGlobalCostmap-Context" service_name="global_costmap/clear_entirely_global_costmap"/>
           </RecoveryNode>
         </RateController>
+        <!-- Mirrors tars_navigate_w_recovery.xml: smooth the grid planner's
+             jagged output before handing it to the controller. Kept outside
+             the RateController so a re-planned path is always smoothed. -->
+        <SmoothPath unsmoothed_path="{path}" smoothed_path="{smoothed_path}"
+                    smoother_id="simple_smoother"/>
         <RecoveryNode number_of_retries="1" name="FollowPath">
-          <FollowPath path="{path}" controller_id="FollowPath"/>
+          <FollowPath path="{smoothed_path}" controller_id="FollowPath"/>
           <ClearEntireCostmap name="ClearLocalCostmap-Context" service_name="local_costmap/clear_entirely_local_costmap"/>
         </RecoveryNode>
       </PipelineSequence>
       <ReactiveFallback name="RecoveryFallback">
         <GoalUpdated/>
-        <SequenceStar name="RecoveryActions">
-          <Wait wait_duration="5.0"/>
-          <ClearEntireCostmap name="ClearLocalCostmap"
-            service_name="local_costmap/clear_entirely_local_costmap"/>
-          <ClearEntireCostmap name="ClearGlobalCostmap"
-            service_name="global_costmap/clear_entirely_global_costmap"/>
-        </SequenceStar>
+        <Fallback name="RecoveryBranchSelector">
+          <Sequence name="StallBranch">
+            <!-- 임계 window_s: safety "stall" 검색 창(초) -->
+            <StallDetector window_s="10.0"/>
+            <RecoveryAnnounce branch="STALL"/>
+          </Sequence>
+          <Sequence name="SlipBranch">
+            <!-- SLIP 임계: 휠 0.05 / GPS 이동 fix0.50 sbas0.35 gbas0.15 / status≥0 / 창10s -->
+            <SlipDetector window_s="10.0"
+              min_wheel_speed_mps="0.05"
+              min_fix_status="0"
+              max_disp_fix_m="0.50"
+              max_disp_sbas_m="0.35"
+              max_disp_gbas_m="0.15"/>
+            <RecoveryAnnounce branch="SLIP"/>
+            <Wait server_name="mud_assess" wait_duration="5.0"/>
+          </Sequence>
+          <Sequence name="CostmapBranch">
+            <!-- COSTMAP 임계: 반경 1m, occupancy≥90 -->
+            <CostmapBlockedDetector radius_m="1.0" min_occupancy="90"/>
+            <RecoveryAnnounce branch="COSTMAP"/>
+            <Wait server_name="wait" wait_duration="5.0"/>
+            <ClearEntireCostmap name="ClearLocalCostmap"
+              service_name="local_costmap/clear_entirely_local_costmap"/>
+            <ClearEntireCostmap name="ClearGlobalCostmap"
+              service_name="global_costmap/clear_entirely_global_costmap"/>
+          </Sequence>
+          <Sequence name="UnknownBranch">
+            <RecoveryAnnounce branch="UNKNOWN"/>
+            <Wait server_name="wait" wait_duration="5.0"/>
+          </Sequence>
+        </Fallback>
       </ReactiveFallback>
     </RecoveryNode>
   </BehaviorTree>

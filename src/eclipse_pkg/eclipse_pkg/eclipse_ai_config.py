@@ -28,6 +28,15 @@ HEIGHT_REQUIRE_PROBE_CONTACT = True  # 높이 판단 전 probe 접촉을 요구�
 PROBE_CONTACT_ANGLE = 0.0  # probe 바닥 접촉 기준 각도 (degrees)
 PROBE_CONTACT_TOLERANCE = 3.0  # probe 접촉 판정 허용 오차 (degrees)
 
+# === 프로브 스테일 임계값 (ora-3 리뷰 P0-5) ===
+# /probe/angle 마지막 수신이 이 시간(초)보다 오래되면 접촉 판정 무효(fail-closed).
+# 프로브 시리얼이 죽었을 때 마지막 각도로 게이트가 영원히 열려 있는 걸 차단한다.
+PROBE_ANGLE_STALE_SEC = 0.5
+
+# === 높이 버스 offline 게이트 로깅 (ora-3 리뷰 P1-4) ===
+HEIGHT_BUS_OFFLINE_WARN_INTERVAL_SEC = 5.0  # offline 게이트 차단 로그 최소 간격
+AI_BASELINE_READ_WARN_INTERVAL_SEC = 5.0  # 기준선 실측 실패 로그 최소 간격
+
 # === 트랙션 평균 ===
 HEIGHT_TRACTION_TRIM_RATIO = 0.10  # traction 평균 계산 시 양끝을 버리는 비율
 HEIGHT_TRACTION_MIN_TRIM_SAMPLES = 8  # trim 평균을 적용하기 위한 최소 샘플 수

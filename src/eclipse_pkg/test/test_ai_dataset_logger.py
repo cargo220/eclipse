@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from eclipse_pkg.ai_dataset_logger import (
     DEFAULT_RESULT_DELAY_SEC,
     HeightAiDatasetLogger,
@@ -197,6 +199,56 @@ def test_logger_writes_safe_episode_metadata_action_and_full_outcome(tmp_path):
     assert result_record["outcome"]["reduced_current_std"] is True
 
 
+def test_outcome_prefers_window_averages_over_instantaneous(tmp_path):
+    now = [50.0]
+    logger = HeightAiDatasetLogger(
+        HeightAiDatasetLoggerConfig(enabled=True, output_dir=str(tmp_path)),
+        clock=lambda: now[0],
+    )
+
+    logger.record_action(
+        "dataset_random_probe",
+        {
+            "ekf_speed": 0.10,
+            "traction_efficiency": 0.50,
+            "wheel_odom_speed": 0.20,
+            "current_std_avg": 3.0,
+            "height_current_down_mm": 20.0,
+        },
+        {"target_down_mm": 30.0},
+    )
+    now[0] = 51.1
+    logger.record_result_if_due(
+        {
+            "ekf_speed": 0.99,
+            "traction_efficiency": 0.99,
+            "wheel_odom_speed": 0.24,
+            "current_std_avg": 2.5,
+            "height_current_down_mm": 30.0,
+            "window_avg_ekf_speed": 0.16,
+            "window_avg_traction_efficiency": 0.70,
+            "window_sample_count": 8,
+        }
+    )
+    logger.close()
+
+    records = [
+        json.loads(line)
+        for line in logger.path.read_text(encoding="utf-8").splitlines()
+    ]
+    result = records[-1]
+    assert result["record_type"] == "result"
+    assert result["result_state"]["window_avg_ekf_speed"] == 0.16
+    assert result["result_state"]["window_avg_traction_efficiency"] == 0.70
+    assert result["result_state"]["window_sample_count"] == 8
+    assert result["result_state"]["ekf_speed"] == 0.99
+    assert result["outcome"]["delta_ekf_speed"] == pytest.approx(0.06)
+    assert result["outcome"]["delta_traction_efficiency"] == pytest.approx(0.20)
+    assert result["outcome"]["delta_wheel_odom_speed"] == pytest.approx(0.04)
+    assert result["outcome"]["improved_ekf_speed"] is True
+    assert result["outcome"]["improved_traction_efficiency"] is True
+
+
 def test_flush_pending_results_marks_reason(tmp_path):
     now = [10.0]
     logger = HeightAiDatasetLogger(
@@ -216,3 +268,52 @@ def test_flush_pending_results_marks_reason(tmp_path):
     assert logger.pending_count == 0
     assert records[-1]["record_type"] == "result"
     assert records[-1]["result_reason"] == "shutdown"
+
+
+def test_records_carry_monotonic_ns_and_wall_clock_ns(tmp_path):
+    """ora-3 조치 ③: monotonic + 벽시계 이중 스탬프.
+
+    timestamp_sec(monotonic)는 하위호환 유지, timestamp_monotonic_ns와
+    wall_time_ns(정수 ns)가 모든 레코드에 함께 기록되어야 rosbag 등
+    외부 시간축과 정합할 수 있다.
+    """
+    now = [3710.16]
+    logger = HeightAiDatasetLogger(
+        HeightAiDatasetLoggerConfig(enabled=True, output_dir=str(tmp_path)),
+        clock=lambda: now[0],
+    )
+
+    logger.record_episode_metadata(run_id="stamp-test")
+    logger.record_action("dataset_random_probe", {"ekf_speed": 0.10})
+    now[0] = 3711.2
+    logger.record_result_if_due({"ekf_speed": 0.12})
+    logger.close()
+
+    records = [
+        json.loads(line)
+        for line in logger.path.read_text(encoding="utf-8").splitlines()
+    ]
+    assert len(records) == 3
+    for record in records:
+        stamp_fields = {"timestamp_sec", "timestamp_monotonic_ns", "wall_time_ns"}
+        assert stamp_fields <= set(record), f"스탬프 필드 누락: {record['record_type']}"
+        assert isinstance(record["timestamp_monotonic_ns"], int)
+        assert isinstance(record["wall_time_ns"], int)
+        assert record["timestamp_monotonic_ns"] > 0
+        # 벽시계는 에포크 기준이라 부팅 기준 monotonic보다 항상 훨씬 크다
+        assert record["wall_time_ns"] > record["timestamp_monotonic_ns"]
+    assert records[0]["timestamp_monotonic_ns"] == int(round(3710.16 * 1_000_000_000))
+
+
+def test_disable_after_error_is_announced_not_silent(tmp_path, capsys):
+    """ora-3 조치 ②: 로거 영구 비활성 시 반드시 stderr 고지 (조용한 죽음 금지)."""
+    logger = HeightAiDatasetLogger(
+        HeightAiDatasetLoggerConfig(enabled=True, output_dir=str(tmp_path)),
+    )
+
+    # 잘못된 record_type은 ValueError → safe 래퍼가 잡고 로거를 비활성화
+    logger.safe_record_episode_metadata(record_type="not_a_real_record_type")
+
+    assert logger.enabled is False
+    stderr_output = capsys.readouterr().err
+    assert "permanently disabled" in stderr_output

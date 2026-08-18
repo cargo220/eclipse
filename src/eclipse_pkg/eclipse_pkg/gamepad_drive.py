@@ -66,16 +66,18 @@ class GamepadDriveNode(Node):
             '/drive/height_step_mm',
         )  # 수동 높낮이 step 출력 topic
 
+        # 조정가능 — launch/파라미터로 덮어쓰기 가능 (기본=플랫폼 최대 선속도)
         max_linear_speeds = self._float_list_param(
             'max_linear_speeds',
-            [0.2245],
-        )  # 단일 최대 선속도 목록
+            [0.2245],  # 조정가능 기본: m/s (drive_control·Nav2 desired_linear 과 맞춤)
+        )  # 속도 모드별 최대 선속도 목록
         config = DriveControlConfig(
-            max_linear_speeds=tuple(max_linear_speeds),  # 속도 모드별 최대 선속도
-            max_angular_speed=float_param(self, 'max_angular_speed', 0.6),  # 최대 각속도
-            max_linear_accel=float_param(self, 'max_linear_accel', 0.10),  # 선속도 증가 제한
-            max_linear_decel=float_param(self, 'max_linear_decel', 0.25),  # 선속도 감소 제한
-            max_angular_accel=float_param(self, 'max_angular_accel', 1.0),  # 각속도 변화 제한
+            max_linear_speeds=tuple(max_linear_speeds),  # 조정가능: 모드별 최대 선속도
+            max_angular_speed=float_param(self, 'max_angular_speed', 0.6),  # 조정가능: 최대 각속도
+            max_linear_accel=float_param(self, 'max_linear_accel', 0.10),  # 조정가능: 선가속 m/s²
+            max_linear_decel=float_param(self, 'max_linear_decel', 0.25),  # 조정가능: 선감속 m/s²
+            # 각가속 기본 0.7 — velocity_smoother max_accel[2] 와 맞춤 (예전 1.0)
+            max_angular_accel=float_param(self, 'max_angular_accel', 0.7),  # 조정가능: 각가속 rad/s²
             accel_deadband=float_param(self, 'accel_deadband', 0.05),  # 액셀 무시 구간
             brake_deadband=float_param(self, 'brake_deadband', 0.05),  # 브레이크 무시 구간
             steer_deadband=float_param(self, 'steer_deadband', 0.08),  # 조향 무시 구간
@@ -152,6 +154,11 @@ class GamepadDriveNode(Node):
             Bool, AUTONOMY_ACTIVE_TOPIC, self._autonomy_active_callback, 10
         )
 
+        # 2026-08-11: 10.0 -> 20.0 복원. load tuning 캠페인(커밋 91475d0a)에서
+        # 20 -> 10 으로 낮췄으나 그 전제가 실측으로 반증됐다 — 부하의 원인은 발행
+        # 비용이 아니라 노드 개수였고, CPU 는 70% 놀고 있었다. 이 경로는 조종자가
+        # 자율주행을 수동으로 뺏는 경로라 응답 지연이 곧 안전 문제다(10Hz = 최대
+        # 100ms 지연). 되돌리기 전에 부하 여유를 실측으로 확인했다.
         publish_rate_hz = float_param(self, 'publish_rate_hz', 20.0)
         timer_period = 1.0 / max(1.0, publish_rate_hz)
         self.create_timer(timer_period, self.publish_drive_command)

@@ -11,7 +11,7 @@ from __future__ import annotations
 import os
 import threading
 import time
-from typing import Dict, List, Optional, Set, Union
+from typing import Dict, List, Optional
 
 import rclpy
 from cv_bridge import CvBridge
@@ -30,6 +30,20 @@ from vision_msgs.msg import (
     ObjectHypothesisWithPose,
     Point2D,
     Pose2D,
+)
+
+from eclipse_pkg.yolo_class_filter import (
+    class_name_allowed,
+    debug_box_bgr,
+    debug_box_label,
+    names_from_override,
+    parse_class_csv,
+    parse_class_thresholds,
+    parse_ordered_class_csv,
+    predict_conf_floor,
+    resolve_predict_class_ids,
+    score_meets_threshold,
+    unmatched_allowed_names,
 )
 
 # yolov8n COCO-80 names — TensorRT .engine often has no class metadata.
@@ -115,10 +129,6 @@ _COCO80_NAMES: Dict[int, str] = {
     78: 'hair drier',
     79: 'toothbrush',
 }
-
-
-def _parse_class_csv(raw: str) -> Set[str]:
-    return {p.strip().lower() for p in raw.split(',') if p.strip()}
 
 
 def _torch_nms_cpu(boxes, scores, iou_threshold):
@@ -385,10 +395,18 @@ class YoloDetectNode(Node):
         self.declare_parameter('h264_fps', 30)
         self.declare_parameter('allowed_classes', '')
         self.declare_parameter('denied_classes', '')
+        # TRT engines often lack class-name metadata and fall back to COCO-80.
+        # Custom engines (merged5 person+shell) must inject the real names here
+        # or class 1 is labeled bicycle and dropped by allowed_classes=person.
+        self.declare_parameter('class_names', '')
+        # Optional per-class score cuts, e.g. person:0.65,shell:0.3
+        self.declare_parameter('class_thresholds', '')
         # auto | true | false — auto enables for *.engine models
         self.declare_parameter('force_cpu_nms', 'auto')
-        # 0 = unlimited; >0 caps inference Hz (debug keeps camera rate)
+        # 0 = unlimited; >0 caps inference Hz (independent of debug)
         self.declare_parameter('infer_rate', 0.0)
+        # 0 = unlimited (camera rate); >0 caps debug JPEG/H264 publish Hz
+        self.declare_parameter('debug_rate', 0.0)
 
         self._model_path = (
             self.get_parameter('model').get_parameter_value().string_value
@@ -490,15 +508,28 @@ class YoloDetectNode(Node):
             self.get_logger().warn(
                 'h264_udp_enable=true but h264_udp_host empty; H.264 disabled'
             )
-        self._allowed = _parse_class_csv(
+        self._allowed = parse_class_csv(
             self.get_parameter('allowed_classes')
             .get_parameter_value()
             .string_value
         )
-        self._denied = _parse_class_csv(
+        self._denied = parse_class_csv(
             self.get_parameter('denied_classes')
             .get_parameter_value()
             .string_value
+        )
+        self._class_names_override = parse_ordered_class_csv(
+            self.get_parameter('class_names')
+            .get_parameter_value()
+            .string_value
+        )
+        self._class_thresholds = parse_class_thresholds(
+            self.get_parameter('class_thresholds')
+            .get_parameter_value()
+            .string_value
+        )
+        self._predict_conf = predict_conf_floor(
+            self._threshold, self._class_thresholds
         )
         force_cpu_nms_raw = (
             self.get_parameter('force_cpu_nms')
@@ -522,6 +553,13 @@ class YoloDetectNode(Node):
         )
         self._infer_interval = (1.0 / infer_rate) if infer_rate > 0.0 else 0.0
         self._last_infer_mono = 0.0
+        debug_rate = (
+            self.get_parameter('debug_rate')
+            .get_parameter_value()
+            .double_value
+        )
+        self._debug_interval = (1.0 / debug_rate) if debug_rate > 0.0 else 0.0
+        self._last_debug_mono = 0.0
         self._last_boxes: Optional[List[tuple]] = None
 
         self._bridge = CvBridge()
@@ -610,40 +648,51 @@ class YoloDetectNode(Node):
         # task=detect is required for bare TensorRT engines without sidecar metadata.
         self._model = YOLO(self._model_path, task='detect')
         is_engine = str(self._model_path).lower().endswith('.engine')
-        # .engine exports often lack usable names; force COCO-80 for class filters.
-        if is_engine:
+        override_map = names_from_override(self._class_names_override)
+        names_source = 'model'
+        if override_map is not None:
+            self._class_names = override_map
+            used_coco = False
+            names_source = 'override'
+        elif is_engine:
+            # .engine exports often lack usable names; COCO-80 only if no override.
             self._class_names = dict(_COCO80_NAMES)
             used_coco = True
-            try:
-                object.__setattr__(self._model, 'names', dict(_COCO80_NAMES))
-            except Exception:  # noqa: BLE001
-                try:
-                    setattr(self._model, 'names', dict(_COCO80_NAMES))
-                except Exception:  # noqa: BLE001
-                    pass
+            names_source = 'engine_coco_fallback'
         else:
             self._class_names, used_coco = _safe_class_names(self._model)
+            if used_coco:
+                names_source = 'model_coco_fallback'
+        self._bind_model_names(self._class_names)
         if used_coco:
             self.get_logger().warn(
                 'model.names missing/unusable; using COCO-80 class names'
             )
-        self._predict_classes = self._resolve_class_ids(self._class_names)
-        # Engine metadata can yield empty name maps; never pass classes=[] to predict.
-        if self._allowed and not self._predict_classes:
+        unmatched = unmatched_allowed_names(self._class_names, self._allowed)
+        if unmatched:
+            self.get_logger().warn(
+                'allowed_classes names not in model map (dropped, not inferred): '
+                f'{unmatched}. For merged5 set class_names:=person,shell'
+            )
+        self._predict_classes = resolve_predict_class_ids(
+            self._class_names, self._allowed, self._denied
+        )
+        # Empty name maps can yield classes=[]; never pass that to predict.
+        # Do not COCO-retry when the operator injected class_names — that
+        # would rename shell back to bicycle.
+        if self._allowed and not self._predict_classes and override_map is None:
             self.get_logger().warn(
                 'class filter matched nothing; retrying with COCO-80 names'
             )
             self._class_names = dict(_COCO80_NAMES)
-            try:
-                object.__setattr__(self._model, 'names', dict(_COCO80_NAMES))
-            except Exception:  # noqa: BLE001
-                try:
-                    setattr(self._model, 'names', dict(_COCO80_NAMES))
-                except Exception:  # noqa: BLE001
-                    pass
-            self._predict_classes = self._resolve_class_ids(self._class_names)
+            names_source = 'coco_retry'
+            self._bind_model_names(self._class_names)
+            self._predict_classes = resolve_predict_class_ids(
+                self._class_names, self._allowed, self._denied
+            )
         if self._predict_classes is not None and len(self._predict_classes) == 0:
             self._predict_classes = None
+        self._names_source = names_source
         # Warmup once so first camera frame does not pay engine deserialize cost.
         try:
             import numpy as _np
@@ -651,7 +700,9 @@ class YoloDetectNode(Node):
             dummy = _np.zeros((self._imgsz, self._imgsz, 3), dtype=_np.uint8)
             warm_kw = {
                 'source': dummy,
-                'conf': self._threshold,
+                'conf': self._predict_conf,
+                'iou': 0.45,
+                'max_det': 50,
                 'imgsz': self._imgsz,
                 'device': self._device,
                 'verbose': False,
@@ -680,50 +731,44 @@ class YoloDetectNode(Node):
             dbg_desc = ','.join(dbg_parts) if dbg_parts else 'off'
         else:
             dbg_desc = 'off'
+        infer_hz = (
+            f'{1.0 / self._infer_interval:.1f}Hz'
+            if self._infer_interval > 0.0
+            else 'unlimited'
+        )
+        debug_hz = (
+            f'{1.0 / self._debug_interval:.1f}Hz'
+            if self._debug_interval > 0.0
+            else 'unlimited'
+        )
+        preview = {
+            idx: self._class_names[idx]
+            for idx in sorted(self._class_names)[:4]
+        }
         self.get_logger().info(
             f'YOLO ready. sub={image_topic} pub={detections_topic} '
-            f'debug={dbg_desc} '
-            f'threshold={self._threshold} imgsz={self._imgsz} '
+            f'debug={dbg_desc} infer_rate={infer_hz} debug_rate={debug_hz} '
+            f'threshold={self._threshold} predict_conf={self._predict_conf} '
+            f'class_thresholds={self._class_thresholds or "none"} '
+            f'imgsz={self._imgsz} '
             f'allowed={sorted(self._allowed) or "all"} '
             f'denied={sorted(self._denied) or "none"} '
-            f'class_ids={self._predict_classes if self._predict_classes is not None else "all"}'
+            f'names_source={self._names_source} names={preview} '
+            f'class_ids='
+            f'{self._predict_classes if self._predict_classes is not None else "all"}'
         )
 
-    def _resolve_class_ids(
-        self, names: Union[Dict[int, str], List[str], tuple]
-    ) -> Optional[List[int]]:
-        """Map allow/deny name filters to Ultralytics class index list."""
-        # names: dict[int,str] or list
-        if isinstance(names, dict):
-            items = [(int(k), str(v)) for k, v in names.items()]
-        else:
-            items = [(i, str(n)) for i, n in enumerate(names)]
-
-        if not self._allowed and not self._denied:
-            return None
-
-        ids: List[int] = []
-        for idx, name in items:
-            key = name.strip().lower()
-            if self._denied and key in self._denied:
-                continue
-            if self._allowed and key not in self._allowed:
-                continue
-            ids.append(idx)
-
-        if self._allowed and not ids:
-            self.get_logger().warn(
-                f'allowed_classes={sorted(self._allowed)} matched no model classes'
-            )
-        return ids
+    def _bind_model_names(self, names: Dict[int, str]) -> None:
+        try:
+            object.__setattr__(self._model, 'names', dict(names))
+        except Exception:  # noqa: BLE001
+            try:
+                setattr(self._model, 'names', dict(names))
+            except Exception:  # noqa: BLE001
+                pass
 
     def _class_ok(self, name: str) -> bool:
-        key = (name or '').strip().lower()
-        if self._denied and key in self._denied:
-            return False
-        if self._allowed and key not in self._allowed:
-            return False
-        return True
+        return class_name_allowed(name, self._allowed, self._denied)
 
     def _on_image(self, msg: Image) -> None:
         with self._busy_lock:
@@ -741,7 +786,6 @@ class YoloDetectNode(Node):
 
     def _process_image(self, msg: Image) -> None:
         assert self._model is not None
-        cv_image = self._bridge.imgmsg_to_cv2(msg, desired_encoding='bgr8')
 
         need_debug = (
             self._debug_pub is not None
@@ -755,16 +799,33 @@ class YoloDetectNode(Node):
             or self._last_boxes is None
             or (now - self._last_infer_mono) >= self._infer_interval
         )
+        # debug_rate independent of infer_rate (0 = every processed debug path).
+        do_debug = False
+        if need_debug:
+            if self._debug_interval <= 0.0:
+                do_debug = True
+            elif self._last_debug_mono <= 0.0:
+                do_debug = True
+            elif (now - self._last_debug_mono) >= self._debug_interval:
+                do_debug = True
+
+        # Skip decode/draw/JPEG entirely when neither infer nor debug is due.
+        if not do_infer and not do_debug:
+            return
+
+        cv_image = self._bridge.imgmsg_to_cv2(msg, desired_encoding='bgr8')
 
         if not do_infer:
-            # Light path: no predict; redraw cached boxes at camera rate.
-            if need_debug:
-                self._emit_debug(msg, self._draw_cached(cv_image))
+            # Light path: no predict; redraw cached boxes at debug_rate only.
+            self._emit_debug(msg, self._draw_cached(cv_image))
+            self._last_debug_mono = time.monotonic()
             return
 
         predict_kwargs = {
             'source': cv_image,
-            'conf': self._threshold,
+            'conf': self._predict_conf,
+            'iou': 0.45,  # 표준 YOLO NMS IoU — 기본 0.7은 중복 박스 과다 유발
+            'max_det': 50,  # 장면당 최대 박스 수 제한 (기본 300)
             'imgsz': self._imgsz,
             'device': self._device,
             'verbose': False,
@@ -807,6 +868,13 @@ class YoloDetectNode(Node):
                 class_name = str(names.get(class_id, class_id))
                 if not self._class_ok(class_name):
                     continue
+                if not score_meets_threshold(
+                    class_name,
+                    score,
+                    self._threshold,
+                    self._class_thresholds,
+                ):
+                    continue
 
                 det = Detection2D()
                 det.header = msg.header
@@ -827,34 +895,41 @@ class YoloDetectNode(Node):
                 det.id = class_name
                 det_array.detections.append(det)
                 cached_boxes.append(
-                    (int(x1), int(y1), int(x2), int(y2),
-                     f'{class_name} {score:.2f}')
+                    (int(x1), int(y1), int(x2), int(y2), class_name, score)
                 )
 
         self._detections_pub.publish(det_array)
         self._last_infer_mono = time.monotonic()
         self._last_boxes = cached_boxes
 
-        if need_debug:
-            # TRT engines often expose names as class0/class1; plot() labels
-            # those literally. Force COCO/fallback names so debug shows
-            # "person" etc.
+        if do_debug:
+            # Do not call result.plot(): it draws unfiltered predict() boxes
+            # and ignores infer_rate cache. Labels come from published names.
             try:
                 result.names = dict(self._class_names)
             except Exception:
                 pass
             self._emit_debug(msg, self._draw_cached(cv_image))
+            self._last_debug_mono = time.monotonic()
 
     def _draw_cached(self, frame):
         """Draw cached boxes on a fresh frame (no inference this tick)."""
         import cv2
 
         annotated = frame
-        for (x1, y1, x2, y2, label) in (self._last_boxes or []):
-            cv2.rectangle(annotated, (x1, y1), (x2, y2), (0, 255, 0), 2)
+        for item in (self._last_boxes or []):
+            if len(item) == 6:
+                x1, y1, x2, y2, class_name, score = item
+                label = debug_box_label(str(class_name), float(score))
+                color = debug_box_bgr(str(class_name))
+            else:
+                # Older 5-tuple cache (label only) — keep drawing if present.
+                x1, y1, x2, y2, label = item
+                color = debug_box_bgr(str(label).split(' ', 1)[0])
+            cv2.rectangle(annotated, (x1, y1), (x2, y2), color, 2)
             cv2.putText(
-                annotated, label, (x1, max(10, y1 - 6)),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.45, (0, 255, 0), 1, cv2.LINE_AA,
+                annotated, str(label), (x1, max(10, y1 - 6)),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.45, color, 1, cv2.LINE_AA,
             )
         return annotated
 

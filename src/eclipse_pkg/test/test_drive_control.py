@@ -249,3 +249,51 @@ def test_steering_without_accel_does_not_turn_in_place():
     assert output.linear == 0.0
     assert output.angular == 0.0
     assert output.state == DRIVE_STATE_STOPPED
+
+
+# --- 휠 포화 시 비례 축소 (2026-08-11) ---------------------------------
+#
+# 차동구동은 두 바퀴 속도의 "비율"로 선회한다. 빠른 쪽만 펌웨어에서 잘리면
+# 그 비율이 바뀌어 명령한 호와 다른 호를 그리게 되고(덜 돌고 덜 나감),
+# Nav2 가 경로 이탈을 보고 더 세게 조향하면서 서로를 쫓을 수 있다.
+# 양쪽을 같은 비율로 줄이면 호는 지키고 속도만 떨어진다.
+
+from eclipse_pkg.drive_control import scale_to_wheel_limit  # noqa: E402
+
+
+def test_no_scaling_when_within_limit():
+    left, right, scale = scale_to_wheel_limit(80.0, 100.0, 130.0)
+    assert (left, right, scale) == (80.0, 100.0, 1.0)
+
+
+def test_scales_both_wheels_when_one_exceeds():
+    left, right, scale = scale_to_wheel_limit(100.0, 200.0, 130.0)
+    assert scale == 0.65
+    assert left == 65.0
+    assert right == 130.0          # 넘친 쪽이 정확히 한계에 맞춰진다
+
+
+def test_turn_ratio_is_preserved_under_saturation():
+    """핵심 성질: 축소 후에도 좌우 비율이 같아야 호가 보존된다."""
+    left_in, right_in = 90.0, 160.0
+    left, right, _ = scale_to_wheel_limit(left_in, right_in, 130.0)
+    assert abs((right / left) - (right_in / left_in)) < 1e-9
+
+
+def test_reverse_and_spin_use_magnitude_not_sign():
+    """제자리 회전(부호 반대)에서도 크기 기준으로 판정한다."""
+    left, right, scale = scale_to_wheel_limit(-200.0, 200.0, 130.0)
+    assert scale == 0.65
+    assert left == -130.0
+    assert right == 130.0
+
+
+def test_unknown_limit_disables_scaling():
+    """한계 읽기 실패(0)를 '한계 0'으로 오해해 전부 정지시키면 안 된다."""
+    for bad_limit in (0.0, -1.0):
+        left, right, scale = scale_to_wheel_limit(500.0, 900.0, bad_limit)
+        assert (left, right, scale) == (500.0, 900.0, 1.0)
+
+
+def test_zero_command_is_untouched():
+    assert scale_to_wheel_limit(0.0, 0.0, 130.0) == (0.0, 0.0, 1.0)

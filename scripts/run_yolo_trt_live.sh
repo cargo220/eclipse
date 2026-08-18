@@ -20,6 +20,9 @@
 #   DEBUG_MAX_WIDTH=320 DEBUG_MAX_HEIGHT=180  (0=no limit)
 #   JPEG_QUALITY=65
 #   YOLO_THRESHOLD=0.3
+#   YOLO_ALLOWED_CLASSES=person
+#   YOLO_CLASS_NAMES=            # merged5: person,shell (required for .engine)
+#   YOLO_CLASS_THRESHOLDS=       # e.g. person:0.65,shell:0.3
 set -euo pipefail
 
 WORKSPACE="${ECLIPSE_WORKSPACE:-/home/tars/eclipse-test-2}"
@@ -42,6 +45,8 @@ COLOR_PROFILE="${REALSENSE_COLOR_PROFILE:-424x240x30}"
 DEPTH_PROFILE="${REALSENSE_DEPTH_PROFILE:-480x270x30}"
 REBUILD_PKG="${REBUILD_ECLIPSE_PKG:-false}"
 ALLOWED_CLASSES="${YOLO_ALLOWED_CLASSES:-person}"
+CLASS_NAMES="${YOLO_CLASS_NAMES:-}"
+CLASS_THRESHOLDS="${YOLO_CLASS_THRESHOLDS:-}"
 ENABLE_3D="${YOLO_ENABLE_3D:-true}"
 THRESHOLD="${YOLO_THRESHOLD:-0.3}"
 H264_UDP_ENABLE="${H264_UDP_ENABLE:-false}"
@@ -120,7 +125,10 @@ sleep 1
 echo "workspace: $WORKSPACE"
 echo "rs_image: $RS_IMAGE  trt_image: $TRT_IMAGE"
 echo "model: $MODEL device: $DEVICE imgsz: $IMGSZ force_cpu_nms: $FORCE_CPU_NMS"
-echo "ROS_DOMAIN_ID: $DOMAIN_ID allowed_classes: $ALLOWED_CLASSES enable_3d: $ENABLE_3D threshold: $THRESHOLD"
+echo "ROS_DOMAIN_ID: $DOMAIN_ID allowed_classes: $ALLOWED_CLASSES class_names: ${CLASS_NAMES:-<coco-fallback>} class_thresholds: ${CLASS_THRESHOLDS:-<global>} enable_3d: $ENABLE_3D threshold: $THRESHOLD"
+if [[ "$MODEL" == *merged5* ]] && [ -z "$CLASS_NAMES" ]; then
+  echo "WARN: merged5 engine without YOLO_CLASS_NAMES=person,shell — class 1 becomes bicycle and is dropped when allowed=person" >&2
+fi
 echo "rebuild_pkg: $REBUILD_PKG"
 echo "h264_udp: enable=$H264_UDP_ENABLE host=$H264_UDP_HOST port=$H264_UDP_PORT bitrate=$H264_BITRATE"
 echo "debug_jpeg: max=${DEBUG_MAX_WIDTH}x${DEBUG_MAX_HEIGHT} q=${JPEG_QUALITY} (compressed only)"
@@ -184,6 +192,8 @@ docker run -d --name "$YOLO_CONTAINER" \
   -e YOLO_FORCE_CPU_NMS="$FORCE_CPU_NMS" \
   -e REBUILD_ECLIPSE_PKG="$REBUILD_PKG" \
   -e YOLO_ALLOWED_CLASSES="$ALLOWED_CLASSES" \
+  -e YOLO_CLASS_NAMES="$CLASS_NAMES" \
+  -e YOLO_CLASS_THRESHOLDS="$CLASS_THRESHOLDS" \
   -e YOLO_ENABLE_3D="$ENABLE_3D" \
   -e YOLO_THRESHOLD="$THRESHOLD" \
   -e H264_UDP_ENABLE="$H264_UDP_ENABLE" \
@@ -247,6 +257,8 @@ docker run -d --name "$YOLO_CONTAINER" \
       force_cpu_nms:="${YOLO_FORCE_CPU_NMS}" \
       enable_3d:="${YOLO_ENABLE_3D}" \
       allowed_classes:="${YOLO_ALLOWED_CLASSES}" \
+      class_names:="${YOLO_CLASS_NAMES}" \
+      class_thresholds:="${YOLO_CLASS_THRESHOLDS}" \
       threshold:="${YOLO_THRESHOLD}" \
       h264_udp_enable:="${H264_UDP_ENABLE}" \
       h264_udp_host:="${H264_UDP_HOST}" \

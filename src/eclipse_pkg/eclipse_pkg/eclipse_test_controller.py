@@ -27,6 +27,7 @@ from eclipse_pkg.eclipse_test_config import (
     BUFFER_SIZE,
     CMD_VEL_TIMEOUT_SEC,
     CONTROL_DT,
+    COV_UPDATE_DT,
     CURRENT_COVARIANCE_CONFIG,
     CURRENT_UNIT_MA,
     DEFAULT_VELOCITY_I_GAIN,
@@ -43,6 +44,12 @@ from eclipse_pkg.eclipse_test_config import (
     GPS_MIN_GOOD_FIX_STATUS,
     GPS_GOOD_WHEEL_ODOM_COV,
     GPS_VELOCITY_TIMEOUT_SEC,
+    HEIGHT_AI_APPLY_DT,
+    HEIGHT_AI_DEADBAND_MM,
+    HEIGHT_AI_MAX_RATE_MM_PER_S,
+    HEIGHT_AI_PROBE_CONTACT_ANGLE,
+    HEIGHT_AI_PROBE_CONTACT_TOLERANCE,
+    HEIGHT_AI_PROBE_STALE_SEC,
     HEIGHT_INITIALIZE_ATTEMPTS,
     HEIGHT_INITIALIZE_RETRY_DELAY_SEC,
     HEIGHT_INITIALIZE_TIMEOUT_SEC,
@@ -107,7 +114,10 @@ from eclipse_pkg.heading_hold import (
 from eclipse_pkg.drive_control import (
     apply_navigation_stop,
     block_autonomy_reverse,
+    scale_to_wheel_limit,
 )
+from eclipse_pkg.height_ai_arbitration import arbitrate_height_ai_command
+from eclipse_pkg.height_ai_policy import HeightObservation, load_policy
 from eclipse_pkg.height_table import clamp_height_down_mm, height_ticks_for_down_mm
 from eclipse_pkg.wheel_odometry import (
     differential_drive_twist,
@@ -164,10 +174,18 @@ LEN_VELOCITY_LIMIT = 4
 
 HEIGHT_STATE_FIXED = "FIXED_45MM"
 HEIGHT_STATE_MANUAL = "MANUAL_HEIGHT"
+HEIGHT_STATE_AI = "AI_HEIGHT"
 
-# TF(odom->base_link) 발행 주기. 11Hz feedback_loop에서 매 루프 sendTransform 하던 것을
-# 2Hz 타이머로 분리해 컨트롤러 CPU/시스템 부하를 줄인다 (8/6 최적화).
-TF_PUBLISH_DT = 0.5
+# NOTE: TF_PUBLISH_DT (0.5 s) was removed on 2026-08-11. odom->base_link is
+# published from feedback_loop again, at CONTROL_DT, because the separate
+# low-rate timer left that transform at 2.2 Hz — the slowest link feeding Nav2
+# — and stamped stale poses with a current timestamp. See publish_odom_tf().
+
+# Height Dynamixel IDs (1/11) missing or bus noise: repeated read4ByteTxRx
+# timeouts flood the serial line and inflate load (py-spy 2026-08-10).
+HEIGHT_BUS_FAIL_LATCH_COUNT = 3
+HEIGHT_BUS_PROBE_SEC = 5.0
+HEIGHT_BUS_WARN_INTERVAL_SEC = 2.0
 
 HARDWARE_ERROR_NAMES = (
     (0x01, "input_voltage"),
@@ -224,6 +242,35 @@ class EclipseTestController(Node):
 
         self.fixed_height_down_mm = float(FIXED_HEIGHT_DOWN_MM)
         self.height_state = HEIGHT_STATE_FIXED
+        # Height AI policy runs in-process (see height_ai_apply_loop). Declared
+        # as parameters so a trained checkpoint can be swapped in without code
+        # changes, and so description_ai.launch.py can disable it while the
+        # dataset random-probe FSM owns the height actuator.
+        self.declare_parameter('enable_height_ai', True)
+        self.declare_parameter('height_ai_model_path', '')
+        self.height_ai_enabled = bool(
+            self.get_parameter('enable_height_ai').value
+        )
+        self.height_ai_policy = load_policy(
+            str(self.get_parameter('height_ai_model_path').value),
+            logger=self.get_logger(),
+        )
+        self.probe_angle = 0.0
+        self.has_probe_angle = False
+        self.probe_angle_recv_time = None
+        self.height_bus_offline = False
+        self.height_bus_fail_streak = 0
+        self.height_bus_last_probe_at = 0.0
+        self.height_bus_last_warn_at = 0.0
+        self.height_bus_probe_active = False
+        self.height_last_present = {
+            DXL_HEIGHT_FRONT_ID: None,
+            DXL_HEIGHT_REAR_ID: None,
+        }
+        self.height_last_goal = {
+            DXL_HEIGHT_FRONT_ID: None,
+            DXL_HEIGHT_REAR_ID: None,
+        }
         self.ekf_speed = 0.0
         self.wheel_odom_speed = 0.0
         self.traction_efficiency = 0.0
@@ -302,12 +349,28 @@ class EclipseTestController(Node):
         self.open_dynamixel_bus()
         self.configure_dynamixels()
         self.wheel_velocity_limit_ticks = self.read_wheel_velocity_limits()
+        # Binding limit for saturation scaling: the slowest wheel governs, since
+        # exceeding any one of them is what distorts the arc.
+        # read_wheel_velocity_limits stores 0 for a wheel whose register read
+        # failed. Dropping those matters because scale_to_wheel_limit treats a
+        # 0 limit as "unknown" and skips scaling entirely — so a plain min()
+        # would let ONE failed read silently disable the protection for all four
+        # wheels. (It would not stop the robot; it would just hand saturation
+        # back to the firmware, which clips only the faster wheel.)
+        usable_limits = [t for t in self.wheel_velocity_limit_ticks if t > 0]
+        self.wheel_limit_ticks = float(min(usable_limits)) if usable_limits else 0.0
+        if not usable_limits:
+            self.get_logger().warn(
+                'no usable Dynamixel Velocity Limit was read; wheel saturation '
+                'scaling is disabled and the firmware will clip the faster '
+                'wheel on its own (turn radius may drift under saturation)'
+            )
         self.create_ros_interfaces()
 
         self.create_timer(CONTROL_DT, self.feedback_loop)
         self.create_timer(HEIGHT_STATUS_DT, self.publish_height_status)
+        self.create_timer(HEIGHT_AI_APPLY_DT, self.height_ai_apply_loop)
         self.create_timer(MOTOR_SAFETY_DT, self.motor_safety_loop)
-        self.create_timer(TF_PUBLISH_DT, self.publish_odom_tf)
         self.publish_height_status()
         self.get_logger().info(
             "eclipse-test controller ready: fixed height down=%.1f mm"
@@ -485,6 +548,12 @@ class EclipseTestController(Node):
             Float32,
             "/drive/height_step_mm",
             self.height_step_callback,
+            10,
+        )
+        self.create_subscription(
+            Float32,
+            "/probe/angle",
+            self.probe_angle_callback,
             10,
         )
 
@@ -699,11 +768,158 @@ class EclipseTestController(Node):
             f"target_down={target_down_mm:.1f} mm"
         )
 
+    def height_ai_observation(self):
+        """Build the policy input from this node's own attributes.
+
+        KEY NAMES MUST MATCH eclipse_ai_controller.height_ai_state_snapshot()
+        exactly. That snapshot is what the training JSONL records, so reusing
+        its vocabulary here is what keeps training and serving on one contract
+        — three of the five P0 defects found in the 2026-08-10 review were
+        exactly this kind of name mismatch. test_height_ai_observation.py
+        asserts the two key sets stay aligned.
+
+        Probe keys match eclipse_ai_controller.height_ai_state_snapshot()
+        so a later predictor can use contact/angle without a rename.
+        """
+        probe_age_sec = (
+            time.monotonic() - self.probe_angle_recv_time
+            if self.probe_angle_recv_time is not None
+            else None
+        )
+        return {
+            # 주행 명령
+            "cmd_v": self.cmd_v,
+            "cmd_w": self.cmd_w,
+            "cmd_v_active": abs(self.cmd_v) >= MIN_CMD_VEL,
+            # 높이 상태
+            "height_state": self.height_state,
+            "height_current_down_mm": self.fixed_height_down_mm,
+            "height_bus_offline": self.height_bus_offline,
+            # 속도·트랙션
+            "ekf_speed": self.ekf_speed,
+            "wheel_odom_speed": self.wheel_odom_speed,
+            "traction_efficiency": self.traction_efficiency,
+            "has_filtered_odom": self.has_filtered_odom,
+            # 탐침 (학습 스냅샷과 같은 키)
+            "probe_required": True,
+            "has_probe_angle": self.has_probe_angle,
+            "probe_angle": self.probe_angle,
+            "probe_angle_age_sec": probe_age_sec,
+            "probe_angle_fresh": self.probe_angle_is_fresh(),
+            "probe_angle_stale_sec": HEIGHT_AI_PROBE_STALE_SEC,
+            "probe_contact_detected": self.is_probe_contact_detected(),
+            # 전류
+            "current_std_l": self.std_l,
+            "current_std_r": self.std_r,
+            "current_std_avg": (self.std_l + self.std_r) / 2.0,
+            "current_std_exceed_count": self.current_std_exceed_count,
+            "current_rough_count": self.current_rough_count,
+            "current_shock_active": self.current_shock_active,
+            "current_std_baseline": self.current_std_baseline,
+            "current_baseline_sample_count": self.current_baseline_sample_count,
+            # 모터 안전
+            "motor_safety_fault": self.motor_safety_fault,
+            "motor_safety_state": self.motor_safety_state,
+            "motor_safety_speed_scale": self.motor_safety_speed_scale,
+            # GPS
+            "gps_fix_status": self.gps_fix_status,
+            "gps_velocity_speed": self.gps_velocity_speed,
+        }
+
+    def probe_angle_callback(self, msg):
+        self.probe_angle = float(msg.data)
+        self.has_probe_angle = True
+        self.probe_angle_recv_time = time.monotonic()
+
+    def probe_angle_is_fresh(self):
+        if self.probe_angle_recv_time is None:
+            return False
+        return (time.monotonic() - self.probe_angle_recv_time) <= HEIGHT_AI_PROBE_STALE_SEC
+
+    def is_probe_contact_detected(self):
+        if not self.has_probe_angle or not self.probe_angle_is_fresh():
+            return False
+        diff = abs(self.probe_angle - HEIGHT_AI_PROBE_CONTACT_ANGLE)
+        diff = min(diff, 360.0 - diff)
+        return diff <= HEIGHT_AI_PROBE_CONTACT_TOLERANCE
+
+    def height_ai_apply_loop(self):
+        # Inference runs IN THIS PROCESS, on the timer that already exists.
+        # 2026-08-11 live measurement: the previous standalone height_ai_node
+        # cost 8.6% of a core while computing nothing, mostly re-deserializing
+        # /odometry/filtered that this controller already deserializes. In-process
+        # costs ~0 because it adds no thread, no DDS participant and no wakeup.
+        #
+        # Safety is unchanged: the policy only ever reaches the servo through
+        # arbitrate_height_ai_command(), where manual height_state always wins
+        # (height_step_callback above sets it on every call), the proposal is
+        # deadbanded, rate-limited and mm-clamped twice.
+        if not self.height_ai_enabled:
+            return
+
+        try:
+            proposal = self.height_ai_policy.propose(
+                HeightObservation(
+                    current_down_mm=self.fixed_height_down_mm,
+                    height_state=self.height_state,
+                    stamp_sec=self.get_clock().now().nanoseconds / 1e9,
+                    state=self.height_ai_observation(),
+                )
+            )
+            proposal_down_mm = proposal.down_mm
+        except Exception as exc:
+            # Never let a policy defect take down the Dynamixel bus owner.
+            # Holding the current height is the same no-op the stub produces.
+            self.get_logger().error(
+                f"height AI policy failed ({exc}); holding current height",
+                throttle_duration_sec=5.0,
+            )
+            return
+
+        result = arbitrate_height_ai_command(
+            current_down_mm=self.fixed_height_down_mm,
+            height_state=self.height_state,
+            manual_state=HEIGHT_STATE_MANUAL,
+            proposal_down_mm=proposal_down_mm,
+            # Always fresh: the proposal was computed from live attributes in
+            # this very tick, so there is no transport that could make it stale.
+            proposal_fresh=True,
+            dt_sec=HEIGHT_AI_APPLY_DT,
+            max_rate_mm_per_s=HEIGHT_AI_MAX_RATE_MM_PER_S,
+            deadband_mm=HEIGHT_AI_DEADBAND_MM,
+        )
+        if not result.apply:
+            return
+
+        self.fixed_height_down_mm = result.target_down_mm
+        self.height_state = HEIGHT_STATE_AI
+        self.write_height_down_mm(result.target_down_mm)
+        self.get_logger().info(
+            f"height AI applied: target_down={result.target_down_mm:.1f} mm "
+            f"reason={result.reason} source={proposal.source}",
+            throttle_duration_sec=2.0,
+        )
+
     # ------------------------------------------------------------------
     # Main wheel loop
     # ------------------------------------------------------------------
     def feedback_loop(self):
-        self.groupSyncReadVel.txRxPacket()
+        # If the first bulk read fails, skip the other two GroupSyncRead
+        # rounds this tick — dead/noisy bus otherwise pays serial timeout thrice.
+        vel_result = self.groupSyncReadVel.txRxPacket()
+        if vel_result != COMM_SUCCESS:
+            self.get_logger().warn(
+                "wheel velocity sync read failed: "
+                f"{self.packet_handler.getTxRxResult(vel_result)}",
+                throttle_duration_sec=2.0,
+            )
+            # Keep odom->base_link TF alive when the motor bus is down: the
+            # EKF's map->odom chain needs this transform to bootstrap, so Nav2
+            # initialization must not be gated on the motors being powered.
+            # Pose and stamp are the last integrated values (unchanged), not a
+            # stale pose re-stamped with now() — see publish_odom_tf().
+            self.publish_odom_tf(self.last_time)
+            return
         self.groupSyncReadPresentPwm.txRxPacket()
         self.groupSyncReadCurrent.txRxPacket()
 
@@ -755,18 +971,20 @@ class EclipseTestController(Node):
             dt_sec,
         )
 
-        # B: covariance compute+log at 2 Hz instead of every tick.
+        # Covariance recompute at COV_UPDATE_DT (wall time). Current samples
+        # still append every CONTROL_DT tick into BUFFER_SIZE (time-windowed).
         now_sec = current_time.nanoseconds / 1e9
         if not hasattr(self, '_last_cov_log_t'):
             self._last_cov_log_t = 0.0
             self._last_dynamic_cov = 0.0
-        if now_sec - self._last_cov_log_t >= 0.5:
+        if now_sec - self._last_cov_log_t >= COV_UPDATE_DT:
             self._last_cov_log_t = now_sec
             self._last_dynamic_cov = (
                 self.calculate_and_log_dynamic_covariance(current_time)
             )
         dynamic_cov = self._last_dynamic_cov
         self.publish_odometry(current_time, v_linear, v_angular, dynamic_cov)
+        self.publish_odom_tf(current_time)
         self.publish_present_current(cu_l, cu_r)
         self.publish_wheel_debug(
             self.last_goal_velocity_ticks,
@@ -807,21 +1025,40 @@ class EclipseTestController(Node):
         corrected_target_l *= self.motor_safety_speed_scale
         corrected_target_r *= self.motor_safety_speed_scale
 
-        dxl_cmd_l = int(
+        raw_cmd_l = (
             (corrected_target_l / WHEEL_COMMAND_RADIUS / MOTOR_TO_WHEEL_SPEED_RATIO)
             * RAD_PER_SEC_TO_DXL_VEL_FACTOR
         )
-        dxl_cmd_r = int(
+        raw_cmd_r = (
             (corrected_target_r / WHEEL_COMMAND_RADIUS / MOTOR_TO_WHEEL_SPEED_RATIO)
             * RAD_PER_SEC_TO_DXL_VEL_FACTOR
         )
+        # Saturation must be handled HERE, before the firmware clips only the
+        # faster wheel and quietly changes the commanded arc. See
+        # scale_to_wheel_limit(). The limit is the smallest of the four wheels'
+        # own Velocity Limit registers, read at startup.
+        scaled_cmd_l, scaled_cmd_r, wheel_scale = scale_to_wheel_limit(
+            raw_cmd_l, raw_cmd_r, self.wheel_limit_ticks
+        )
+        if wheel_scale < 1.0:
+            self.get_logger().warn(
+                'wheel command saturated: scaled both wheels by '
+                f'{wheel_scale:.3f} to keep the commanded turn radius '
+                f'(v={self.cmd_v:.3f} w={self.cmd_w:.3f})',
+                throttle_duration_sec=2.0,
+            )
+        dxl_cmd_l = int(scaled_cmd_l)
+        dxl_cmd_r = int(scaled_cmd_r)
         self.last_goal_velocity_ticks = (
             [dxl_cmd_l for _ in DXL_LEFT_IDS]
             + [-dxl_cmd_r for _ in DXL_RIGHT_IDS]
         )
+        # Report what was actually commanded, not the pre-saturation intent —
+        # otherwise this debug topic (and the traction/covariance work that
+        # reads it) would overstate the speed whenever scaling kicked in.
         self.last_target_speed_mps = (
-            [corrected_target_l for _ in DXL_LEFT_IDS]
-            + [corrected_target_r for _ in DXL_RIGHT_IDS]
+            [corrected_target_l * wheel_scale for _ in DXL_LEFT_IDS]
+            + [corrected_target_r * wheel_scale for _ in DXL_RIGHT_IDS]
         )
 
         self.groupSyncWriteVel.clearParam()
@@ -940,8 +1177,8 @@ class EclipseTestController(Node):
         self.log_motor_safety_warning(warn_state)
 
     def refresh_motor_safety_reads(self):
-        # NOTE: present PWM은 여기서 다시 읽지 않는다. feedback_loop(11Hz)가 같은
-        # groupSyncReadPresentPwm을 이미 갱신하므로 중복 시리얼 트래픽만 낭비였다.
+        # NOTE: present PWM은 여기서 다시 읽지 않는다. feedback_loop(CONTROL_DT)가
+        # 같은 groupSyncReadPresentPwm을 이미 갱신하므로 중복 시리얼만 낭비였다.
         reads = (
             ("hardware error", self.groupSyncReadHardwareError),
             ("bus watchdog", self.groupSyncReadBusWatchdog),
@@ -1069,6 +1306,13 @@ class EclipseTestController(Node):
         return self.find_stall_fault(feedback)
 
     def find_stall_fault(self, feedback):
+        # 스톨 물리 임계 (eclipse_test_config):
+        #   |cmd| >= MOTOR_STALL_MIN_CMD_MPS (0.05)
+        #   wheel_odom_speed <= MOTOR_STALL_MAX_WHEEL_SPEED_MPS (0.02)
+        #   max|PWM| >= MOTOR_PWM_STALL_THRESHOLD (500)
+        # 후보 유지 중 → find_motor_safety_warning 이 WARN_STALL_PWM_* 발행
+        # MOTOR_STALL_DURATION_SEC (1.5s) 이상 → FAULT_stall_... (토크 오프)
+        # Recovery StallDetector 는 위 문자열의 "stall" 만 본다.
         max_pwm = max((abs(item["present_pwm"]) for item in feedback), default=0)
         stall_candidate = (
             abs(self.cmd_v) >= MOTOR_STALL_MIN_CMD_MPS
@@ -1113,6 +1357,7 @@ class EclipseTestController(Node):
                 f"WARN_TEMP_ID_{hottest['id']}_"
                 f"{hottest['temperature_c']}C"
             )
+        # 스톨 후보 구간(DURATION 미달): recovery 가 잡는 "stall" 문자열 (WARN)
         if self.motor_stall_started_at is not None:
             return f"WARN_STALL_PWM_{max_pwm}"
         if voltage_warnings:
@@ -1260,10 +1505,34 @@ class EclipseTestController(Node):
 
         self.odom_pub.publish(odom)
 
-    def publish_odom_tf(self):
-        """2Hz 타이머 콜백: 최신 odom 상태에서 odom->base_link TF만 발행한다."""
+    def publish_odom_tf(self, stamp):
+        """Publish odom->base_link right after the pose was integrated.
+
+        Called from feedback_loop (CONTROL_DT, 8 Hz) rather than from its own
+        low-rate timer. Two reasons, both found by live measurement on
+        2026-08-11:
+
+        1. Rate. On the robot this transform was going out at 2.20 Hz while
+           map->odom ran at 20.98 Hz, so odom->base_link was the slowest link
+           in the chain feeding Nav2 — roughly 9 cm of pose staleness per
+           update at 0.2 m/s, against a controller_server that ticks at 20 Hz.
+           The costmap transform_tolerance had already been relaxed 1.5 -> 2.5
+           to cope with exactly this.
+        2. Honesty of the stamp. The old timer stamped `now()` onto whatever
+           pose was last integrated, so it advertised a pose up to 500 ms old
+           as if it were current. Taking the caller's `stamp` — the same one
+           publish_odometry uses — keeps pose and timestamp consistent.
+
+        Publishing faster than CONTROL_DT would add no information: self.x/y/th
+        only change when feedback_loop integrates them.
+
+        History: this call used to live in feedback_loop, was split out to a
+        0.5 s timer on 2026-08-06 to cut controller load, and is moved back now
+        that the load work showed the cost was node count, not this publish
+        (system sat at 29% CPU with 74% idle after the 2026-08-11 reduction).
+        """
         odom_tf = TransformStamped()
-        odom_tf.header.stamp = self.get_clock().now().to_msg()
+        odom_tf.header.stamp = stamp.to_msg()
         odom_tf.header.frame_id = "odom"
         odom_tf.child_frame_id = "base_link"
         odom_tf.transform.translation.x = self.x
@@ -1515,13 +1784,17 @@ class EclipseTestController(Node):
         rear_pos = self.read_height_position(DXL_HEIGHT_REAR_ID, rear_target)
         return front_pos, rear_pos
 
+
     def read_height_position(self, dxl_id, fallback_pos):
         pos = self.read_height_position_strict(dxl_id, "height position read")
         if pos is None:
-            self.get_logger().warn(
-                f"height position read failed for ID {dxl_id}; using target"
-            )
-            return int(fallback_pos)
+            if not self.height_bus_offline:
+                self.get_logger().warn(
+                    f"height position read failed for ID {dxl_id}; using target"
+                )
+            cached = self.height_last_present.get(dxl_id)
+            return int(cached if cached is not None else fallback_pos)
+        self.height_last_present[dxl_id] = int(pos)
         return pos
 
     def read_height_position_strict(self, dxl_id, context):
@@ -1533,10 +1806,46 @@ class EclipseTestController(Node):
     def read_height_goal_position(self, dxl_id, context):
         pos = self.read_height_register_4byte(dxl_id, ADDR_GOAL_POSITION, context)
         if pos is None:
-            return None
-        return int(pos)
+            cached = self.height_last_goal.get(dxl_id)
+            return int(cached) if cached is not None else None
+        goal = int(pos)
+        self.height_last_goal[dxl_id] = goal
+        return goal
+
+    def _height_bus_note_failure(self, context):
+        self.height_bus_fail_streak += 1
+        if (
+            not self.height_bus_offline
+            and self.height_bus_fail_streak >= HEIGHT_BUS_FAIL_LATCH_COUNT
+        ):
+            self.height_bus_offline = True
+            self.height_bus_last_probe_at = time.monotonic()
+            self.get_logger().error(
+                f"height bus OFFLINE after {self.height_bus_fail_streak} "
+                f"failures ({context}); pausing height serial "
+                f"(probe every {HEIGHT_BUS_PROBE_SEC:.0f}s)"
+            )
+            return
+        if self.height_bus_offline:
+            now = time.monotonic()
+            if (now - self.height_bus_last_warn_at) >= HEIGHT_BUS_WARN_INTERVAL_SEC:
+                self.height_bus_last_warn_at = now
+                self.get_logger().warn(
+                    f"height bus still offline ({context}); next probe in "
+                    f"~{HEIGHT_BUS_PROBE_SEC:.0f}s"
+                )
+
+    def _height_bus_note_success(self):
+        if self.height_bus_offline or self.height_bus_fail_streak:
+            if self.height_bus_offline:
+                self.get_logger().info("height bus ONLINE again")
+            self.height_bus_offline = False
+            self.height_bus_fail_streak = 0
 
     def read_height_register_4byte(self, dxl_id, address, context):
+        # Offline: only transmit during an explicit probe cycle.
+        if self.height_bus_offline and not self.height_bus_probe_active:
+            return None
         try:
             value, dxl_comm_result, dxl_error = self.packet_handler.read4ByteTxRx(
                 self.port_handler,
@@ -1547,6 +1856,7 @@ class EclipseTestController(Node):
             self.get_logger().warn(
                 f"{context} exception for ID {dxl_id} addr {address}: {exc}"
             )
+            self._height_bus_note_failure(context)
             return None
 
         if not self.check_dxl_result(
@@ -1556,22 +1866,52 @@ class EclipseTestController(Node):
             dxl_error,
             context,
         ):
+            self._height_bus_note_failure(context)
             return None
+        self._height_bus_note_success()
         return value
 
     def publish_height_status(self):
         target_front_pos, target_rear_pos = height_ticks_for_down_mm(
             self.fixed_height_down_mm
         )
-        front_pos, rear_pos = self.read_height_positions()
-        front_goal_pos = self.read_height_goal_position(
-            DXL_HEIGHT_FRONT_ID,
-            "height front goal publish",
-        )
-        rear_goal_pos = self.read_height_goal_position(
-            DXL_HEIGHT_REAR_ID,
-            "height rear goal publish",
-        )
+        # Latched offline: cache publish; probe all 4 registers every PROBE_SEC.
+        if self.height_bus_offline:
+            now = time.monotonic()
+            if (now - self.height_bus_last_probe_at) < HEIGHT_BUS_PROBE_SEC:
+                front_pos = self.height_last_present.get(
+                    DXL_HEIGHT_FRONT_ID, target_front_pos
+                )
+                rear_pos = self.height_last_present.get(
+                    DXL_HEIGHT_REAR_ID, target_rear_pos
+                )
+                front_goal_pos = self.height_last_goal.get(DXL_HEIGHT_FRONT_ID)
+                rear_goal_pos = self.height_last_goal.get(DXL_HEIGHT_REAR_ID)
+            else:
+                self.height_bus_last_probe_at = now
+                self.height_bus_probe_active = True
+                try:
+                    front_pos, rear_pos = self.read_height_positions()
+                    front_goal_pos = self.read_height_goal_position(
+                        DXL_HEIGHT_FRONT_ID,
+                        "height front goal publish",
+                    )
+                    rear_goal_pos = self.read_height_goal_position(
+                        DXL_HEIGHT_REAR_ID,
+                        "height rear goal publish",
+                    )
+                finally:
+                    self.height_bus_probe_active = False
+        else:
+            front_pos, rear_pos = self.read_height_positions()
+            front_goal_pos = self.read_height_goal_position(
+                DXL_HEIGHT_FRONT_ID,
+                "height front goal publish",
+            )
+            rear_goal_pos = self.read_height_goal_position(
+                DXL_HEIGHT_REAR_ID,
+                "height rear goal publish",
+            )
 
         state_msg = String()
         state_msg.data = self.height_state

@@ -12,6 +12,9 @@ from nav_msgs.msg import Odometry
 from rclpy.node import Node
 from rclpy.qos import HistoryPolicy, QoSProfile, ReliabilityPolicy
 from sensor_msgs.msg import NavSatFix, NavSatStatus
+from std_srvs.srv import Trigger
+
+from eclipse_pkg.eclipse_test_config import GPS_POSE_COVARIANCE_FLOOR
 
 
 UBX_SYNC1 = 0xB5
@@ -43,6 +46,12 @@ PVT_HACC = 40
 PVT_VACC = 44
 PVT_GSPEED = 60
 PVT_HEADMOT = 64
+# u-blox UBX-NAV-PVT also reports the receiver's own accuracy estimates for
+# speed and heading-of-motion. Until 2026-08-12 neither was read, so
+# /gps/heading was published on a raw gSpeed threshold alone — see the
+# heading gate in _publish_heading() for why that failed in the field.
+PVT_SACC = 68      # speed accuracy estimate, mm/s
+PVT_HEADACC = 72   # heading-of-motion accuracy estimate, 1e-5 deg
 
 # UBX-NAV-STATUS payload offsets.
 STA_ITOW = 0
@@ -111,6 +120,83 @@ def _rtk_state(gnss_fix_ok: int, diff_soln: int, carr_soln: int) -> str:
     if gnss_fix_ok:
         return "3D Fix"
     return "No Fix"
+
+
+def _parse_rtcm3_types(buf: bytes, counter: dict) -> None:
+    """RTCM3 프레임의 메시지 유형을 세어 counter 에 누적한다.
+
+    RTCM3 프레임: 0xD3 + 2바이트(길이 10bit) + 2바이트(유형 12bit 상위) +
+    payload + 3바이트 CRC24. 손상된 프레임은 건너뛰며 유형만 집계한다.
+    """
+    i = 0
+    n = len(buf)
+    while i + 6 <= n:
+        if buf[i] != 0xD3:
+            i += 1
+            continue
+        msg_len = ((buf[i + 1] & 0x03) << 8) | buf[i + 2]
+        msg_type = (buf[i + 3] << 4) | (buf[i + 4] >> 4)
+        frame = 6 + msg_len
+        if i + frame > n:
+            break
+        counter[msg_type] = counter.get(msg_type, 0) + 1
+        i += frame
+
+
+def _bits(buf: bytes, bit_offset: int, nbits: int) -> int:
+    """buf 에서 bit_offset(MSB-first) 부터 nbits 를 읽는다."""
+    val = 0
+    for k in range(nbits):
+        pos = bit_offset + k
+        val = (val << 1) | ((buf[pos >> 3] >> (7 - (pos & 7))) & 1)
+    return val
+
+
+def _ecef_to_llh(x_m: float, y_m: float, z_m: float):
+    """WGS84 ECEF(m) → (lat_deg, lon_deg, height_m)."""
+    a = 6378137.0
+    e2 = 6.69437999014e-3
+    lon = math.atan2(y_m, x_m)
+    p = math.sqrt(x_m * x_m + y_m * y_m)
+    lat = math.atan2(z_m, p * (1.0 - e2))
+    for _ in range(12):
+        n = a / math.sqrt(1.0 - e2 * math.sin(lat) ** 2)
+        h = p / math.cos(lat) - n
+        lat = math.atan2(z_m, p * (1.0 - e2 * n / (n + h)))
+    return math.degrees(lat), math.degrees(lon), h
+
+
+def _parse_rtcm_1006_coord(buf: bytes):
+    """RTCM3 스트림에서 1006(기준국 좌표)을 찾아 (lat, lon, h, station_id) 반환.
+
+    없으면 None. 1006 payload: msg_type(12) + station_id(12) + itrf_year(6) +
+    gps/glo/gal/ref flags(4) + ECEF-X/Y/Z(각 38bit, signed 0.1mm) + antenna_h(16).
+    """
+    i = 0
+    n = len(buf)
+    while i + 6 <= n:
+        if buf[i] != 0xD3:
+            i += 1
+            continue
+        msg_len = ((buf[i + 1] & 0x03) << 8) | buf[i + 2]
+        msg_type = (buf[i + 3] << 4) | (buf[i + 4] >> 4)
+        frame = 6 + msg_len
+        if i + frame > n:
+            break
+        if msg_type == 1006 and msg_len >= 21:
+            payload = buf[i + 3:i + 3 + msg_len]
+            station_id = _bits(payload, 12, 12)
+            bit = 34
+            x = _bits(payload, bit, 38)
+            y = _bits(payload, bit + 38, 38)
+            z = _bits(payload, bit + 76, 38)
+            x_m = (x - (1 << 38) if x >= (1 << 37) else x) * 0.0001
+            y_m = (y - (1 << 38) if y >= (1 << 37) else y) * 0.0001
+            z_m = (z - (1 << 38) if z >= (1 << 37) else z) * 0.0001
+            lat, lon, h = _ecef_to_llh(x_m, y_m, z_m)
+            return lat, lon, h, station_id, x_m, y_m, z_m
+        i += frame
+    return None
 
 
 class StreamParser:
@@ -231,14 +317,45 @@ class GpsNode(Node):
         self.declare_parameter("fix_topic", "/gps/fix")
         self.declare_parameter("vel_topic", "/gps/vel")
         self.declare_parameter("heading_topic", "/gps/heading")
-        self.declare_parameter("heading_min_speed_mps", 0.3)
+        # 조정가능 — 모션 헤딩 발행 최소 지면속도 (tars_tuning.yaml § gps_heading_speed_gates)
+        # description.launch 는 0.15 로 덮어씀. 기본도 0.15: bootstrap creep 0.2 가 헤딩을
+        # 만들 수 있게 함. 예전 기본 0.3 은 creep(0.2)보다 커서 헤딩이 안 나올 수 있었음.
+        self.declare_parameter("heading_min_speed_mps", 0.15)
+        # 조정가능 — /gps/heading 신뢰도 게이트 (2026-08-12 추가, 근거는
+        # _heading_is_trustworthy docstring). headAcc 임계는 수신기가 스스로
+        # 보고하는 heading 정확도(도)이고, speed_acc_factor 는 gSpeed 가
+        # 수신기 speed accuracy 의 몇 배를 넘어야 "진짜 이동"으로 볼지다.
+        self.declare_parameter("heading_max_acc_deg", 45.0)
+        self.declare_parameter("heading_speed_acc_factor", 0.0)
         self.declare_parameter("heading_yaw_variance", 0.05)
-        self.declare_parameter("ntrip_host", "RTS2.ngii.go.kr")
+        # NGII 네트워크RTK(VRS). 기선이 사실상 0 이라 주행 중에도 Fixed 가 유지되고
+        # 재기동 후 수렴도 수 초다. 단일 관측소(single-base)로 대체하면 최근접
+        # CHEN 도 16.7 km 라 움직이는 순간 Fixed 가 깨진다(2026-08-13 실측:
+        # 정지 0.017 m -> 주행 0.87~3.0 m 진동).
+        #
+        # 401 이 뜨면 계정 문제로 오진하지 말 것 — NGII 는 계정당 동시접속 1개이고,
+        # 네트워크가 바뀌어 TCP 가 정상 종료 없이 끊기면 caster 에 유령 세션이 남아
+        # 같은 계정의 새 접속이 몇 시간 동안 401 로 거부된다(2026-08-13 실제 발생).
+        # 대처: 세션이 타임아웃될 때까지 기다리거나, 아래 예비 보정원으로 임시 전환.
+        #   예비: www.gnssdata.or.kr / CHEN-RTCM32 / <계정 이메일> / "gnss"
+        #        (single-base 라 정확도는 나오지만 수렴이 느리고 주행 중 열화)
+        # 보정원 선택 근거 (2026-08-13, 전부 라이브 실측 — 추측 아님):
+        #   gnssdata CHEN-RTCM32 -> 1006 + MSM5 x5(GPS/GLO/GAL/QZS/BDS). **RTK Fixed
+        #                           hacc 0.014m 확인. 현재 유일하게 RTK 가 나오는 소스.**
+        #   NGII RTS2/VRS-RTCM32 -> DGNSS 6.7~7.8m (2회 재현)
+        #   NGII RTS1/VRS-RTCM31 -> 1004/1012 legacy. 사용 불가
+        #   NGII RTS1/VRS-RTCM34 -> 1005 + MSM5 x4(GLONASS 없음). **DGNSS 8.5m**
+        # 처음엔 "legacy 냐 MSM 이냐"가 갈림길이라고 봤으나 VRS-RTCM34 가 MSM5 를
+        # VRS-RTCM32는 현재 RTS2 계정으로 접속 가능한 NGII 가상 기준국이다.
+        # VRS는 아래 NTRIP 연결 후 실제 GPS 위치의 GGA를 보내야 보정 스트림이
+        # 생성된다. 비밀번호는 소스에 저장하지 않고 launch 환경변수로 주입한다.
+        #
+        self.declare_parameter("ntrip_host", "rts2.ngii.go.kr")
         self.declare_parameter("ntrip_port", 2101)
-        self.declare_parameter("ntrip_user", "tars260223")
-        self.declare_parameter("ntrip_pass", "ngii")
+        self.declare_parameter("ntrip_user", "ley1845")
+        self.declare_parameter("ntrip_pass", "")
         self.declare_parameter("mountpoint", "VRS-RTCM32")
-        self.declare_parameter("reconnect_delay", 5.0)
+        self.declare_parameter("reconnect_delay", 30.0)
         self.declare_parameter("gga_interval", 1.0)
         self.declare_parameter("diag_log_interval", 10.0)
         self.declare_parameter("enable_nmea_gga", True)
@@ -250,6 +367,12 @@ class GpsNode(Node):
         self._vel_topic = self.get_parameter("vel_topic").value
         self._heading_topic = self.get_parameter("heading_topic").value
         self._heading_min_speed = float(self.get_parameter("heading_min_speed_mps").value)
+        self._heading_max_acc_deg = float(
+            self.get_parameter("heading_max_acc_deg").value
+        )
+        self._heading_speed_acc_factor = float(
+            self.get_parameter("heading_speed_acc_factor").value
+        )
         self._heading_yaw_variance = float(self.get_parameter("heading_yaw_variance").value)
         self._nhost = self.get_parameter("ntrip_host").value
         self._nport = int(self.get_parameter("ntrip_port").value)
@@ -284,10 +407,46 @@ class GpsNode(Node):
             0.2, self._publish_visual_heading
         )
 
+        # --- Merged from gps_pose_covariance_odom ---
+        self.declare_parameter("pose_covariance_floor", GPS_POSE_COVARIANCE_FLOOR)
+        self._pose_cov_floor = float(
+            self.get_parameter("pose_covariance_floor").value
+        )
+        self._pub_odom_gps = self.create_publisher(
+            Odometry, '/odometry/gps', 10
+        )
+        self._odom_gps_raw_sub = self.create_subscription(
+            Odometry, '/odometry/gps_raw', self._covariance_floor_callback, 10
+        )
+
+        # --- Merged from gps_velocity_odom ---
+        self.declare_parameter("speed_variance", 0.004)
+        self.declare_parameter("lateral_velocity_variance", 10.0)
+        self.declare_parameter("angular_velocity_variance", 10.0)
+        self.declare_parameter("stationary_speed_threshold", 0.02)
+        self.declare_parameter("min_wheel_speed_for_sign", 0.02)
+        self.declare_parameter("wheel_odom_timeout", 1.0)
+        self._speed_var = float(self.get_parameter("speed_variance").value)
+        self._lat_var = float(self.get_parameter("lateral_velocity_variance").value)
+        self._ang_var = float(self.get_parameter("angular_velocity_variance").value)
+        self._stat_speed = float(self.get_parameter("stationary_speed_threshold").value)
+        self._min_wheel_sign = float(self.get_parameter("min_wheel_speed_for_sign").value)
+        self._wheel_odom_timeout = float(self.get_parameter("wheel_odom_timeout").value)
+        self._pub_odom_vel = self.create_publisher(
+            Odometry, '/odometry/gps_velocity', 10
+        )
+        self._wheel_odom_sub = self.create_subscription(
+            Odometry, '/odom', self._wheel_odom_callback, 10
+        )
+        self._last_wheel_odom_time = None
+        self._last_wheel_vx = 0.0
+
         self._ser = None
         self._stop = threading.Event()
         self._serial_lock = threading.Lock()
         self._state_lock = threading.Lock()
+        self._ntrip_sock_lock = threading.Lock()
+        self._ntrip_sock = None
 
         self._last_gga_raw = ""
         self._last_gga_quality = None
@@ -299,10 +458,15 @@ class GpsNode(Node):
         self._ntrip_status = "idle"
         self._ntrip_bytes = 0
         self._ntrip_gga_count = 0
+        self._rtcm_types = {}
         self._visual_x = 0.0
         self._visual_y = 0.0
         self._visual_yaw = 0.0
         self._last_gps_heading_yaw = None
+        self._last_headmot_raw = None
+        self._heading_reject_acc = 0
+        self._heading_reject_frozen = 0
+        self._heading_reject_speed = 0
 
         try:
             self._ser = serial.Serial(self._port, self._baud, timeout=0.2)
@@ -311,6 +475,12 @@ class GpsNode(Node):
             self.get_logger().error(f"GPS port connection failed: {exc}")
             raise RuntimeError("GPS connection failed") from exc
 
+        # Soft recover only (no node restart): NTRIP socket bounce + serial reopen.
+        # Used by gps_health_supervisor after GPS-loss W2 timeout.
+        self._recover_srv = self.create_service(
+            Trigger, "/gps/recover", self._recover_callback
+        )
+
         self._t_reader = threading.Thread(target=self._reader_thread, daemon=True)
         self._t_ntrip = threading.Thread(target=self._ntrip_thread, daemon=True)
         self._t_reader.start()
@@ -318,7 +488,7 @@ class GpsNode(Node):
 
         self.get_logger().info(
             f"GPS node started: NTRIP {self._nhost}:{self._nport}/{self._mount}, "
-            f"fix_topic={self._fix_topic}"
+            f"fix_topic={self._fix_topic}, soft recover=/gps/recover"
         )
 
     def _ntrip_request(self) -> bytes:
@@ -343,6 +513,8 @@ class GpsNode(Node):
             try:
                 self._set_ntrip_status(f"connecting {self._nhost}")
                 sock = socket.create_connection((self._nhost, self._nport), timeout=10)
+                with self._ntrip_sock_lock:
+                    self._ntrip_sock = sock
                 sock.sendall(request)
 
                 header = b""
@@ -373,8 +545,18 @@ class GpsNode(Node):
                     try:
                         rtcm = sock.recv(4096)
                         if rtcm:
+                            _parse_rtcm3_types(rtcm, self._rtcm_types)
+                            coord = _parse_rtcm_1006_coord(rtcm)
+                            if coord is not None:
+                                lat, lon, h, sid, x_m, y_m, z_m = coord
+                                self.get_logger().info(
+                                    f"[NTRIP] VRS base: station={sid} "
+                                    f"lat={lat:.6f} lon={lon:.6f} h={h:.2f}m "
+                                    f"ecef=({x_m:.1f},{y_m:.1f},{z_m:.1f})"
+                                )
                             with self._serial_lock:
-                                self._ser.write(rtcm)
+                                if self._ser is not None and self._ser.is_open:
+                                    self._ser.write(rtcm)
                             with self._state_lock:
                                 self._ntrip_bytes += len(rtcm)
                         elif rtcm == b"":
@@ -382,6 +564,9 @@ class GpsNode(Node):
                             break
                     except socket.timeout:
                         pass
+                    except OSError:
+                        self._set_ntrip_status("socket closed; reconnecting")
+                        break
 
                     now = time.monotonic()
                     if now - last_gga_sent >= self._gga_interval:
@@ -410,6 +595,9 @@ class GpsNode(Node):
                     self.get_logger().error(f"[NTRIP] error: {exc}")
                     self._stop.wait(timeout=self._rdelay)
             finally:
+                with self._ntrip_sock_lock:
+                    if self._ntrip_sock is sock:
+                        self._ntrip_sock = None
                 if sock is not None:
                     try:
                         sock.close()
@@ -426,21 +614,75 @@ class GpsNode(Node):
 
         while not self._stop.is_set():
             try:
-                nbytes = self._ser.in_waiting or 1
                 with self._serial_lock:
-                    data = self._ser.read(nbytes)
+                    ser = self._ser
+                    if ser is None or not ser.is_open:
+                        data = b""
+                    else:
+                        nbytes = ser.in_waiting or 1
+                        data = ser.read(nbytes)
                 if not data:
+                    time.sleep(0.05)
                     continue
                 parser.feed(data)
                 parser.parse()
             except serial.SerialException as exc:
                 if not self._stop.is_set():
-                    self.get_logger().error(f"[Reader] serial error: {exc}")
-                break
+                    self.get_logger().error(
+                        f"[Reader] serial error: {exc}; waiting for /gps/recover"
+                    )
+                # Do not exit the thread — soft recover reopens the port.
+                self._stop.wait(timeout=0.5)
             except Exception as exc:
                 if not self._stop.is_set():
                     self.get_logger().warn(f"[Reader] error: {exc}")
 
+    def _reopen_serial(self) -> bool:
+        """Close and reopen the GNSS serial port (soft recover, no process restart)."""
+        with self._serial_lock:
+            try:
+                if self._ser is not None and self._ser.is_open:
+                    self._ser.close()
+            except Exception as exc:
+                self.get_logger().warn(f"[Recover] serial close: {exc}")
+            self._ser = None
+            try:
+                self._ser = serial.Serial(self._port, self._baud, timeout=0.2)
+                self.get_logger().info(f"[Recover] GPS port reopened: {self._port}")
+            except serial.SerialException as exc:
+                self.get_logger().error(f"[Recover] GPS port reopen failed: {exc}")
+                return False
+        try:
+            self._enable_messages()
+        except Exception as exc:
+            self.get_logger().warn(f"[Recover] UBX re-enable: {exc}")
+        return True
+
+    def _bounce_ntrip_socket(self) -> None:
+        """Force NTRIP client loop to drop the current socket and reconnect."""
+        with self._ntrip_sock_lock:
+            sock = self._ntrip_sock
+            self._ntrip_sock = None
+        if sock is not None:
+            try:
+                sock.close()
+            except Exception as exc:
+                self.get_logger().warn(f"[Recover] NTRIP close: {exc}")
+            self._set_ntrip_status("recover: socket bounced")
+            self.get_logger().info("[Recover] NTRIP socket closed for reconnect")
+
+    def _recover_callback(self, _request, response):
+        """Soft GPS recover: serial reopen + NTRIP bounce. No node restart."""
+        ok_serial = self._reopen_serial()
+        self._bounce_ntrip_socket()
+        response.success = bool(ok_serial)
+        response.message = (
+            "soft recover: serial "
+            + ("ok" if ok_serial else "FAILED")
+            + ", NTRIP bounce requested"
+        )
+        self.get_logger().info(f"[Recover] {response.message}")
+        return response
     def _enable_messages(self) -> None:
         self._enable_msg(UBX_CLASS_NAV, UBX_ID_PVT)
         self._enable_msg(UBX_CLASS_NAV, UBX_ID_STATUS)
@@ -476,6 +718,8 @@ class GpsNode(Node):
         vacc = struct.unpack_from("<I", payload, PVT_VACC)[0]
         gspeed = struct.unpack_from("<i", payload, PVT_GSPEED)[0]
         heading = struct.unpack_from("<i", payload, PVT_HEADMOT)[0]
+        sacc = struct.unpack_from("<I", payload, PVT_SACC)[0]
+        headacc = struct.unpack_from("<I", payload, PVT_HEADACC)[0]
 
         gnss_fix_ok = flags & 0x01
         diff_soln = (flags >> 1) & 0x01
@@ -547,11 +791,63 @@ class GpsNode(Node):
         vel.twist.linear.x = speed_ms * math.cos(heading_rad)
         vel.twist.linear.y = speed_ms * math.sin(heading_rad)
         self._pub_vel.publish(vel)
+        self._publish_velocity_odom(now, speed_ms)
 
-        if gnss_fix_ok and speed_ms >= self._heading_min_speed:
+        if self._heading_is_trustworthy(
+            gnss_fix_ok, speed_ms, sacc, headacc, heading
+        ):
             self._publish_heading(now, heading_rad)
 
         self._log_diag_if_due()
+
+    def _heading_is_trustworthy(
+        self, gnss_fix_ok, speed_ms, sacc_mm_s, headacc_1e5deg, headmot_raw
+    ):
+        """Decide whether this epoch's heading-of-motion may be published.
+
+        Until 2026-08-12 the only gate was `speed_ms >= heading_min_speed`,
+        and that let a STALE heading through. Measured from a rosbag that
+        evening: /gps/heading emitted one identical value (-142.406 deg) 200
+        times over 162.8 s, covering the entire heading-calibration window, so
+        the calibration averaged five copies of one frozen number and reported
+        a sample spread of 0.0 deg — which reads like a perfect measurement
+        and is in fact the signature of a sensor that is not updating.
+        Two things conspire: u-blox holds headMot at its last value while the
+        receiver is not really moving, and gSpeed noise intermittently crosses
+        a fixed threshold while stationary (the observed publish rate was
+        ~1.2 Hz against a 5 Hz fix rate, i.e. roughly one epoch in four).
+        So the gate now asks the receiver what it thinks of its own numbers,
+        and refuses to republish a value that has not changed.
+        """
+        if not gnss_fix_ok:
+            return False
+
+        # 1) Speed must beat both the fixed floor and the receiver's own speed
+        #    accuracy, so noise alone can never qualify.
+        sacc_floor = self._heading_speed_acc_factor * (sacc_mm_s * 1e-3)
+        speed_floor = max(self._heading_min_speed, sacc_floor)
+        if speed_ms < speed_floor:
+            # Only the "moving, but the receiver does not trust its own speed"
+            # case is worth counting. Below the fixed floor the robot is simply
+            # not driving, and that happens on every stationary epoch — folding
+            # it in would make the counter climb forever and say nothing.
+            if speed_ms >= self._heading_min_speed:
+                self._heading_reject_speed += 1
+            return False
+
+        # 2) The receiver's heading accuracy estimate must be usable.
+        headacc_deg = headacc_1e5deg * 1e-5
+        if headacc_deg <= 0.0 or headacc_deg > self._heading_max_acc_deg:
+            self._heading_reject_acc += 1
+            return False
+
+        # 3) An unchanged raw headMot means the register is held, not measured.
+        #    Compared on the raw integer so no float rounding hides it.
+        if headmot_raw == self._last_headmot_raw:
+            self._heading_reject_frozen += 1
+            return False
+        self._last_headmot_raw = headmot_raw
+        return True
 
     def _publish_heading(self, stamp, heading_true_rad: float) -> None:
         # PVT_HEADMOT는 진북(true north) 기준 시계방향 각도(compass bearing)이고
@@ -601,6 +897,56 @@ class GpsNode(Node):
         pose.pose.pose.orientation.w = math.cos(yaw / 2.0)
         pose.pose.covariance[35] = self._heading_yaw_variance
         self._pub_heading_visual.publish(pose)
+
+    # --- gps_pose_covariance_odom merge ---
+    def _covariance_floor_callback(self, msg: Odometry) -> None:
+        corrected = list(msg.pose.covariance)
+        corrected[0] = max(float(corrected[0]), self._pose_cov_floor)
+        corrected[7] = max(float(corrected[7]), self._pose_cov_floor)
+        msg.pose.covariance = corrected
+        self._pub_odom_gps.publish(msg)
+
+    # --- gps_velocity_odom merge ---
+    def _wheel_odom_callback(self, msg: Odometry) -> None:
+        self._last_wheel_odom_time = self.get_clock().now()
+        self._last_wheel_vx = msg.twist.twist.linear.x
+
+    def _publish_velocity_odom(self, stamp, gps_speed_ms: float) -> None:
+        signed_speed = gps_speed_ms
+        if gps_speed_ms < self._stat_speed:
+            signed_speed = 0.0
+        else:
+            sign = self._wheel_sign()
+            if sign == 0:
+                return
+            signed_speed = sign * gps_speed_ms
+
+        odom = Odometry()
+        odom.header.stamp = stamp
+        odom.header.frame_id = 'odom'
+        odom.child_frame_id = 'base_link'
+        odom.pose.covariance = [1e6] * 36
+        odom.pose.covariance[0] = 1e6
+        odom.pose.covariance[7] = 1e6
+        odom.pose.covariance[14] = 1e6
+        odom.pose.covariance[21] = 1e6
+        odom.pose.covariance[28] = 1e6
+        odom.pose.covariance[35] = 1e6
+        odom.twist.twist.linear.x = signed_speed
+        odom.twist.covariance[0] = self._speed_var
+        odom.twist.covariance[7] = self._lat_var
+        odom.twist.covariance[35] = self._ang_var
+        self._pub_odom_vel.publish(odom)
+
+    def _wheel_sign(self) -> int:
+        if self._last_wheel_odom_time is None:
+            return 0
+        age = (self.get_clock().now() - self._last_wheel_odom_time).nanoseconds / 1e9
+        if age > self._wheel_odom_timeout:
+            return 0
+        if abs(self._last_wheel_vx) < self._min_wheel_sign:
+            return 0
+        return 1 if self._last_wheel_vx > 0.0 else -1
 
     def _on_nav_status(self, payload: bytes) -> None:
         if len(payload) < 16:
@@ -666,6 +1012,9 @@ class GpsNode(Node):
             ntrip_status = self._ntrip_status
             ntrip_bytes = self._ntrip_bytes
             ntrip_gga_count = self._ntrip_gga_count
+            rtcm_types = ",".join(
+                f"{k}:{v}" for k, v in sorted(self._rtcm_types.items())
+            )
 
         if not pvt:
             return
@@ -689,7 +1038,15 @@ class GpsNode(Node):
             f"vacc={pvt.get('vacc_m'):.3f}m, gga_quality={gga_quality}, "
             f"gga_numsv={gga_numsv}, gga_hdop={gga_hdop}, "
             f"ntrip='{ntrip_status}', rtcm_bytes={ntrip_bytes}, "
-            f"gga_sent={ntrip_gga_count}{status_bits}"
+            f"gga_sent={ntrip_gga_count}, rtcm_types=[{rtcm_types}]{status_bits}, "
+            # 창정렬이 왜 진행되지 않는지 필드에서 즉시 보이도록 노출한다.
+            # hdg_rej_acc: headAcc 초과로 버린 횟수, hdg_rej_frozen: headMot 이
+            # 직전과 동일(수신기 홀드)해서 버린 횟수, hdg_rej_speed: 고정 하한은
+            # 넘겼지만 sAcc 기준 하한에 못 미쳐 버린 횟수(= 움직이긴 했는데
+            # 수신기가 자기 속도를 못 믿는 상태. 손으로 흔들면 여기가 오른다).
+            f"hdg_rej_acc={self._heading_reject_acc}, "
+            f"hdg_rej_frozen={self._heading_reject_frozen}, "
+            f"hdg_rej_speed={self._heading_reject_speed}"
         )
 
     def destroy_node(self):

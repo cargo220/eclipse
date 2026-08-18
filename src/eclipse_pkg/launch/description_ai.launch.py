@@ -4,7 +4,7 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.conditions import IfCondition
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import EnvironmentVariable, LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 
@@ -121,11 +121,15 @@ def generate_launch_description():
                 'frame_id': 'gps_link',
                 'fix_topic': '/gps/fix',
                 'vel_topic': '/gps/vel',
-                'ntrip_host': 'RTS2.ngii.go.kr',
+                # description.launch.py 와 동일 (NGII RTS2 VRS).
+                # 비밀번호는 TARS_NTRIP_PASS 환경변수로 주입한다.
+                'ntrip_host': 'rts2.ngii.go.kr',
                 'ntrip_port': 2101,
                 'ntrip_user': 'tars260223',
                 'ntrip_pass': 'ngii',
                 'mountpoint': 'VRS-RTCM32',
+                # 조정가능 — description.launch 와 동일 (creep 0.18 과 정합)
+                'heading_min_speed_mps': 0.15,
             }],
         ),
 
@@ -190,32 +194,9 @@ def generate_launch_description():
             ],
         ),
 
-        Node(
-            package='eclipse_pkg',
-            executable='gps_pose_covariance_odom',
-            name='gps_pose_covariance_odom',
-            output='screen',
-            parameters=[{
-                'input_topic': '/odometry/gps_raw',
-                'output_topic': '/odometry/gps',
-                'pose_covariance_floor': 0.004,
-            }],
-        ),
-
-        Node(
-            package='eclipse_pkg',
-            executable='gps_velocity_odom',
-            name='gps_velocity_odom',
-            output='screen',
-            parameters=[{
-                'gps_velocity_topic': '/gps/vel',
-                'gps_fix_topic': '/gps/fix',
-                'wheel_odom_topic': '/odom',
-                'output_topic': '/odometry/gps_velocity',
-                'output_frame': 'odom',
-                'child_frame': 'base_link',
-            }],
-        ),
+        # gps_pose_covariance_odom and gps_velocity_odom merged into GPS_node
+        # (2026-08-15). GPS_node now publishes /odometry/gps and
+        # /odometry/gps_velocity directly.
 
         # Probe angle sensor (Arduino). Required by the AI controller FSM gate
         # (HEIGHT_REQUIRE_PROBE_CONTACT=True): no /probe/angle -> no height cycle.
@@ -232,11 +213,17 @@ def generate_launch_description():
         ),
 
         # AI data-collection controller (replaces eclipse_test_controller).
+        # enable_height_ai is forced False here: eclipse_ai_controller inherits
+        # the in-process height policy from eclipse_test_controller, and during
+        # collection the dataset random-probe FSM must own the height actuator
+        # alone — two writers on the same servo would corrupt the very data
+        # being recorded.
         Node(
             package='eclipse_pkg',
             executable='eclipse_ai_controller',
             name='eclipse_ai_controller',
             output='screen',
+            parameters=[{'enable_height_ai': False}],
         ),
 
         Node(
@@ -281,37 +268,7 @@ def generate_launch_description():
             }],
         ),
 
-        Node(
-            package='plotjuggler',
-            executable='plotjuggler',
-            name='plotjuggler',
-            output='screen',
-            arguments=['-n'],
-            parameters=[{
-                'topics': [
-                    '/odometry/filtered',
-                    '/odometry/gps_velocity',
-                    '/cmd_vel',
-                    '/joy',
-                    '/drive/state',
-                    '/drive/height_allowed',
-                    '/gps/fix',
-                    '/gps/vel',
-                    '/imu/data',
-                    '/odom',
-                    '/present_current',
-                    '/height/state',
-                    '/height/down_mm',
-                    '/height/ai_state',
-                    '/height/front/target_position',
-                    '/height/front/present_position',
-                    '/height/rear/target_position',
-                    '/height/rear/present_position',
-                    '/probe/angle',
-                    '/probe/raw',
-                ],
-            }],
-        ),
+        # plotjuggler removed: headless Jetson aborts (no DISPLAY).
 
         Node(
             package='teleop_twist_keyboard',

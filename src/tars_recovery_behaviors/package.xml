@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>tars_recovery_behaviors</name>
+  <version>0.2.0</version>
+  <description>
+    TARS custom Nav2 recovery behaviors. v1 ships MudAssess, a
+    measurement-only drop-in replacement for the stock Wait behavior that
+    records mudflat signals (probe angle availability, wheel motor currents,
+    stall state) during recovery waits; record only: it never commands
+    velocity and never changes the recovery outcome. v2 adds StallDetector,
+    a BehaviorTree.CPP v3 ConditionNode that classifies FollowPath failures
+    (stall-in-mud vs obstacle/unknown) so the recovery fallback trees can
+    branch; fail-open: missing window data falls through to the default
+    obstacle branch.
+  </description>
+  <maintainer email="lee@todo.todo">lee</maintainer>
+  <license>Proprietary</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>rclcpp_lifecycle</depend>
+  <depend>std_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>nav2_core</depend>
+  <depend>nav2_behaviors</depend>
+  <depend>nav2_costmap_2d</depend>
+  <depend>nav2_msgs</depend>
+  <depend>nav2_util</depend>
+  <depend>tf2_ros</depend>
+  <depend>pluginlib</depend>
+  <depend>behaviortree_cpp_v3</depend>
+  <depend>eclipse_pkg_msgs</depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+    <nav2_core plugin="${prefix}/tars_recovery_plugin.xml"/>
+    <behaviortree_cpp_v3 plugin="${prefix}/tars_bt_plugins.xml"/>
+  </export>
+</package>
